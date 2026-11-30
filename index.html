@@ -1337,7 +1337,7 @@ setTimeout(function(){
   // ---------- Registro silencioso de fallos ----------
   // Cuando algo falla, se congela la pantalla o el servidor tarda mucho, se anota (sin molestar) en la hoja
   // "ErroresApp" con el teléfono y la pantalla donde ocurrió. Sirve para encontrar y corregir el origen.
-  const FALLAS = { enviadas:0, ultimas:{}, version: 'v439' };
+  const FALLAS = { enviadas:0, ultimas:{}, version: 'v440' };
   function reportarFalla(tipo, err, extra){
     try{
       if(!state || !state.user || state.prueba || FALLAS.enviadas >= 12) return;
@@ -10405,6 +10405,7 @@ setTimeout(function(){
       'Aguamiel avisa cuando un pago coincide con otro ya registrado. Los abonos del paquete se registran en Pagos del programa.',
       'En Enlace público puedes ver las visitas y las solicitudes del día. Las visitas se cuentan sin pedir datos de contacto.' ] },
     { v:402, fecha:'26 nov', titulo:'Asistente de catálogo de prueba', puntos:['Ensaya desde Admin → Presupuestos → Enlace público.'] },
+    { v:440, fecha:'30 nov', titulo:'Baja y reincorporación del equipo', puntos:['La baja retira el PIN, cierra las sesiones y detiene los avisos. Administración puede reincorporar con un PIN nuevo y el mismo historial.'] },
     { v:439, fecha:'30 nov', titulo:'Vista móvil y baja del equipo', puntos:['La app aprovecha el ancho del teléfono y suspende los avisos pendientes de quienes salieron del equipo.'] },
     { v:438, fecha:'29 nov', titulo:'Versión sincronizada en la web y la app', puntos:['El catálogo, la app web y la copia sin conexión usan el mismo número de versión.'] }
   ];
@@ -19903,10 +19904,44 @@ setTimeout(function(){
       const s = state.staff.find(s=>s.id===b.dataset.toggle);
       if(s.id===state.user.id){ alert('No puedes desactivar tu propio acceso.'); return; }
       // 👋 Baja: sus fichas quedan con su nombre; sus citas futuras pasan a otra profesional (o quedan por asignar). ↩️ Reincorporar: vuelve a entrar.
-      if(!s.activo){ if(!confirm('¿Reincorporar a ' + s.nombre + ' al equipo? Vuelve a entrar con su mismo PIN y a recibir citas.')) return;
-        try{ await gs('reincorporarProfesional', s.id, auth()); s.activo = true; render(); toast('↩️ ' + s.nombre + ' reincorporada.'); }catch(e){ alert('No se pudo: ' + (e && e.message ? e.message : e)); } return; }
+      if(!s.activo){
+        const dialog = document.createElement('dialog');
+        dialog.className = 'ag-card';
+        dialog.style.cssText = 'width:min(calc(100% - 32px), 360px);color:var(--ink)';
+        dialog.setAttribute('aria-labelledby', 'staff-reingreso-titulo');
+        dialog.innerHTML = `<form>
+          <h3 id="staff-reingreso-titulo">Reincorporar a ${esc(s.nombre)}</h3>
+          <p class="ag-muted">Recuperará sus permisos y podrá recibir avisos. ${pinReglaTxt(s.admin)}</p>
+          <label>Nuevo PIN<input type="password" maxlength="6" inputmode="numeric" autocomplete="new-password" required /></label>
+          <p class="ag-err" role="status"></p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="ag-btn ghost">Cancelar</button>
+            <button type="submit" class="ag-btn">Reincorporar</button>
+          </div></form>`;
+        const input = dialog.querySelector('input'), form = dialog.querySelector('form');
+        const aviso = dialog.querySelector('[role=status]'), guardar = dialog.querySelector('[type=submit]');
+        dialog.querySelector('[type=button]').onclick = ()=>dialog.close();
+        dialog.addEventListener('close', ()=>dialog.remove(), { once:true });
+        form.onsubmit = async ev=>{
+          ev.preventDefault();
+          if(guardar.disabled) return;
+          const pin = input.value;
+          if(!pinOkLocal(pin, s.admin)){ aviso.textContent = pinReglaTxt(s.admin); return; }
+          guardar.disabled = true;
+          aviso.textContent = '';
+          try{
+            await gs('reincorporarProfesional', s.id, pin, auth());
+            s.activo = true; s.pinLen = pin.length;
+            dialog.close(); render(); toast('↩️ ' + s.nombre + ' se reincorporó al equipo.');
+          }catch(e){ aviso.textContent = e && e.message ? e.message : 'No se pudo reincorporar.'; }
+          finally{ guardar.disabled = false; }
+        };
+        document.body.appendChild(dialog);
+        dialog.showModal();
+        return;
+      }
       const otras = state.staff.filter(x=>x.activo && x.id !== s.id && !x.admin);
-      const r = prompt('👋 Dar de baja a ' + s.nombre + '\n\nNo se borra nada: sus fichas quedan con su nombre (queda asentado que ella atendió) y sus pacientes se pueden atender con otras profesionales.\n\n¿A quién pasan sus citas FUTURAS (y quién podrá ver las fichas de sus pacientes para seguir el tratamiento)? Escribe el número (vacío = quedan sin profesional para asignarlas después):\n' + otras.map((x, i)=>(i + 1) + '. ' + x.nombre).join('\n'), '');
+      const r = prompt('👋 Dar de baja a ' + s.nombre + '\n\nSe retiran su PIN, sus sesiones y sus avisos. Sus fichas, su historial y sus permisos asignados se conservan.\n\n¿A quién pasan sus citas FUTURAS (y quién podrá ver las fichas de sus pacientes para seguir el tratamiento)? Escribe el número (vacío = quedan sin profesional para asignarlas después):\n' + otras.map((x, i)=>(i + 1) + '. ' + x.nombre).join('\n'), '');
       if(r === null) return;
       const elegida = otras[(parseInt(r, 10) || 0) - 1];
       try{ const res = await gs('darDeBajaProfesional', s.id, elegida ? elegida.id : '', auth()); s.activo = false; render();
