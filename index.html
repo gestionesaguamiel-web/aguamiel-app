@@ -380,6 +380,7 @@
   .ag-nav button.ag-pop .ic{display:inline-block;animation:agNavPop .38s cubic-bezier(.3,1.5,.5,1)}
   @media (prefers-reduced-motion:reduce){ .ag-mas-fondo,.ag-mas-hoja,.ag-mas-hoja button,.ag-mas-hoja button>span,#ag-body.ag-entra,#ag-fullscreen.open .ag-fs-body,.ag-nav button.ag-pop .ic{animation:none!important} }
   @media (prefers-reduced-motion:reduce){ .ag-btn,.ag-nav button,.ag-list-item{transition:none} }
+  @media (max-width: 600px){ #ag-app{width:100%;max-width:none;border-radius:0;box-shadow:none} }
 </style>
 </head>
 <body>
@@ -1336,7 +1337,7 @@ setTimeout(function(){
   // ---------- Registro silencioso de fallos ----------
   // Cuando algo falla, se congela la pantalla o el servidor tarda mucho, se anota (sin molestar) en la hoja
   // "ErroresApp" con el teléfono y la pantalla donde ocurrió. Sirve para encontrar y corregir el origen.
-  const FALLAS = { enviadas:0, ultimas:{}, version: 'v438' };
+  const FALLAS = { enviadas:0, ultimas:{}, version: 'v439' };
   function reportarFalla(tipo, err, extra){
     try{
       if(!state || !state.user || state.prueba || FALLAS.enviadas >= 12) return;
@@ -10404,6 +10405,7 @@ setTimeout(function(){
       'Aguamiel avisa cuando un pago coincide con otro ya registrado. Los abonos del paquete se registran en Pagos del programa.',
       'En Enlace público puedes ver las visitas y las solicitudes del día. Las visitas se cuentan sin pedir datos de contacto.' ] },
     { v:402, fecha:'26 nov', titulo:'Asistente de catálogo de prueba', puntos:['Ensaya desde Admin → Presupuestos → Enlace público.'] },
+    { v:439, fecha:'30 nov', titulo:'Vista móvil y baja del equipo', puntos:['La app aprovecha el ancho del teléfono y suspende los avisos pendientes de quienes salieron del equipo.'] },
     { v:438, fecha:'29 nov', titulo:'Versión sincronizada en la web y la app', puntos:['El catálogo, la app web y la copia sin conexión usan el mismo número de versión.'] }
   ];
   // ---------- 📚 v367: Mural educativo (videos, publicaciones y estudios para las fisioterapeutas) ----------
