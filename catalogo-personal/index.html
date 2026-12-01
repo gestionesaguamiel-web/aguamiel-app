@@ -396,7 +396,7 @@ function prepararContornos(items){
       g.valores.push(g.valores.every(function(v){return /salsa/i.test(v);}) || /salsa/i.test(g.nombre) ? 'Sin salsa':'Sin acompañante');
     });}); return items;
   }
-  function minG(g){var mx=maxG(g);if(!g || !(g.valores||[]).length)return 0; return g.obligatoria?(mx?Math.min(mx,g.valores.length):1):(/contorno|acompa[ñn]a|guarnici/i.test(g.nombre)?1:0);}
+  function minG(g){var mx=maxG(g);if(!g || !(g.valores||[]).length)return 0; return g.obligatoria?(mx?Math.min(mx,g.valores.length):1):(/contorno|acompa[ñn]a|guarnici|salsa/i.test(g.nombre)?1:0);}
   // Sin casilla de «varias» el grupo es de elección única: se dice «(elige 1)».
   function etiquetaG(g){ var mx = maxG(g); return mx ? (g.obligatoria ? '(elige ' + Math.min(mx, (g.valores || []).length) + ')' : '(elige hasta ' + mx + ')') : (g.multiple ? '(puedes elegir varias)' : ((g.valores || []).length > 1 ? (g.obligatoria ? '(elige 1)' : '(elige 1 · opcional)') : '')); }
   // Rótulo destacado de un grupo de opciones (nombre + cuántas se pueden elegir). conAsterisco marca los obligatorios.
@@ -827,6 +827,17 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     if(arriba) window.scrollTo(0, 0);
   }
   function opcionPendiente(editar){
+    if(datos.grupal && G){
+      for(var x of itemsG()){
+        var plato=porClave(x.k);
+        var falta=(plato.grupos||[]).find(function(g){
+          var elegidas=x.opciones.filter(function(op){return op.startsWith(g.nombre+'::');});
+          return !elegidas.some(function(op){return /::Sin (salsa|acompañante)$/i.test(op);}) && elegidas.length<AG.minG(g);
+        });
+        if(falta) return {plato:plato.nombre,grupo:falta.nombre,claveGrupal:x.k,para:x.para};
+      }
+      return null;
+    }
     for(var l of lineas){
       if(!l.cantidad) continue;
       var it=(datos.menu||[]).find(function(m){return m.k===l.k;});
@@ -1083,7 +1094,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     var N = G.personas.length, np = nPagaPisc(), lleva = 0;
     var ch = datos.grupal.hidro || {}, oh = (ch.opciones||[]).filter(function(x){ return x.id===G.hidro; })[0]; if(oh) lleva += precioOp(ch, oh, N);
     (datos.grupal.inst||[]).forEach(function(f){ var oi = (f.opciones||[]).filter(function(x){ return x.id===(G.inst||{})[f.id]; })[0]; if(oi) lleva += precioOp(f, oi, N); });
-    itemsG().forEach(function(x){ var it = porClave(x.k), cc = x.para==='todas' ? x.cantidad * N : x.cantidad; lleva += it.precio * cc; });
+    itemsG().forEach(function(x){ var cc = x.para==='todas' ? x.cantidad * N : x.cantidad; lleva += precioLinea(x) * cc; });
     var minimo = PISC_MIN_BASE + PISC_MIN_PERS * (np - 1); lleva = Math.round(lleva * 100) / 100;
     return { personas:np, minimo:minimo, lleva:lleva, falta:Math.max(0, Math.round((minimo - lleva) * 100) / 100) };
   }
@@ -1098,12 +1109,12 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       var idx = G.personas.length;
       if(tipo==='adulto'){ idx = 0; G.personas.forEach(function(p, i){ if(p.tipo==='adulto') idx = i + 1; }); }
       G.personas.splice(idx, 0, { nombre:'', tipo:tipo }); G.serv.splice(idx, 0, []);
-      Object.keys(G.platos).forEach(function(k){ var pp = G.platos[k].pp; if(pp) pp.splice(idx, 0, 0); });
+      Object.keys(G.platos).forEach(function(k){ var pl = G.platos[k]; if(pl.pp) pl.pp.splice(idx, 0, 0); if(pl.opPersona) pl.opPersona.splice(idx, 0, []); });
     } else {
       var last = -1; G.personas.forEach(function(p, i){ if(p.tipo===tipo) last = i; });
       if(last < 0 || G.personas.length <= minPersonas()) return;
       G.personas.splice(last, 1); G.serv.splice(last, 1);
-      Object.keys(G.platos).forEach(function(k){ var pp = G.platos[k].pp; if(pp) pp.splice(last, 1); });
+      Object.keys(G.platos).forEach(function(k){ var pl = G.platos[k]; if(pl.pp) pl.pp.splice(last, 1); if(pl.opPersona) pl.opPersona.splice(last, 1); });
     }
   }
   function serviciosPara(tipo){
@@ -1129,6 +1140,23 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       '<label style="display:flex;gap:10px;align-items:center;padding:6px 0;font-size:14.5px;cursor:pointer"><input type="radio" name="' + nombre + '" value="" style="width:20px;height:20px" ' + (!sel ? 'checked' : '') + '/> No, gracias</label>' +
       lista.map(function(o){ return '<label style="display:flex;gap:10px;align-items:center;padding:6px 0;font-size:14.5px;cursor:pointer"><input type="radio" name="' + nombre + '" value="' + esc(o.id) + '" style="width:20px;height:20px" ' + (sel===o.id ? 'checked' : '') + '/> <span style="flex:1">' + esc(o.nombre) + '</span> <strong' + (Number(o.precio) === 0 ? ' style="color:#1d6b35"' : '') + '>' + (Number(o.precio) === 0 ? 'Sin costo' : dinero(o.precio)) + '</strong></label>'; }).join('') + '</div>';
   }
+  function contornosGrupales(d, para){
+    var i = /^e\d+$/.test(para) ? Number(para.slice(1)) - 1 : -1;
+    var ops = i >= 0 ? (d.opPersona || [])[i] : d.opciones;
+    return Array.isArray(ops) ? ops : [];
+  }
+  function contornosGrupalesHTML(it, d, para){
+    if(!(it.grupos||[]).length) return '';
+    var ops = contornosGrupales(d, para);
+    return '<div data-contorno-g="' + esc(it.k) + '" data-para-g="' + esc(para) + '" style="margin:8px 0 12px">' +
+      '<div class="ag-desc">Elige los contornos' + (para==='todas' ? ' para todas las personas' : '') + '.</div>' +
+      it.grupos.map(function(g, gi){
+        return AG.grupoHTML(g, true) + '<div class="ag-chips">' + g.valores.map(function(v, vi){
+          var sel = ops.includes(g.nombre+'::'+v);
+          return '<button type="button" class="ag-chip' + (sel ? ' on' : '') + '" aria-pressed="' + sel + '" data-contorno-op="' + gi + '|' + vi + '">' + esc(v) + '</button>';
+        }).join('') + '</div>';
+      }).join('') + '</div>';
+  }
   function platoGHTML(it){
     var d = G.platos[it.k] || { modo:'no' }, N = G.personas.length, extra = '';
     if(d.modo==='todas') extra = '<div style="margin-top:6px;font-size:13.5px">Por persona: ' + stepperG(it.k + '|cant', d.cant || 1) + ' <span class="ag-desc">= ' + ((d.cant || 1) * N) + ' en total (' + N + ' personas)</span></div>';
@@ -1136,8 +1164,10 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     else if(d.modo==='persona'){
       var pp = d.pp || [];
       extra = '<div style="margin-top:6px">' + G.personas.map(function(p, i){ var rotDef = (G.yoVoy && i === 0) ? 'Tú' : (p.tipo==='nino' ? 'Niño ' : 'Adulto ') + (nDe(p.tipo) && (G.personas.slice(0, i + 1).filter(function(x){ return x.tipo===p.tipo; }).length));
-        return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;font-size:13.5px"><span data-lbl="' + i + '" data-def="' + esc(rotDef) + '">' + esc(String(p.nombre || '').trim() || rotDef) + '</span>' + stepperG(it.k + '|pp|' + i, pp[i] || 0) + '</div>'; }).join('') + '</div>';
+        return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;font-size:13.5px"><span data-lbl="' + i + '" data-def="' + esc(rotDef) + '">' + esc(String(p.nombre || '').trim() || rotDef) + '</span>' + stepperG(it.k + '|pp|' + i, pp[i] || 0) + '</div>' +
+          (pp[i] > 0 ? contornosGrupalesHTML(it, d, 'e'+(i+1)) : ''); }).join('') + '</div>';
     }
+    if(d.modo==='todas' || d.modo==='total') extra += contornosGrupalesHTML(it, d, d.modo==='todas' ? 'todas' : '');
     return '<div class="ag-item"><div class="ag-nombre">' + esc(it.nombre) + '</div>' + (it.descripcion ? '<div class="ag-desc">' + esc(it.descripcion) + '</div>' : '') +
       '<div class="ag-precio">' + dinero(it.precio) + (it.unidad ? ' por ' + esc(it.unidad) : '') + '</div>' +
       '<select class="ag-input" data-pl="' + esc(it.k) + '" style="margin-top:6px"><option value="no"' + (d.modo==='no' ? ' selected' : '') + '>No lo quiero</option><option value="todas"' + (d.modo==='todas' ? ' selected' : '') + '>Para todas las personas</option>' +
@@ -1316,7 +1346,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     if(WZ && (datos.servicios||[]).length) h += '</div>' + PC;
     if(WZ && (datos.menu||[]).length) h += P('comida') + preguntaG('comida', '¿Desean comer algo durante su experiencia?', '😋');
     if((datos.menu||[]).length){
-      h += '<div class="ag-sec">🍽️ El Rincón de Rosita</div><div class="ag-desc" style="margin:0 2px 6px">En cada plato indica si es <strong>para todas las personas</strong>, si <strong>cada una elige el suyo</strong> o una cantidad total. Las opciones (sabores, etc.) se afinan el día del evento.</div>';
+      h += '<div class="ag-sec">🍽️ El Rincón de Rosita</div><div class="ag-desc" style="margin:0 2px 6px">Indica para quién es cada plato y elige sus contornos antes de continuar.</div>';
       agrupar(datos.menu, 'categoria').forEach(function(g){ h += '<details class="ag-cat"><summary><span>' + esc(g.nombre) + '</span></summary>' + g.items.map(platoGHTML).join('') + '</details>'; });
     }
     if(WZ && (datos.menu||[]).length) h += '</div>' + PC;
@@ -1324,12 +1354,13 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
   }
   function itemsG(){
     var items = [];
-    G.personas.forEach(function(p, i){ (G.serv[i]||[]).forEach(function(k){ if(k && porClave(k)) items.push({ k:k, cantidad:1, para:'e' + (i + 1) }); }); });
+    G.personas.forEach(function(p, i){ (G.serv[i]||[]).forEach(function(k){ if(k && porClave(k)) items.push({ k:k, cantidad:1, para:'e' + (i + 1), opciones:[] }); }); });
     Object.keys(G.platos).forEach(function(k){
       var d = G.platos[k]; if(!porClave(k)) return;
-      if(d.modo==='todas') items.push({ k:k, cantidad:Math.max(1, d.cant || 1), para:'todas' });
-      else if(d.modo==='total') items.push({ k:k, cantidad:Math.max(1, d.total || 1), para:'' });
-      else if(d.modo==='persona') (d.pp||[]).forEach(function(c, i){ if(c > 0 && i < G.personas.length) items.push({ k:k, cantidad:c, para:'e' + (i + 1) }); });
+      var agregar=function(c, para){items.push({k:k,cantidad:c,para:para,opciones:contornosGrupales(d,para)});};
+      if(d.modo==='todas') agregar(Math.max(1, d.cant || 1), 'todas');
+      else if(d.modo==='total') agregar(Math.max(1, d.total || 1), '');
+      else if(d.modo==='persona') (d.pp||[]).forEach(function(c, i){ if(c > 0 && i < G.personas.length) agregar(c, 'e' + (i + 1)); });
     });
     return items;
   }
@@ -1339,7 +1370,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       var c = datos.grupal[par[0]] || {}, o = (c.opciones||[]).filter(function(x){ return x.id===G[par[1]]; })[0]; if(o){ t += precioOp(c, o, N); n++; }
     });
     (datos.grupal.inst||[]).forEach(function(f){ var o = (f.opciones||[]).filter(function(x){ return x.id===(G.inst||{})[f.id]; })[0]; if(o){ t += precioOp(f, o, N); n++; } });
-    itemsG().forEach(function(x){ var it = porClave(x.k), c = x.para==='todas' ? x.cantidad * N : x.cantidad; t += it.precio * c; n += c; });
+    itemsG().forEach(function(x){ var c = x.para==='todas' ? x.cantidad * N : x.cantidad; t += precioLinea(x) * c; n += c; });
     var cpg = consumoPiscinaG(); if(cpg && cpg.falta) t += cpg.falta;
     return { t:Math.round(t * 100) / 100, n:n };
   }
@@ -1355,12 +1386,39 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       else if(p[1]==='total') pl.total = Math.max(1, Math.min(300, (pl.total || 1) + d));
       else if(p[1]==='pp'){ var i = Number(p[2]); pl.pp = pl.pp || []; pl.pp[i] = Math.max(0, Math.min(20, (pl.pp[i] || 0) + d)); }
       redo();
+      if(d>0) enfocarContornosGrupales(p[0], p[1]==='pp' ? 'e'+(Number(p[2])+1) : p[1]==='cant' ? 'todas' : '');
     }; });
     app.querySelectorAll('[data-pl]').forEach(function(s){ s.onchange = function(){
       var k = s.dataset.pl, pl = G.platos[k] || (G.platos[k] = { modo:'no', cant:1, total:1, pp:[] });
       pl.modo = s.value; if(!pl.pp || pl.pp.length !== G.personas.length){ pl.pp = G.personas.map(function(p, i){ return (pl.pp && pl.pp[i]) || 0; }); }
       if(s.value==='persona' && !pl.pp.some(function(c){ return c > 0; })) pl.pp = G.personas.map(function(){ return 1; });
       redo();
+      if(pl.modo!=='no') enfocarContornosGrupales(k);
+    }; });
+    app.querySelectorAll('[data-contorno-op]').forEach(function(b){ b.onclick = function(){
+      var caja=b.closest('[data-contorno-g]'), k=caja.dataset.contornoG, para=caja.dataset.paraG;
+      var d=G.platos[k], grupos=porClave(k).grupos, pos=b.dataset.contornoOp.split('|');
+      var g=grupos[Number(pos[0])], prefijo=g.nombre+'::', clave=prefijo+g.valores[Number(pos[1])];
+      var ops=contornosGrupales(d,para).slice(), seleccionada=ops.includes(clave);
+      var sin=/::Sin (salsa|acompañante)$/i, max=maxG(g) || (g.multiple ? g.valores.length : 1);
+      if(seleccionada) ops=ops.filter(function(v){return v!==clave;});
+      else {
+        ops=ops.filter(function(v){return !v.startsWith(prefijo) || (max>1 && !sin.test(clave) && !sin.test(v));});
+        if(ops.filter(function(v){return v.startsWith(prefijo);}).length>=max){
+          AG.aviso('Quita una opción para elegir otra en «'+g.nombre+'».');
+          return;
+        }
+        ops.push(clave);
+      }
+      if(/^e\d+$/.test(para)){ if(!d.opPersona) d.opPersona=[]; d.opPersona[Number(para.slice(1))-1]=ops; }
+      else d.opciones=ops;
+      caja.querySelectorAll('[data-contorno-op]').forEach(function(op){
+        var indices=op.dataset.contornoOp.split('|'), grupo=grupos[Number(indices[0])];
+        var elegida=ops.includes(grupo.nombre+'::'+grupo.valores[Number(indices[1])]);
+        op.classList.toggle('on', elegida);
+        op.setAttribute('aria-pressed', String(elegida));
+      });
+      resumen();
     }; });
     app.querySelectorAll('[data-pn]').forEach(function(inp){ inp.oninput = function(){ var ix = Number(inp.dataset.pn); G.personas[ix].nombre = inp.value;
       // Los nombres se actualizan al instante en las listas "por persona" de los platos (sin volver a dibujar la pantalla).
@@ -2098,16 +2156,24 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     if(categoria) categoria.open=true;
     if(opciones.getClientRects().length) opciones.scrollIntoView({block:'start'});
   }
+  function enfocarContornosGrupales(k, para){
+    var opciones=Array.from(app.querySelectorAll('[data-contorno-g]')).find(function(x){
+      return x.dataset.contornoG===k && (para===undefined || x.dataset.paraG===para);
+    });
+    if(opciones) mostrarOpcionesPlato(opciones);
+  }
   function guiarContornoPendiente(){
     var falta=opcionPendiente();
     if(!falta) return false;
-    if(WZ && !datos.grupal){
-      if(!explorandoReserva()) wzComida='si';
+    if(WZ){
+      if(datos.grupal) wzG.comida='si';
+      else if(!explorandoReserva()) wzComida='si';
       wzIr(explorandoReserva()?'elige':'comida');
-      var menu=document.getElementById('ag-cm-menu');
+      var menu=datos.grupal ? app.querySelector('[data-gql="comida"]') : document.getElementById('ag-cm-menu');
       if(menu) menu.style.display='';
     }
     document.getElementById('ag-err').textContent='Elige '+falta.grupo+' para '+falta.plato+'.';
+    if(falta.claveGrupal){ enfocarContornosGrupales(falta.claveGrupal, falta.para); return true; }
     var opciones=app.querySelector('[data-ops="'+falta.lid+'"]');
     if(opciones) mostrarOpcionesPlato(opciones);
     return true;
@@ -2261,7 +2327,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
         h += '<div class="ag-rs-h">Masajes y comida</div>';
         its.forEach(function(x){ var it = porClave(x.k), c = x.para==='todas' ? x.cantidad * N : x.cantidad, ix = /^e(\d+)$/.test(x.para) ? Number(x.para.slice(1)) - 1 : -1;
           var quien2 = x.para==='todas' ? '👥 Para todas las personas' : (ix > -1 ? '👤 ' + esc((G.personas[ix] && G.personas[ix].nombre) || ('Persona ' + (ix + 1))) : '👥 Para compartir entre el grupo');
-          h += AG.lineaResumen(nom(it), c, it.precio * c, [quien2]); });
+          h += AG.lineaResumen(nom(it), c, precioLinea(x) * c, [quien2, AG.opcionesResumen(x.opciones).join('<br/>')]); });
       }
       var cpG = consumoPiscinaG();
       if(cpG){ h += '<div class="ag-rs-l" style="background:#eef8fb;border-radius:10px;padding:8px 10px;margin-top:6px">🏊 <strong>Consumo mínimo con piscina: ' + dinero(cpG.minimo) + '</strong> (' + cpG.personas + ' personas pagan) en servicios y/o comida. Llevan ' + dinero(cpG.lleva) + '.' +

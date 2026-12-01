@@ -12,8 +12,8 @@
 </style>
 </head>
 <body>
-<!-- Enlace corto (v341, ampliado en v387): el código va después de «#» (no llega a GitHub) y se pasa tal cual a la app de Google.
-     Sin letra delante = catálogo. m- menú · e- encuesta · p- postventa · i- informe · k- confirmar reserva. -->
+<!-- El código va en el fragmento. Sin prefijo abre el catálogo en GitHub Pages.
+     m- menú · e- encuesta · p- postventa · i- informe · k- confirmar reserva. -->
 <p id="m">🌿 Abriendo Aguamiel…</p>
 <script>
 (function(){
@@ -23,18 +23,11 @@
   var t = x ? (x[1] ? TIPOS[x[1]] : ['catalogo', 'tu catálogo']) : null;
   if(!t){ document.getElementById('m').textContent = 'Este enlace no es válido. Pide uno nuevo a quien te lo envió. 🌿'; return; }
   var previa = new URLSearchParams(location.search).get('previa') === '1';
-  var url = APP + '?' + t[0] + '=' + encodeURIComponent(x[2]) + (previa ? '&previa=1' : '');
-  function abrir(destino){
-    document.getElementById('m').innerHTML = '🌿 Abriendo ' + t[1] + ' de Aguamiel… <br><br><a href="' + destino + '">Toca aquí si no se abre</a>';
-    location.replace(destino);
-  }
-  var habilitados = ['8d06a6423b085300705e38cf80fb0cab2202bf5c46d02bc82bc41329beea515f', '74e2b75953995385bf8c1a07478065e85c5c2de312096962abbc94c7e74fbd5c'];
-  if(x[1] || !window.crypto || !crypto.subtle){ abrir(url); return; }
-  crypto.subtle.digest('SHA-256', new TextEncoder().encode(x[2])).then(function(datos){
-    var huella = Array.from(new Uint8Array(datos), function(b){ return b.toString(16).padStart(2, '0'); }).join('');
-    var destino = '../catalogo-personal/' + (previa ? '?previa=1' : '') + '#' + x[2];
-    abrir(habilitados.indexOf(huella) >= 0 ? destino : url);
-  }, function(){ abrir(url); });
+  var url = x[1]
+    ? APP + '?' + t[0] + '=' + encodeURIComponent(x[2]) + (previa ? '&previa=1' : '')
+    : '../catalogo-personal/' + (previa ? '?previa=1' : '') + '#' + x[2];
+  document.getElementById('m').innerHTML = '🌿 Abriendo ' + t[1] + ' de Aguamiel… <br><br><a href="' + url + '">Toca aquí si no se abre</a>';
+  location.replace(url);
 })();
 </script>
 </body>
