@@ -1337,7 +1337,7 @@ setTimeout(function(){
   // ---------- Registro silencioso de fallos ----------
   // Cuando algo falla, se congela la pantalla o el servidor tarda mucho, se anota (sin molestar) en la hoja
   // "ErroresApp" con el teléfono y la pantalla donde ocurrió. Sirve para encontrar y corregir el origen.
-  const FALLAS = { enviadas:0, ultimas:{}, version: 'v440' };
+  const FALLAS = { enviadas:0, ultimas:{}, version: 'v441' };
   function reportarFalla(tipo, err, extra){
     try{
       if(!state || !state.user || state.prueba || FALLAS.enviadas >= 12) return;
@@ -10405,6 +10405,7 @@ setTimeout(function(){
       'Aguamiel avisa cuando un pago coincide con otro ya registrado. Los abonos del paquete se registran en Pagos del programa.',
       'En Enlace público puedes ver las visitas y las solicitudes del día. Las visitas se cuentan sin pedir datos de contacto.' ] },
     { v:402, fecha:'26 nov', titulo:'Asistente de catálogo de prueba', puntos:['Ensaya desde Admin → Presupuestos → Enlace público.'] },
+    { v:441, fecha:'30 nov', titulo:'Probar el catálogo sin la franja de Google', puntos:['El botón «Probarlo» abre el catálogo de prueba de Cloudflare. Copiar y compartir siguen usando el enlace público de clientes.'] },
     { v:440, fecha:'30 nov', titulo:'Baja y reincorporación del equipo', puntos:['La baja retira el PIN, cierra las sesiones y detiene los avisos. Administración puede reincorporar con un PIN nuevo y el mismo historial.'] },
     { v:439, fecha:'30 nov', titulo:'Vista móvil y baja del equipo', puntos:['La app aprovecha el ancho del teléfono y suspende los avisos pendientes de quienes salieron del equipo.'] },
     { v:438, fecha:'29 nov', titulo:'Versión sincronizada en la web y la app', puntos:['El catálogo, la app web y la copia sin conexión usan el mismo número de versión.'] }
@@ -13642,7 +13643,7 @@ setTimeout(function(){
       <div class="ag-card" style="margin-top:10px">
         <div style="font-weight:700;font-size:15px">🔗 Tu enlace (no vence nunca)</div>
         <div style="word-break:break-all;background:var(--teal-l);color:var(--teal-d);padding:9px 10px;border-radius:10px;font-size:13.5px;margin-top:6px;font-weight:600">${esc(L.url)}</div>
-        <div class="ag-row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><button type="button" class="ag-btn sm" id="ep-copiar">📋 Copiar</button><button type="button" class="ag-btn sm ghost" id="ep-compartir">📤 Compartir</button><button type="button" class="ag-btn sm ghost" id="ep-probar">👁️ Probarlo</button></div>
+        <div class="ag-row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><button type="button" class="ag-btn sm" id="ep-copiar">📋 Copiar</button><button type="button" class="ag-btn sm ghost" id="ep-compartir">📤 Compartir</button>${L.urlPrueba ? `<a class="ag-btn sm ghost" id="ep-probar" href="${esc(L.urlPrueba)}" target="_blank" rel="noopener">👁️ Probarlo</a>` : ''}</div>
         <label style="display:flex;gap:10px;align-items:center;margin-top:12px;font-size:14.5px;font-weight:700"><input type="checkbox" id="ep-activo" style="width:auto" ${L.activo ? 'checked' : ''} ${L.guardado ? '' : 'disabled'}/> ${L.activo ? '🟢 Encendido: recibe solicitudes' : '⚪ Apagado: muestra «escríbenos por WhatsApp»'}</label>
       </div>
       ${L.urlPrueba ? `<div class="ag-card" style="margin-top:10px">
@@ -13683,7 +13684,6 @@ setTimeout(function(){
     q('#ep-actualizar').onclick = ()=>{ P.pub = null; render(); };
     q('#ep-copiar').onclick = ()=>{ try{ navigator.clipboard.writeText(L.url).then(()=>toast('📋 Enlace copiado'), ()=>prompt('Copia el enlace:', L.url)); }catch(e){ prompt('Copia el enlace:', L.url); } };
     q('#ep-compartir').onclick = ()=>{ const t = '🌿 ¡Reserva tu experiencia en Aguamiel · Centro de Bienestar! 💆‍♀️🍽️'; if(navigator.share) navigator.share({ title:'Aguamiel', text:t, url:L.url }).catch(()=>{}); else window.open('https:' + String.fromCharCode(47, 47) + 'wa.me/?text=' + encodeURIComponent(t + '\n' + L.url), '_blank', 'noopener'); };
-    q('#ep-probar').onclick = ()=>window.open(L.url, '_blank', 'noopener');
     const copiarPrueba = q('#ep-copiar-prueba');
     if(q('#ep-gemini-ok')) q('#ep-gemini-ok').onclick = async function(){
       const campo = q('#ep-gemini'), aviso = q('#ep-gemini-estado');
