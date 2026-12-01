@@ -22,9 +22,19 @@
   var h = String(location.hash || '').replace(/^#/, ''), x = h.match(/^(?:([a-z])-)?([A-Za-z0-9]{8,48})$/);
   var t = x ? (x[1] ? TIPOS[x[1]] : ['catalogo', 'tu catálogo']) : null;
   if(!t){ document.getElementById('m').textContent = 'Este enlace no es válido. Pide uno nuevo a quien te lo envió. 🌿'; return; }
-  var url = APP + '?' + t[0] + '=' + encodeURIComponent(x[2]);
-  document.getElementById('m').innerHTML = '🌿 Abriendo ' + t[1] + ' de Aguamiel… <br><br><a href="' + url + '">Toca aquí si no se abre</a>';
-  location.replace(url);
+  var previa = new URLSearchParams(location.search).get('previa') === '1';
+  var url = APP + '?' + t[0] + '=' + encodeURIComponent(x[2]) + (previa ? '&previa=1' : '');
+  function abrir(destino){
+    document.getElementById('m').innerHTML = '🌿 Abriendo ' + t[1] + ' de Aguamiel… <br><br><a href="' + destino + '">Toca aquí si no se abre</a>';
+    location.replace(destino);
+  }
+  var habilitados = ['8d06a6423b085300705e38cf80fb0cab2202bf5c46d02bc82bc41329beea515f', '74e2b75953995385bf8c1a07478065e85c5c2de312096962abbc94c7e74fbd5c'];
+  if(x[1] || !window.crypto || !crypto.subtle){ abrir(url); return; }
+  crypto.subtle.digest('SHA-256', new TextEncoder().encode(x[2])).then(function(datos){
+    var huella = Array.from(new Uint8Array(datos), function(b){ return b.toString(16).padStart(2, '0'); }).join('');
+    var destino = '../catalogo-personal/' + (previa ? '?previa=1' : '') + '#' + x[2];
+    abrir(habilitados.indexOf(huella) >= 0 ? destino : url);
+  }, function(){ abrir(url); });
 })();
 </script>
 </body>
