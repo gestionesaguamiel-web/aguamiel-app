@@ -949,10 +949,23 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
   function botones(l){ return '<div class="ag-cant"><button type="button" class="ag-btn" data-menos="' + l.lid + '">−</button><span class="ag-n" data-n="' + l.lid + '">' + l.cantidad + '</span><button type="button" class="ag-btn mas" data-mas="' + l.lid + '">+</button></div>'; }
   // Porciones: "Cada ración trae 6 unidades" y, al elegir, "2 raciones (12 unidades)".
   function textoPorcion(it, c){ if(!it.unidad || !c) return ''; return c + ' ' + (c===1 ? it.unidad : plural(it.unidad)) + (it.piezas ? ' (' + (c * Number(it.piezas)) + ' unidades)' : ''); }
+  function incluyePaqueteHTML(it, destacado){
+    var descripcion = String(it.descripcion || '').trim(), detalle = String(it.detalle || '').trim();
+    var tituloIncluye = /^(?:✨\s*)?incluye\s*:\s*/i;
+    if(tituloIncluye.test(descripcion)){
+      // Algunos paquetes guardan la lista completa en la descripción y también en el detalle.
+      detalle = descripcion.replace(tituloIncluye, '') || detalle;
+      descripcion = '';
+    } else if(detalle && normP(descripcion) === normP(detalle)){
+      descripcion = '';
+    }
+    return (!destacado && descripcion ? '<div class="ag-desc">' + esc(descripcion) + '</div>' : '') +
+      (detalle ? '<div class="ag-desc">✨ Incluye: ' + esc(detalle.replace(tituloIncluye, '')) + '</div>' : '');
+  }
   function simpleHTML(it){
     var l = lineasDe(it.k)[0];
     return '<div class="ag-item"><div class="ag-row"><div style="flex:1;min-width:0"><div class="ag-nombre">' + esc(it.nombre) + '</div>' +
-      (it.descripcion ? '<div class="ag-desc">' + esc(it.descripcion) + '</div>' : '') + (it.detalle ? '<div class="ag-desc">✨ Incluye: ' + esc(it.detalle) + '</div>' : '') +
+      incluyePaqueteHTML(it, false) +
       verFotosHTML('p:' + it.id, it.nombre) + '<div class="ag-precio">' + dinero(it.precio) + '</div></div>' + botones(l) + '</div></div>';
   }
   // Frase breve de cada servicio (estilo spa): la del tarifario si la tiene; si no, una según su nombre.
@@ -1041,7 +1054,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       var it = l.filter(function(p){ return normP(p.nombre) === normP(x.nombre); })[0]; if(!it) return '';
       var li = lineasDe(it.k)[0];
       return '<div class="ag-item ag-dest-item"><div class="ag-row"><div style="flex:1;min-width:0"><div class="ag-nombre">' + esc((x.emoji ? x.emoji + ' ' : '') + it.nombre) + '</div>' +
-        (x.frase ? '<div class="ag-desc" style="font-style:italic">' + esc(x.frase) + '</div>' : '') + (it.detalle ? '<div class="ag-desc">✨ Incluye: ' + esc(it.detalle) + '</div>' : '') + verFotosHTML('p:' + it.id, it.nombre) +
+        (x.frase ? '<div class="ag-desc" style="font-style:italic">' + esc(x.frase) + '</div>' : '') + incluyePaqueteHTML(it, true) + verFotosHTML('p:' + it.id, it.nombre) +
         '<div class="ag-precio">' + dinero(it.precio) + '</div></div>' + botones(li) + '</div></div>';
     }).join('');
     if(!filas) return '';

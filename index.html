@@ -1337,7 +1337,7 @@ setTimeout(function(){
   // ---------- Registro silencioso de fallos ----------
   // Cuando algo falla, se congela la pantalla o el servidor tarda mucho, se anota (sin molestar) en la hoja
   // "ErroresApp" con el teléfono y la pantalla donde ocurrió. Sirve para encontrar y corregir el origen.
-  const FALLAS = { enviadas:0, ultimas:{}, version: 'v441' };
+  const FALLAS = { enviadas:0, ultimas:{}, version: 'v444' };
   function reportarFalla(tipo, err, extra){
     try{
       if(!state || !state.user || state.prueba || FALLAS.enviadas >= 12) return;
@@ -10405,6 +10405,9 @@ setTimeout(function(){
       'Aguamiel avisa cuando un pago coincide con otro ya registrado. Los abonos del paquete se registran en Pagos del programa.',
       'En Enlace público puedes ver las visitas y las solicitudes del día. Las visitas se cuentan sin pedir datos de contacto.' ] },
     { v:402, fecha:'26 nov', titulo:'Asistente de catálogo de prueba', puntos:['Ensaya desde Admin → Presupuestos → Enlace público.'] },
+    { v:444, fecha:'3 dic', titulo:'Descripción clara de los paquetes', puntos:['El catálogo muestra una sola vez lo que incluye cada paquete.'] },
+    { v:443, fecha:'1 dic', titulo:'Contornos en catálogos grupales', puntos:['Cada grupo elige los contornos al agregar la comida. Las elecciones se muestran en el resumen y se guardan con el pedido.'] },
+    { v:442, fecha:'1 dic', titulo:'Contornos al armar la selección', puntos:['El catálogo abre los contornos al agregar un plato, muestra las opciones en el chat y guía a las raciones pendientes antes de enviar.'] },
     { v:441, fecha:'30 nov', titulo:'Probar el catálogo sin la franja de Google', puntos:['El botón «Probarlo» abre el catálogo de prueba de Cloudflare. Copiar y compartir siguen usando el enlace público de clientes.'] },
     { v:440, fecha:'30 nov', titulo:'Baja y reincorporación del equipo', puntos:['La baja retira el PIN, cierra las sesiones y detiene los avisos. Administración puede reincorporar con un PIN nuevo y el mismo historial.'] },
     { v:439, fecha:'30 nov', titulo:'Vista móvil y baja del equipo', puntos:['La app aprovecha el ancho del teléfono y suspende los avisos pendientes de quienes salieron del equipo.'] },
