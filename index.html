@@ -1337,7 +1337,7 @@ setTimeout(function(){
   // ---------- Registro silencioso de fallos ----------
   // Cuando algo falla, se congela la pantalla o el servidor tarda mucho, se anota (sin molestar) en la hoja
   // "ErroresApp" con el teléfono y la pantalla donde ocurrió. Sirve para encontrar y corregir el origen.
-  const FALLAS = { enviadas:0, ultimas:{}, version: 'v445' };
+  const FALLAS = { enviadas:0, ultimas:{}, version: 'v446' };
   function reportarFalla(tipo, err, extra){
     try{
       if(!state || !state.user || state.prueba || FALLAS.enviadas >= 12) return;
@@ -6703,6 +6703,25 @@ setTimeout(function(){
     // Las reservas se cargan si hace falta (para incluir el paquete del día).
     if(!state.agenda) cargarAgenda().then(armar); else armar();
   }
+  function eleccionesPendientesExperiencia(comidas){
+    const menu = new Map((state.menu||[]).map(m=>[String(m.id), m]));
+    return comidas.flatMap(it=>{
+      const producto = menu.get(String(it.menuId));
+      if(!producto || !it.nombre) return [];
+      const grupos = opcionesDe(producto, it.opciones);
+      const elegidas = new Set(opcNormalizarElegidas(it.opciones, grupos));
+      const pendientes = grupos.flatMap(g=>{
+        const falta = minGrupo(g) - g.valores.filter(v=>elegidas.has(g.nombre + '::' + v)).length;
+        if(falta <= 0) return [];
+        const nombre = g.nombre.toLowerCase();
+        return [falta > 1 ? nombre + ' (' + falta + ' opciones)' : nombre];
+      });
+      if(!pendientes.length) return [];
+      const cantidad = Number(it.cantidad)||1;
+      return ['• ' + cantidad + ' × ' + it.nombre + (it.paraNombre ? ' para ' + it.paraNombre : '') +
+        ': ' + pendientes.join(', ') + (cantidad > 1 ? '. Indícanos la elección de cada ración.' : '')];
+    });
+  }
   function experienciaReservadaTexto(r, comidas, frase){
     const nombre = String(r.clienteNombre||'').trim().split(/\s+/)[0];
     const servicios = esIndividual(r) ? r.personas.map(p=>{
@@ -6711,12 +6730,14 @@ setTimeout(function(){
     }).filter(Boolean) : [];
     if(!servicios.length && serviciosTexto(r)) servicios.push('• ' + serviciosTexto(r));
     const menu = comidas.filter(it=>it.nombre).map(it=>'• ' + (Number(it.cantidad)||1) + ' × ' + it.nombre);
+    const pendientes = eleccionesPendientesExperiencia(comidas);
     return [
       nombre ? '¡Hola, ' + nombre + '! 💙' : '¡Hola! 💙',
       'Tu visita al Centro de Bienestar Aguamiel está reservada para el ' + isoToDMY(r.fecha) + ' a las ' + r.hora + '. Te recibirá nuestro equipo de profesionales del bienestar.',
       r.paqueteNombre ? '📦 Tu paquete: ' + r.paqueteNombre : '',
       servicios.length ? '💆 Experiencia de spa\n' + servicios.join('\n') : '',
       menu.length ? '🍽️ De nuestra cocina\n' + menu.join('\n') : '',
+      pendientes.length ? '💬 Para preparar tu visita, responde a este mensaje con las elecciones que faltan\n' + pendientes.join('\n') : '',
       frase && frase.texto ? '🌿 «' + frase.texto + '»' + (frase.autor ? ' — ' + frase.autor : '') : '',
       '¡Te esperamos con mucho cariño!\nEquipo Aguamiel'
     ].filter(Boolean).join('\n\n');
@@ -10455,6 +10476,7 @@ setTimeout(function(){
       'Aguamiel avisa cuando un pago coincide con otro ya registrado. Los abonos del paquete se registran en Pagos del programa.',
       'En Enlace público puedes ver las visitas y las solicitudes del día. Las visitas se cuentan sin pedir datos de contacto.' ] },
     { v:402, fecha:'26 nov', titulo:'Asistente de catálogo de prueba', puntos:['Ensaya desde Admin → Presupuestos → Enlace público.'] },
+    { v:446, fecha:'5 dic', titulo:'Elecciones pendientes en el mensaje de reserva', puntos:['«Lo que disfrutará» pide por WhatsApp solo las elecciones de cocina que faltan por registrar.'] },
     { v:445, fecha:'5 dic', titulo:'Mensaje con la experiencia reservada', puntos:['«Lo que disfrutará» incluye fecha, hora, servicios, comidas y una frase del repertorio.'] },
     { v:444, fecha:'3 dic', titulo:'Descripción clara de los paquetes', puntos:['El catálogo muestra una sola vez lo que incluye cada paquete.'] },
     { v:443, fecha:'1 dic', titulo:'Contornos en catálogos grupales', puntos:['Cada grupo elige los contornos al agregar la comida. Las elecciones se muestran en el resumen y se guardan con el pedido.'] },
