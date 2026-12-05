@@ -1337,7 +1337,7 @@ setTimeout(function(){
   // ---------- Registro silencioso de fallos ----------
   // Cuando algo falla, se congela la pantalla o el servidor tarda mucho, se anota (sin molestar) en la hoja
   // "ErroresApp" con el teléfono y la pantalla donde ocurrió. Sirve para encontrar y corregir el origen.
-  const FALLAS = { enviadas:0, ultimas:{}, version: 'v444' };
+  const FALLAS = { enviadas:0, ultimas:{}, version: 'v445' };
   function reportarFalla(tipo, err, extra){
     try{
       if(!state || !state.user || state.prueba || FALLAS.enviadas >= 12) return;
@@ -5505,7 +5505,15 @@ setTimeout(function(){
       state.registrarIntegrante = { pedidoId: b.dataset.roRegint, nombre: b.dataset.nombre };
       state.tab = 'clientes'; state.selClienteId = '__new__'; state.editing = false; render();
     });
-    body.querySelectorAll('[data-ro-exp]').forEach(b=>b.onclick = ()=>{ const p = buscar(b.dataset.roExp); if(p) mostrarNotaConsumo(p.clienteId, p.fechaEntrega || fechaLocal(p.createdAt)); });
+    body.querySelectorAll('[data-ro-exp]').forEach(b=>b.onclick = async ()=>{
+      const p = buscar(b.dataset.roExp); if(!p) return;
+      if(p.reservaId){
+        if(!state.agenda) await cargarAgenda();
+        const r = ((state.agenda && state.agenda.reservas)||[]).find(x=>x.id===p.reservaId && x.estado!=='Cancelada');
+        if(r) return mostrarExperienciaReservada(r, p);
+      }
+      mostrarNotaConsumo(p.clienteId, p.fechaEntrega || fechaLocal(p.createdAt));
+    });
     body.querySelectorAll('[data-ro-reabrir]').forEach(b=>b.onclick = async ()=>{
       const p = buscar(b.dataset.roReabrir); if(!p || b.disabled) return;
       const motivo = prompt('¿Reabrir la orden ' + (p.numeroRecibo||'') + ' de ' + p.clienteNombre + ' para modificarla?\n\nQuedará "En curso": podrás agregar o quitar platos y volver a cerrarla. Conserva su número de recibo.\n\nMotivo (opcional):', '');
@@ -6694,6 +6702,44 @@ setTimeout(function(){
     };
     // Las reservas se cargan si hace falta (para incluir el paquete del día).
     if(!state.agenda) cargarAgenda().then(armar); else armar();
+  }
+  function experienciaReservadaTexto(r, comidas, frase){
+    const nombre = String(r.clienteNombre||'').trim().split(/\s+/)[0];
+    const servicios = esIndividual(r) ? r.personas.map(p=>{
+      const detalle = serviciosTexto(p);
+      return detalle ? '• ' + p.nombre + ': ' + detalle : '';
+    }).filter(Boolean) : [];
+    if(!servicios.length && serviciosTexto(r)) servicios.push('• ' + serviciosTexto(r));
+    const menu = comidas.filter(it=>it.nombre).map(it=>'• ' + (Number(it.cantidad)||1) + ' × ' + it.nombre);
+    return [
+      nombre ? '¡Hola, ' + nombre + '! 💙' : '¡Hola! 💙',
+      'Tu visita al Centro de Bienestar Aguamiel está reservada para el ' + isoToDMY(r.fecha) + ' a las ' + r.hora + '. Te recibirá nuestro equipo de profesionales del bienestar.',
+      r.paqueteNombre ? '📦 Tu paquete: ' + r.paqueteNombre : '',
+      servicios.length ? '💆 Experiencia de spa\n' + servicios.join('\n') : '',
+      menu.length ? '🍽️ De nuestra cocina\n' + menu.join('\n') : '',
+      frase && frase.texto ? '🌿 «' + frase.texto + '»' + (frase.autor ? ' — ' + frase.autor : '') : '',
+      '¡Te esperamos con mucho cariño!\nEquipo Aguamiel'
+    ].filter(Boolean).join('\n\n');
+  }
+  async function mostrarExperienciaReservada(r, pedido){
+    const orden = pedido || (state.pedidos||[]).find(p=>p.estado!=='Cancelada' && (p.id===r.pedidoId || p.reservaId===r.id));
+    const deReserva = comidasVisibles(r);
+    const comidas = orden && orden.estado!=='Cancelada' && (orden.items||[]).length
+      ? orden.items : (deReserva.length ? deReserva : (r.personas||[]).flatMap(p=>p.comidas||[]));
+    const tel = telefonoDeReserva(r).tel, puedeWA = puedeEnviarWhatsapp();
+    const frase = await gs('siguienteFrase', auth()).catch(()=>null);
+    const texto = experienciaReservadaTexto(r, comidas, frase);
+    const doc = '<div class="pf-page" style="max-width:600px;padding:16px"><h1 style="font-size:19px">Tu experiencia en Aguamiel</h1><div style="white-space:pre-wrap;font-size:14px;line-height:1.5">' + esc(texto) + '</div></div>';
+    openFullscreen('✨ Lo que disfrutarás', `
+      <div style="border:1px solid var(--line);border-radius:10px;overflow:hidden">${doc}</div>
+      <div class="ag-row" style="gap:6px;margin-top:10px;flex-wrap:wrap"><button class="ag-btn" id="er-doc">📤 Enviar (imagen o PDF)</button>${puedeWA?'<button class="ag-btn ghost" id="er-wa">📱 Enviar al cliente</button>':''}</div>`);
+    document.getElementById('er-doc').onclick = ()=>compartirDocumento(doc, { titulo:'Tu experiencia en Aguamiel', archivo:'Tu experiencia en Aguamiel', telefono:tel, mensaje:texto });
+    const wa = document.getElementById('er-wa');
+    if(wa) wa.onclick = ()=>{
+      const link = waLink(tel, texto);
+      if(!link){ alert('Este cliente no tiene teléfono registrado.'); return; }
+      window.open(link, '_blank');
+    };
   }
   document.addEventListener('click', e=>{
     const b = e.target.closest && e.target.closest('[data-pedir-rosita],[data-nota-consumo]');
@@ -9225,7 +9271,11 @@ setTimeout(function(){
       state.reservaActual = r; state.reservaPersona = null; state.preselectClienteId = r.clienteId; state.formTipo = r.tipoFicha || 'normal';
       state.tab = 'nueva'; render();
     });
-    body.querySelectorAll('[data-ag-exp]').forEach(b=>b.onclick=()=>{ const r = buscar(b.dataset.agExp); if(r) mostrarNotaConsumo(r.clienteId, r.fecha, { regalo: !!r.comprador }); });
+    body.querySelectorAll('[data-ag-exp]').forEach(b=>b.onclick=()=>{
+      const r = buscar(b.dataset.agExp); if(!r) return;
+      if(r.estado==='Cancelada' || r.fecha < hoyISO()) return mostrarNotaConsumo(r.clienteId, r.fecha, { regalo: !!r.comprador });
+      mostrarExperienciaReservada(r);
+    });
     // 🌿 Recomendaciones para el cliente (con su hora de inicio y fin): enviarlas por WhatsApp, copiarlas o editar el texto para todas.
     body.querySelectorAll('[data-ag-recom]').forEach(b=>b.onclick=async ()=>{
       const r = buscar(b.dataset.agRecom); if(!r) return;
@@ -10405,6 +10455,7 @@ setTimeout(function(){
       'Aguamiel avisa cuando un pago coincide con otro ya registrado. Los abonos del paquete se registran en Pagos del programa.',
       'En Enlace público puedes ver las visitas y las solicitudes del día. Las visitas se cuentan sin pedir datos de contacto.' ] },
     { v:402, fecha:'26 nov', titulo:'Asistente de catálogo de prueba', puntos:['Ensaya desde Admin → Presupuestos → Enlace público.'] },
+    { v:445, fecha:'5 dic', titulo:'Mensaje con la experiencia reservada', puntos:['«Lo que disfrutará» incluye fecha, hora, servicios, comidas y una frase del repertorio.'] },
     { v:444, fecha:'3 dic', titulo:'Descripción clara de los paquetes', puntos:['El catálogo muestra una sola vez lo que incluye cada paquete.'] },
     { v:443, fecha:'1 dic', titulo:'Contornos en catálogos grupales', puntos:['Cada grupo elige los contornos al agregar la comida. Las elecciones se muestran en el resumen y se guardan con el pedido.'] },
     { v:442, fecha:'1 dic', titulo:'Contornos al armar la selección', puntos:['El catálogo abre los contornos al agregar un plato, muestra las opciones en el chat y guía a las raciones pendientes antes de enviar.'] },
