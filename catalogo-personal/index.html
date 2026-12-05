@@ -840,11 +840,16 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     }
     for(var l of lineas){
       if(!l.cantidad) continue;
-      var it=(datos.menu||[]).find(function(m){return m.k===l.k;});
-      for(var g of (it && it.grupos || [])){
+      var it=porClave(l.k);
+      var grupos=(it && it.grupos || []).map(function(g){return {g:g,plato:it.nombre,etiqueta:g.nombre};});
+      racionesPaquete(it,l.cantidad).forEach(function(r){
+        r.grupos.forEach(function(x){grupos.push({g:x.g,plato:r.nombre,etiqueta:x.etiqueta});});
+      });
+      for(var x of grupos){
+        var g=x.g;
         var disponibles=g.valores.filter(function(v){return l.opciones.indexOf(g.nombre+'::'+v)<0;});
-        if(editar && !g.multiple && AG.minG(g)>0) return {plato:it.nombre,grupo:g.nombre,valores:g.valores,elegir:function(v){if(!g.valores.includes(v))return; l.opciones=l.opciones.filter(op=>!op.startsWith(g.nombre+'::')); l.opciones.push(g.nombre+'::'+v); guardarBorradorPronto(); pintar();}};
-        if(!l.opciones.some(v=>v===g.nombre+'::Sin salsa'||v===g.nombre+'::Sin acompañante') && g.valores.length-disponibles.length<AG.minG(g)) return {lid:l.lid,plato:it.nombre,grupo:g.nombre,valores:disponibles,elegir:function(v){
+        if(editar && !g.multiple && AG.minG(g)>0) return {plato:x.plato,grupo:x.etiqueta,valores:g.valores,elegir:function(v){if(!g.valores.includes(v))return; l.opciones=l.opciones.filter(op=>!op.startsWith(g.nombre+'::')); l.opciones.push(g.nombre+'::'+v); guardarBorradorPronto(); pintar();}};
+        if(!l.opciones.some(v=>v===g.nombre+'::Sin salsa'||v===g.nombre+'::Sin acompañante') && g.valores.length-disponibles.length<AG.minG(g)) return {lid:l.lid,plato:x.plato,grupo:x.etiqueta,valores:disponibles,elegir:function(v){
           if(disponibles.indexOf(v)<0)return;
           if(/^Sin (salsa|acompañante)$/i.test(v)) l.opciones=l.opciones.filter(op=>!op.startsWith(g.nombre+'::'));
           l.opciones.push(g.nombre+'::'+v);
@@ -962,11 +967,49 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     return (!destacado && descripcion ? '<div class="ag-desc">' + esc(descripcion) + '</div>' : '') +
       (detalle ? '<div class="ag-desc">✨ Incluye: ' + esc(detalle.replace(tituloIncluye, '')) + '</div>' : '');
   }
+  function racionesPaquete(it, cantidad){
+    var lista=[];
+    (it && it.comidasIncluidas || []).forEach(function(m,i){
+      if(!m.grupos.length) return;
+      var n=m.cantidad*cantidad;
+      for(var r=0;r<n;r++){
+        var grupos=m.grupos.map(function(g,j){
+          return { etiqueta:g.nombre, g:Object.assign({},g,{nombre:'pc'+i+'r'+r+'g'+j,obligatoria:AG.minG(g)>0}) };
+        });
+        lista.push({nombre:m.nombre+(n>1?' · ración '+(r+1):''),grupos:grupos});
+      }
+    });
+    return lista;
+  }
+  function opcionesPaqueteHTML(it,l){
+    if(!(it.comidasIncluidas||[]).some(function(m){return m.grupos.length;})) return '';
+    var html=racionesPaquete(it,l.cantidad).map(function(r){
+      return '<div class="ag-desc" style="margin-top:9px"><strong>'+esc(r.nombre)+'</strong></div>'+r.grupos.map(function(x){
+        return AG.grupoHTML(Object.assign({},x.g,{nombre:x.etiqueta}),true)+opcionesLineaHTML(x.g,l);
+      }).join('');
+    }).join('');
+    return '<div data-ops="'+l.lid+'"'+(html?'':' hidden')+'>'+html+'</div>';
+  }
+  function opcionesLineaHTML(g,l){
+    return '<div class="ag-chips">'+g.valores.map(function(v){
+      var k=g.nombre+'::'+v;
+      return '<button type="button" class="ag-chip'+(l.opciones.includes(k)?' on':'')+'" data-op="'+esc(k)+'" data-mult="'+(g.multiple || maxG(g)?1:0)+'" data-max="'+maxG(g)+'" data-g="'+esc(g.nombre)+'" data-lin="'+l.lid+'">'+esc(valorInfo(v).nombre)+'</button>';
+    }).join('')+'</div>';
+  }
+  function detalleOpcionesPaquete(it,l){
+    return racionesPaquete(it,l.cantidad).map(function(r){
+      var ops=r.grupos.map(function(x){
+        var vs=x.g.valores.filter(function(v){return l.opciones.includes(x.g.nombre+'::'+v);});
+        return vs.length ? x.etiqueta+': '+vs.join(', ') : '';
+      }).filter(Boolean);
+      return ops.length ? r.nombre+' ('+ops.join(' · ')+')' : '';
+    }).filter(Boolean);
+  }
   function simpleHTML(it){
     var l = lineasDe(it.k)[0];
     return '<div class="ag-item"><div class="ag-row"><div style="flex:1;min-width:0"><div class="ag-nombre">' + esc(it.nombre) + '</div>' +
       incluyePaqueteHTML(it, false) +
-      verFotosHTML('p:' + it.id, it.nombre) + '<div class="ag-precio">' + dinero(it.precio) + '</div></div>' + botones(l) + '</div></div>';
+      verFotosHTML('p:' + it.id, it.nombre) + '<div class="ag-precio">' + dinero(it.precio) + '</div></div>' + botones(l) + '</div>'+opcionesPaqueteHTML(it,l)+'</div>';
   }
   // Frase breve de cada servicio (estilo spa): la del tarifario si la tiene; si no, una según su nombre.
   var DESC_SERV = [[/relajant/i, 'Movimientos lentos y envolventes que sueltan el cuerpo y aquietan la mente.'], [/antiestr/i, 'Libera la tensión de cuello y hombros para que vuelvas a respirar profundo.'],
@@ -1014,8 +1057,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       (gs.length ? '<div data-ops="' + l.lid + '" style="' + (l.cantidad ? '' : 'display:none') + '">' +
         '<div class="ag-desc" style="margin-top:6px">Elige los contornos y las opciones de este plato.</div>' +
         // El precio extra de una opción no se muestra aquí: se suma al total y aparece en el resumen antes de enviar.
-        gs.map(function(g){ return AG.grupoHTML(g, false) + '<div class="ag-chips">' +
-          g.valores.map(function(v){ var k = g.nombre + '::' + v; var vi = valorInfo(v); return '<span class="ag-chip' + (l.opciones.indexOf(k) > -1 ? ' on' : '') + '" data-op="' + esc(k) + '" data-mult="' + (g.multiple || maxG(g) ? 1 : 0) + '" data-max="' + maxG(g) + '" data-g="' + esc(g.nombre) + '" data-lin="' + l.lid + '">' + esc(vi.nombre) + '</span>'; }).join('') + '</div>'; }).join('') +
+        gs.map(function(g){ return AG.grupoHTML(g, true) + opcionesLineaHTML(g,l); }).join('') +
         '<button type="button" class="ag-otro" data-otro="' + esc(it.k) + '">＋ Otro ' + esc(it.nombre) + ' con opciones distintas</button></div>' : '') + '</div>';
   }
   // «3 opciones · desde $35»: se ve el precio sin tener que abrir la categoría.
@@ -1055,7 +1097,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       var li = lineasDe(it.k)[0];
       return '<div class="ag-item ag-dest-item"><div class="ag-row"><div style="flex:1;min-width:0"><div class="ag-nombre">' + esc((x.emoji ? x.emoji + ' ' : '') + it.nombre) + '</div>' +
         (x.frase ? '<div class="ag-desc" style="font-style:italic">' + esc(x.frase) + '</div>' : '') + incluyePaqueteHTML(it, true) + verFotosHTML('p:' + it.id, it.nombre) +
-        '<div class="ag-precio">' + dinero(it.precio) + '</div></div>' + botones(li) + '</div></div>';
+        '<div class="ag-precio">' + dinero(it.precio) + '</div></div>' + botones(li) + '</div>'+opcionesPaqueteHTML(it,li)+'</div>';
     }).join('');
     if(!filas) return '';
     return '<div class="ag-dest"><div class="ag-dest-t">' + esc(d.titulo || '✨ Destacados') + '</div>' + filas + '</div>';
@@ -2148,10 +2190,24 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       '<p class="ag-desc">' + (demoCatalogo ? 'La solicitud solo se simulará en este navegador.' : 'Revisaremos tu solicitud y te contactaremos para confirmar la cita.') + '</p></div>';
   }
   function cambiar(lid, d){
-    var l = lineaPorId(lid); if(!l) return; var it = porClave(l.k);
+    var l = lineaPorId(lid); if(!l) return; var it = porClave(l.k); if(!it) return;
+    var conPaquete = (it.comidasIncluidas||[]).some(function(m){return m.grupos.length;});
+    if(d>0 && l.cantidad && (it.grupos||[]).some(function(g){return g.obligatoria && /^(?:fruta|az[uú]car)$/i.test(g.nombre);})){
+      guardarCampos(); var otra=nuevaLinea(l.k); otra.cantidad=1; pintar();
+      var opOtra=app.querySelector('[data-ops="'+otra.lid+'"]'); if(opOtra) mostrarOpcionesPlato(opOtra);
+      return;
+    }
     var maxC = esPisc(it) ? PISC_MAX : 50;
     if(esPisc(it) && d > 0 && l.cantidad >= PISC_MAX){ (AG.aviso || alert)('Para 6 o más personas en la piscina usa el catálogo de grupos: ' + (datos.hayGrupos ? 'toca «Cotizar para grupos» al principio de esta página. 🌿' : 'escríbenos y te lo enviamos. 🌿')); return; }
     l.cantidad = Math.max(0, Math.min(maxC, l.cantidad + d));
+    if(conPaquete){
+      var grupos = racionesPaquete(it,l.cantidad).flatMap(function(r){return r.grupos.map(function(x){return x.g;});});
+      l.opciones=l.opciones.filter(function(op){return grupos.some(function(g){return g.valores.some(function(v){return g.nombre+'::'+v===op;});});});
+      guardarCampos(); pintar();
+      var opPaquete=Array.from(app.querySelectorAll('[data-ops="'+lid+'"]')).find(function(o){return o.getClientRects().length;})||app.querySelector('[data-ops="'+lid+'"]');
+      if(d>0 && opPaquete) mostrarOpcionesPlato(opPaquete);
+      return;
+    }
     // Una línea extra ("otro con opciones distintas") que queda en cero se quita.
     if(l.cantidad===0 && lineas.filter(function(x){ return x.k===l.k; }).length > 1){ guardarCampos(); lineas.splice(lineas.indexOf(l), 1); pintar(); return; }
     app.querySelectorAll('[data-n="' + lid + '"]').forEach(function(nEl){ nEl.textContent = l.cantidad; });   // v348: el mismo paquete puede salir también en Destacados
@@ -2218,7 +2274,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
         }
         ch.classList.toggle('on'); }
       else { var g = ch.dataset.g; var yaEstaba = l.opciones.indexOf(k) > -1; l.opciones = l.opciones.filter(function(x){ return x.indexOf(g + '::')!==0; }); if(!yaEstaba) l.opciones.push(k);
-        app.querySelectorAll('[data-lin="' + l.lid + '"]').forEach(function(x){ if(x.dataset.g===g) x.classList.toggle('on', !yaEstaba && x===ch); }); }
+        app.querySelectorAll('[data-lin="' + l.lid + '"]').forEach(function(x){ if(x.dataset.g===g) x.classList.toggle('on', !yaEstaba && x.dataset.op===k); }); }
       resumen();
     }; });
     app.querySelectorAll('[data-otro]').forEach(function(b){ b.onclick = function(){
@@ -2353,7 +2409,8 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
         h += '<div class="ag-rs-h">Lo que elegiste</div>';
         ls.forEach(function(l){ var it = porClave(l.k);
           if(esPisc(it)){ h += AG.lineaResumen(nom(it) + ' · ' + l.cantidad + (l.cantidad === 1 ? ' persona' : ' personas'), 1, totLinea(l), [ l.cantidad > 1 ? txtPisc(unitPisc(l)) : '' ]); return; }
-          h += AG.lineaResumen(nom(it), l.cantidad, precioLinea(l) * l.cantidad, [ l.cantidad > 1 ? dinero(precioLinea(l)) + ' c/u' : '', textoPorcion(it, l.cantidad), AG.opcionesResumen(l.opciones).join('<br/>') ]); });
+          var ops = (it.comidasIncluidas||[]).length ? detalleOpcionesPaquete(it,l).map(esc) : AG.opcionesResumen(l.opciones);
+          h += AG.lineaResumen(nom(it), l.cantidad, precioLinea(l) * l.cantidad, [ l.cantidad > 1 ? dinero(precioLinea(l)) + ' c/u' : '', textoPorcion(it, l.cantidad), ops.join('<br/>') ]); });
         var cpR = consumoPiscina();
         if(cpR){ h += '<div class="ag-rs-l" style="background:#eef8fb;border-radius:10px;padding:8px 10px;margin-top:6px">🏊 <strong>Consumo mínimo con piscina: ' + dinero(cpR.minimo) + '</strong> (' + cpR.personas + (cpR.personas === 1 ? ' persona' : ' personas') + ') en servicios y/o comida. Llevas ' + dinero(cpR.lleva) + '.' +
           (cpR.falta ? '<br/>Te faltan <strong>' + dinero(cpR.falta) + '</strong>: se agrega como <strong>saldo de consumo</strong> para usar el día de tu visita en el Rincón de Rosita o en servicios.' : ' ✅ Ya lo cumples.') + '</div>';
@@ -2490,7 +2547,8 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     function mensajeVentas(pago){
       var texto=['Hola, equipo de Aguamiel. Quisiera confirmar disponibilidad y reservar esta experiencia:'];
       lineas.filter(l=>l.cantidad>0 && porClave(l.k)).forEach(function(l){
-        var detalles=l.opciones.map(function(op){var p=op.split('::');return p[0]+': '+valorInfo(p.slice(1).join('::')).nombre;});
+        var it=porClave(l.k);
+        var detalles=(it.comidasIncluidas||[]).length ? detalleOpcionesPaquete(it,l) : l.opciones.map(function(op){var p=op.split('::');return p[0]+': '+valorInfo(p.slice(1).join('::')).nombre;});
         texto.push(l.cantidad+' × '+nombre(porClave(l.k))+' · '+dinero(totLinea(l))+(detalles.length?' ('+detalles.join(', ')+')':''));
       });
       texto.push('Total estimado: '+dinero(pago.total));
@@ -2520,6 +2578,10 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       modalidad.value=porcentajePago;modalidad.onchange=function(){porcentajePago=modalidad.value;actualizarEnlace();};cierre.appendChild(modalidad);
       var detalle=document.createElement('div');detalle.className='cp-datos-pago';detalle.setAttribute('aria-live','polite');cierre.appendChild(detalle);
       var continuar=document.createElement('a');continuar.target='_blank';continuar.rel='noopener noreferrer';continuar.textContent='Abrir WhatsApp con mi reserva';cierre.appendChild(continuar);
+      continuar.onclick=function(e){
+        if(opcionPendiente()){e.preventDefault();pintarOpciones();return;}
+        actualizarEnlace();
+      };
       function actualizarEnlace(){
         var elegido=(datos.metodos||[]).find(m=>m.nombre===formaPago);
         var calculo=datosDelCierre();

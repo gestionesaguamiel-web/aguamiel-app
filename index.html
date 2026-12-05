@@ -1337,7 +1337,7 @@ setTimeout(function(){
   // ---------- Registro silencioso de fallos ----------
   // Cuando algo falla, se congela la pantalla o el servidor tarda mucho, se anota (sin molestar) en la hoja
   // "ErroresApp" con el teléfono y la pantalla donde ocurrió. Sirve para encontrar y corregir el origen.
-  const FALLAS = { enviadas:0, ultimas:{}, version: 'v446' };
+  const FALLAS = { enviadas:0, ultimas:{}, version: 'v447' };
   function reportarFalla(tipo, err, extra){
     try{
       if(!state || !state.user || state.prueba || FALLAS.enviadas >= 12) return;
@@ -5248,7 +5248,11 @@ setTimeout(function(){
   function opcionesDe(m, mantener){
     const propias = opcionesProducto(m);
     const nombres = propias.map(g=>g.nombre.toLowerCase());
-    const todas = propias.concat(opcionesCategoria(m.categoria).filter(g=>!nombres.includes(g.nombre.toLowerCase()) && (!(g.soloPara||[]).length || g.soloPara.includes(m.id))));
+    const todas = propias.concat(opcionesCategoria(m.categoria).filter(g=>!nombres.includes(g.nombre.toLowerCase()) && (!(g.soloPara||[]).length || g.soloPara.includes(m.id)))).map(g=>{
+      if(!/contorno|acompa[ñn]a|guarnici|salsa/i.test(g.nombre) || !g.valores.length || g.valores.some(v=>/^Sin (salsa|acompañante)$/i.test(v))) return g;
+      const sin=g.valores.every(v=>/salsa/i.test(v)) || /salsa/i.test(g.nombre) ? 'Sin salsa' : 'Sin acompañante';
+      return Object.assign({},g,{valores:g.valores.concat(sin)});
+    });
     // 🚫 Sabores/opciones agotados hoy (ej. jugo de naranja): no se ofrecen al pedir. Se marcan en 📋 Menú → «Disponibles hoy».
     const ago = state.opcAgotadas || []; if(!ago.length) return todas;
     const keep = mantener || [];
@@ -6006,7 +6010,11 @@ setTimeout(function(){
         const m = menuPorId[row.dataset.roItem];
         const grupos = m ? opcionesDe(m) : [];
         const elegidas = Array.from(row.querySelectorAll('[data-op-val]:checked')).map(i=>i.dataset.opVal);
-        grupos.forEach(g=>{ const n = elegidas.filter(x=>x.indexOf(g.nombre+'::')===0).length; if(g.obligatoria && n < minGrupo(g)) faltan.push(row.dataset.nombre + ': ' + g.nombre.toLowerCase() + (maxGrupo(g) ? ' (elegir ' + minGrupo(g) + ')' : '')); });
+        grupos.forEach(g=>{
+          const ops = elegidas.filter(x=>x.indexOf(g.nombre+'::')===0);
+          const sin = ops.some(x=>/::Sin (salsa|acompañante)$/i.test(x));
+          if(sin ? ops.length!==1 : (g.obligatoria && ops.length<minGrupo(g))) faltan.push(row.dataset.nombre + ': ' + g.nombre.toLowerCase() + (maxGrupo(g) ? ' (elegir ' + minGrupo(g) + ')' : ''));
+        });
         const libre = row.querySelector('[data-nota]').value.trim();
         const paraK = ps.length>1 ? row.querySelector('[data-para]').value : '';
         const nota = [textoOpciones(grupos, elegidas), libre].filter(Boolean).join(' · ');
@@ -8455,6 +8463,29 @@ setTimeout(function(){
     root.querySelectorAll('details[data-sel-cat]').forEach(d=>d.addEventListener('toggle', ()=>contarCategorias(root)));
     return ()=> Array.from(root.querySelectorAll(`[data-${pref}-item]`)).map(row=>({ menuId: row.getAttribute(`data-${pref}-item`), nombre: row.dataset.nombre, precio: +row.dataset.precio, cantidad: +row.querySelector('[data-cant]').textContent })).filter(x=>x.cantidad>0);
   }
+  function conservarOpcionesComidas(seleccion, anteriores){
+    return seleccion.flatMap(plato=>{
+      let quedan = plato.cantidad;
+      const raciones = [];
+      for(const anterior of anteriores||[]){
+        if(!quedan || String(anterior.menuId)!==String(plato.menuId)) continue;
+        const cantidad = Math.min(quedan, Number(anterior.cantidad)||0);
+        if(cantidad>0){ raciones.push(Object.assign({}, plato, anterior, { cantidad })); quedan -= cantidad; }
+      }
+      if(quedan) raciones.push(Object.assign({}, plato, { cantidad:quedan }));
+      return raciones;
+    });
+  }
+  function comidaDePresupuesto(it){
+    const opciones=it.opciones||[];
+    return { menuId:it.menuId||'', nombre:it.descripcion, precio:it.precio, cantidad:it.cantidad, opciones,
+      nota:it.menuId ? opciones.map(op=>valorInfo(op.split('::').slice(1).join('::')).nombre).join(' · ') : 'preparación personalizada' };
+  }
+  function comidasDePaquetePresupuesto(it){
+    if(Array.isArray(it.comidasPaquete)) return it.comidasPaquete;
+    const paq=((state.agenda&&state.agenda.paquetes)||[]).find(x=>x.id===it.paqueteId);
+    return (paq && paq.comidas || []).map(c=>Object.assign({},c,{cantidad:(Number(c.cantidad)||1)*(Number(it.cantidad)||1)}));
+  }
   // Servicios del TARIFARIO (con sus variantes y precios) en categorías desplegables.
   // elegidos: [{ categoria, servicio, variante, precio, cantidad }]
   function terapiaDeServicio(x){ return (DURACIONES_POR_ITEM[x.servicio] && x.variante) ? x.servicio + ' (' + x.variante + ')' : x.servicio; }
@@ -9379,6 +9410,7 @@ setTimeout(function(){
     const menuIds = new Set((state.menu||[]).map(m=>m.id));
     const esExtra = c=>!c.menuId || !menuIds.has(c.menuId);
     let extrasComida = (prev && !indivIni ? prev.comidas : []).filter(esExtra);
+    let comidasIniciales = prev && !indivIni ? prev.comidas || [] : [];
     const activos = state.staff.filter(s=>s.activo);
     const selProfs = (prev && !indivIni ? prev.profesionales : []).map(String);
     // Modelo de personas del formulario (la persona "c" es siempre el cliente).
@@ -9488,7 +9520,7 @@ setTimeout(function(){
     const conectarServicios = ()=>{ leerServicios = wireServiciosSelector(body.querySelector('#rf-servicios'), 'rfs', ()=>{ const l = leerServicios(); if(l.length && l[0].tipoFicha) body.querySelector('#rf-tipo').value = l[0].tipoFicha; sugerir(); }); };
     conectarServicios();
     const leerComidasMenu = wireComidasSelector(body.querySelector('#rf-comidas'), 'rfc', ()=>sugerir());
-    const leerComidas = ()=> leerComidasMenu().concat(extrasComida);
+    const leerComidas = ()=> conservarOpcionesComidas(leerComidasMenu(), comidasIniciales).concat(extrasComida);
     const dibujarExtras = ()=>{
       const el = body.querySelector('#rf-extras');
       el.innerHTML = extrasComida.length ? '<div class="ag-muted" style="font-size:12px;font-weight:600;margin-top:8px">Preparaciones personalizadas</div>' + extrasComida.map((c,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--line);font-size:13px"><span>${esc(c.cantidad+'× '+c.nombre)} <span class="ag-muted">${dinero(c.precio)}</span></span><button type="button" class="ag-btn sm ghost" data-rfx-quitar="${i}" style="padding:2px 8px">✕</button></div>`).join('') : '';
@@ -9512,7 +9544,7 @@ setTimeout(function(){
         if(PX.modo==='individual' && lectores[i]){
           p.profesionales = Array.from(cont.querySelectorAll(`[data-px-prof="${p.key}"]:checked`)).map(x=>x.value);
           p.servicios = lectores[i].serv();
-          p.comidas = lectores[i].com().concat((p.comidas||[]).filter(esExtra));
+          p.comidas = conservarOpcionesComidas(lectores[i].com(), p.comidas).concat((p.comidas||[]).filter(esExtra));
         }
       });
       return PX.lista;
@@ -9592,6 +9624,7 @@ setTimeout(function(){
         body.querySelector('#rf-servicios').innerHTML = serviciosSelectorHTML('rfs', serv); conectarServicios();
         body.querySelectorAll('#rf-comidas [data-rfc-item]').forEach(row=>{ row.querySelector('[data-cant]').textContent = cms[row.getAttribute('data-rfc-item')]||0; });
         contarCategorias(body.querySelector('#rf-comidas'));
+        comidasIniciales = PX.lista.flatMap(p=>p.comidas||[]);
         extrasComida = ex; dibujarExtras();
         body.querySelectorAll('[data-rf-prof]').forEach(cb=>{ cb.checked = profs.has(cb.value); });
         PX.lista.forEach(p=>{ p.servicios = []; p.comidas = []; p.profesionales = []; });
@@ -9678,7 +9711,8 @@ setTimeout(function(){
           // Se cargan los servicios y comidas del paquete (se pueden ajustar, incluso sus precios).
           body.querySelector('#rf-servicios').innerHTML = serviciosSelectorHTML('rfs', servP);
           conectarServicios();
-          const cm = {}; ((progForm && !(prev && !prev._desdePresupuesto)) ? (progForm.dias[0].comidas||[]) : (p.comidas||[])).forEach(c=>cm[c.menuId]=c.cantidad);
+          comidasIniciales = (progForm && !(prev && !prev._desdePresupuesto)) ? (progForm.dias[0].comidas||[]) : (p.comidas||[]);
+          const cm = {}; comidasIniciales.forEach(c=>cm[c.menuId]=(cm[c.menuId]||0)+Number(c.cantidad||0));
           body.querySelectorAll('#rf-comidas [data-rfc-item]').forEach(row=>{ row.querySelector('[data-cant]').textContent = cm[row.getAttribute('data-rfc-item')]||0; });
           contarCategorias(body.querySelector('#rf-comidas'));
         }
@@ -10476,6 +10510,7 @@ setTimeout(function(){
       'Aguamiel avisa cuando un pago coincide con otro ya registrado. Los abonos del paquete se registran en Pagos del programa.',
       'En Enlace público puedes ver las visitas y las solicitudes del día. Las visitas se cuentan sin pedir datos de contacto.' ] },
     { v:402, fecha:'26 nov', titulo:'Asistente de catálogo de prueba', puntos:['Ensaya desde Admin → Presupuestos → Enlace público.'] },
+    { v:447, fecha:'5 dic', titulo:'Opciones de cocina al elegir el paquete', puntos:['El catálogo recoge las preferencias de cada plato y jugo incluido antes de enviar la solicitud.'] },
     { v:446, fecha:'5 dic', titulo:'Elecciones pendientes en el mensaje de reserva', puntos:['«Lo que disfrutará» pide por WhatsApp solo las elecciones de cocina que faltan por registrar.'] },
     { v:445, fecha:'5 dic', titulo:'Mensaje con la experiencia reservada', puntos:['«Lo que disfrutará» incluye fecha, hora, servicios, comidas y una frase del repertorio.'] },
     { v:444, fecha:'3 dic', titulo:'Descripción clara de los paquetes', puntos:['El catálogo muestra una sola vez lo que incluye cada paquete.'] },
@@ -13950,7 +13985,7 @@ setTimeout(function(){
           const paquetes = Array.from(ed.querySelectorAll('[data-pq-i]:checked')).map(c=>{ const p = paqs[+c.dataset.pqI]; return { id:p.id, nombre:p.nombre, descripcion:p.descripcion||'', precio:p.precio,
             detalle:[serviciosTexto({ servicios:p.servicios||[], terapias:p.terapias||[] }), (p.comidas||[]).map(cm=>cantTxt(cm.cantidad, cm.menuId, cm.nombre)).join(', ')].filter(Boolean).join(' · ') }; });
           const platos = Array.from(ed.querySelectorAll('[data-mn-i]:checked')).map(c=>{ const m = menu[+c.dataset.mnI]; return { id:m.id, nombre:m.nombre, descripcion:m.descripcion||'', categoria:m.categoria, precio:m.precio, unidad:m.unidad||'', piezas:m.piezas||'', personas:m.personas||'',
-            grupos:opcionesDe(m).map(g=>({ nombre:g.nombre, multiple:!!g.multiple, max:maxGrupo(g), valores:g.valores })) }; });
+            grupos:opcionesDe(m).map(g=>({ nombre:g.nombre, multiple:!!g.multiple, obligatoria:!!g.obligatoria, max:maxGrupo(g), valores:g.valores })) }; });
           ev.target.disabled = true;
           try{ const r = await gs('guardarCatalogoEnlace', tk, { servicios, paquetes, menu:platos }, auth()); state.ceEnv = r.lista || []; pintarEnv(); if(r.aviso) alert(r.aviso); else toast('Catálogo actualizado: el cliente ya lo ve en el mismo enlace.'); }
           catch(e){ ev.target.disabled = false; alert('No se pudo guardar: ' + (e && e.message ? e.message : e)); }
@@ -14205,7 +14240,7 @@ setTimeout(function(){
           conComida:(p.comidas||[]).length > 0, paraDos:/pareja|para dos|2 personas|dos personas|d[uú]o|compartid/i.test(p.nombre + ' ' + (p.descripcion||'')), categoria:paqCatDe(p),
           detalle: [serviciosTexto({ servicios:p.servicios||[], terapias:p.terapias||[] }), (p.comidas||[]).map(c=>cantTxt(c.cantidad, c.menuId, c.nombre)).join(', ')].filter(Boolean).join(' · ') })) : [],
         menu: E.conMenu ? menu.filter(m=>!E.sinPlato[m.id]).map(m=>({ id:m.id, nombre:m.nombre, descripcion:m.descripcion||'', categoria:m.categoria, precio:m.precio, unidad:m.unidad||'', piezas:m.piezas||'', personas:m.personas||'',
-          grupos: opcionesDe(m).map(g=>({ nombre:g.nombre, multiple:!!g.multiple, max:maxGrupo(g), valores:g.valores })) })) : [] };
+          grupos: opcionesDe(m).map(g=>({ nombre:g.nombre, multiple:!!g.multiple, obligatoria:!!g.obligatoria, max:maxGrupo(g), valores:g.valores })) })) : [] };
       cfg.solicitud = q('#ce-solicitud').checked;
       if(E.musica !== undefined) cfg.musica = E.musica; cfg.galeria = E.galeria !== false;
       E.sinPagoNo = !q('#ce-sinpago').checked; cfg.sinPago = !E.sinPagoNo; const pdC = q('#ce-pagodia'); E.pagoDia = !!(pdC && pdC.checked); cfg.pagoDia = E.pagoDia;
@@ -15220,7 +15255,8 @@ setTimeout(function(){
         .concat(prog ? JSON.parse(JSON.stringify(prog.dias[0].servicios||[])) : (paqObj && paqObj.servicios ? paqObj.servicios : []));
       let terapias = [...new Set(ter.map(it=>it.terapia || it.descripcion.split(' · ')[0]).concat(prog ? servicios.map(terapiaDeServicio) : (paqObj?paqObj.terapias:[])))];
       // Incluye también las preparaciones personalizadas (sin plato del menú): el día del evento salen en la orden.
-      const comidas = p.items.filter(it=>it.tipo==='comida').map(it=>({ menuId:it.menuId||'', nombre:it.descripcion, precio:it.precio, cantidad:it.cantidad, nota: it.menuId ? '' : 'preparación personalizada' })).concat(prog ? JSON.parse(JSON.stringify(prog.dias[0].comidas||[])) : (paqObj?paqObj.comidas:[]));
+      const comidas = p.items.filter(it=>it.tipo==='comida').map(comidaDePresupuesto).concat(prog ? JSON.parse(JSON.stringify(prog.dias[0].comidas||[])) :
+        p.items.filter(it=>it.tipo==='paquete').flatMap(comidasDePaquetePresupuesto));
       const tipoFicha = prog ? (prog.programaTipo || (paqObj&&paqObj.tipoPrograma) || 'reductivo') : ((ter.find(it=>it.tipoFicha)||{}).tipoFicha || (paqObj?paqObj.tipoFicha:'normal'));
       // Acompañantes: si se eligió para quién es cada concepto, la reserva queda "por persona".
       const acomp = (p.personas||[]);
@@ -15237,8 +15273,8 @@ setTimeout(function(){
         p.items.forEach(it=>{
           const per = de(it.para||'c');
           if(it.tipo==='terapia' && it.terapia && it.categoria) per.servicios.push({ categoria:it.categoria, servicio:it.terapia, variante:it.variante||'', precio:it.precio, cantidad:it.cantidad, tipoFicha:it.tipoFicha||'' });
-          else if(it.tipo==='comida') per.comidas.push({ menuId:it.menuId||'', nombre:it.descripcion, precio:it.precio, cantidad:it.cantidad, nota: it.menuId ? '' : 'preparación personalizada' });
-          else if(it.tipo==='paquete'){ const po = ((state.agenda&&state.agenda.paquetes)||[]).find(x=>x.id===it.paqueteId); if(po){ per.servicios = per.servicios.concat(JSON.parse(JSON.stringify((po.servicios&&po.servicios.length) ? po.servicios : serviciosDesdeTerapias(po.terapias)))); per.comidas = per.comidas.concat(JSON.parse(JSON.stringify(po.comidas||[]))); } }
+          else if(it.tipo==='comida') per.comidas.push(comidaDePresupuesto(it));
+          else if(it.tipo==='paquete'){ const po = ((state.agenda&&state.agenda.paquetes)||[]).find(x=>x.id===it.paqueteId); if(po) per.servicios = per.servicios.concat(JSON.parse(JSON.stringify((po.servicios&&po.servicios.length) ? po.servicios : serviciosDesdeTerapias(po.terapias)))); per.comidas = per.comidas.concat(comidasDePaquetePresupuesto(it)); }
         });
       }
       if(!state.ag) state.ag = { vista:'lista', filtro:'proximas', editId:null };
