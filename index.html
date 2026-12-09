@@ -1337,7 +1337,7 @@ setTimeout(function(){
   // ---------- Registro silencioso de fallos ----------
   // Cuando algo falla, se congela la pantalla o el servidor tarda mucho, se anota (sin molestar) en la hoja
   // "ErroresApp" con el teléfono y la pantalla donde ocurrió. Sirve para encontrar y corregir el origen.
-  const FALLAS = { enviadas:0, ultimas:{}, version: 'v447' };
+  const FALLAS = { enviadas:0, ultimas:{}, version: 'v448' };
   function reportarFalla(tipo, err, extra){
     try{
       if(!state || !state.user || state.prueba || FALLAS.enviadas >= 12) return;
@@ -2071,6 +2071,40 @@ setTimeout(function(){
   // Checklist de "atendido en conjunto con": igual estilo que checklist(),
   // pero muestra el nombre y guarda el id del fisioterapeuta (para comparar
   // permisos de forma confiable, no por nombre).
+  function nombreCabina(f){ return f.atendio || f.creadoPor || ''; }
+  function idCabina(f){ return String(f.atendioId || f.creadoPorId || ''); }
+  function rolesFicha(f){
+    return '<strong>Atendió en cabina</strong> · '+esc(nombreCabina(f))+(idCabina(f)!==String(f.creadoPorId||'') ? '<br>Registró la ficha · '+esc(f.creadoPor||'') : '');
+  }
+  function selectorCabina(pref,f){
+    const nuevo=!f, yo=String(state.user.id), id=nuevo?yo:idCabina(f);
+    if(!nuevo && !state.user.admin) return '<div class="ag-muted">'+rolesFicha(f)+'</div>';
+    const equipo=state.staff.filter(s=>s.activo && (!s.admin || /fisio|terap|masaj/i.test(s.cargo||'')) && !/cocin/i.test(s.cargo||'') && String(s.id)!==id);
+    const opcion=(v,t)=>'<option value="'+esc(v)+'">'+esc(t)+'</option>';
+    return '<div style="padding:10px;background:var(--teal-l);margin:8px 0"><label class="f" for="'+pref+'-cabina">Profesional que realizó la atención</label><select id="'+pref+'-cabina" style="width:100%;min-height:44px">'+opcion(id,nuevo?'Yo · '+state.user.nombre:nombreCabina(f))+equipo.map(s=>opcion(String(s.id),s.nombre)).join('')+'</select><div class="ag-muted" style="margin-top:5px;font-size:13px" id="'+pref+'-registro"></div></div>';
+  }
+  function conectarCabina(body,pref,f){
+    const sel=body.querySelector('#'+pref+'-cabina');
+    const pinta=()=>{
+      const id=sel?sel.value:idCabina(f);
+      if(sel) body.querySelector('#'+pref+'-registro').textContent=f?'Registró la ficha · '+f.creadoPor:(id===String(state.user.id)?'Si solo llenas la ficha, selecciona a quien atendió.':'Tú registras la ficha. Atiende '+sel.options[sel.selectedIndex].text+'.');
+      body.querySelectorAll('[data-coat="'+pref+'-coatendido"]').forEach(cb=>{
+        cb.disabled=cb.value===id;
+        if(cb.disabled) cb.checked=false;
+        cb.closest('label').style.display=cb.disabled?'none':'';
+      });
+    };
+    if(sel) sel.onchange=pinta;
+    pinta();
+  }
+  function resumenCabina(fichas,mes){
+    const map=new Map();
+    fichas.filter(f=>String(f.fecha||'').slice(0,7)===mes).forEach(f=>{
+      const k=idCabina(f)||nombreCabina(f), item=map.get(k)||{nombre:nombreCabina(f)||'Sin identificar',n:0};
+      item.n++;map.set(k,item);
+    });
+    return Array.from(map.values()).sort((a,b)=>b.n-a.n);
+  }
   function coatendidoChecklistHTML(name, activos, selectedIds){
     selectedIds = (selectedIds||[]).map(String);
     if(!activos.length) return '<p class="ag-muted" style="font-size:12px">No hay otros fisioterapeutas activos.</p>';
@@ -2087,7 +2121,7 @@ setTimeout(function(){
     if(!state.user) return false;
     if(state.user.admin) return true;
     const esCreador = f.creadoPorId ? f.creadoPorId===state.user.id : f.creadoPor===state.user.nombre;
-    const esCoAtendido = (f.coAtendidoPor||[]).map(String).includes(String(state.user.id));
+    const esCoAtendido = idCabina(f)===String(state.user.id) || (f.coAtendidoPor||[]).map(String).includes(String(state.user.id));
     return esCreador || esCoAtendido || tieneAccesoCliente(f.clienteId) || permisoEdicionExtra(f);
   }
   // Fichas que un administrador le permitió editar (todas, o las elegidas): también las puede ver.
@@ -2100,7 +2134,7 @@ setTimeout(function(){
   function tieneAccesoCliente(clienteId){ return !!(state.user && accesosDe(state.user.id).some(a=>a.clienteId===clienteId)); }
   function accesoPrestado(f){
     if(!state.user || state.user.admin) return null;
-    const propia = (f.creadoPorId ? f.creadoPorId===state.user.id : f.creadoPor===state.user.nombre) || (f.coAtendidoPor||[]).map(String).includes(String(state.user.id));
+    const propia = idCabina(f)===String(state.user.id) || (f.creadoPorId ? f.creadoPorId===state.user.id : f.creadoPor===state.user.nombre) || (f.coAtendidoPor||[]).map(String).includes(String(state.user.id));
     return propia ? null : accesosDe(state.user.id).find(a=>a.clienteId===f.clienteId) || null;
   }
   function fichasVisibles(clienteId){
@@ -2136,12 +2170,12 @@ setTimeout(function(){
   function canEditFicha(f){
     if(!state.user) return false;
     if(state.user.admin) return true;
-    const esCoAt = (f.coAtendidoPor||[]).map(String).includes(String(state.user.id));
+    const esCoAt = idCabina(f)===String(state.user.id) || (f.coAtendidoPor||[]).map(String).includes(String(state.user.id));
     if(f.programaId && esCoAt) return true;   // la ficha de un programa la llena quien atiende cada día
     if(!state.user.puedeEditarFichas) return false;
     const esCreador = f.creadoPorId ? f.creadoPorId===state.user.id : f.creadoPor===state.user.nombre;
     const esCoAtendido = (f.coAtendidoPor||[]).map(String).includes(String(state.user.id));
-    return esCreador || esCoAtendido || permisoEdicionExtra(f);
+    return esCreador || esCoAt || permisoEdicionExtra(f);
   }
 
   // Bloque de "Antecedentes de importancia": lista de patologías frecuentes,
@@ -3367,7 +3401,7 @@ setTimeout(function(){
       if(!recientes.length && !ultimas.length){ el.innerHTML = ''; return; }
       el.innerHTML = `<details open style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:600;font-size:13.5px;margin-bottom:6px">🕘 Recientes</summary>
         ${recientes.length ? `<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px">${recientes.map(c=>`<button type="button" class="ag-btn sm ghost" data-rc-cid="${esc(c.id)}" style="flex:0 0 auto;white-space:nowrap">${esc(c.nombre.split(' ').slice(0,2).join(' '))}</button>`).join('')}</div>` : ''}
-        ${ultimas.length ? `<div class="ag-muted" style="font-size:12px;margin:8px 0 4px">Últimas fichas registradas</div>${ultimas.map(f=>{ const c = state.clientes.find(x=>x.id===f.clienteId); return `<div class="ag-list-item" data-rc-cid="${esc(f.clienteId)}" data-rc-fid="${esc(f.id)}" style="cursor:pointer"><div><strong>${esc(c?c.nombre:'—')}</strong><div class="ag-muted">${esc(TIPOS[f.tipo])} · ${esc(f.fecha)}</div></div><span class="ag-badge">${esc((f.creadoPor||'').split(' ')[0])}</span></div>`; }).join('')}` : ''}
+        ${ultimas.length ? `<div class="ag-muted" style="font-size:12px;margin:8px 0 4px">Últimas fichas registradas</div>${ultimas.map(f=>{ const c = state.clientes.find(x=>x.id===f.clienteId); return `<div class="ag-list-item" data-rc-cid="${esc(f.clienteId)}" data-rc-fid="${esc(f.id)}" style="cursor:pointer"><div><strong>${esc(c?c.nombre:'—')}</strong><div class="ag-muted">${esc(TIPOS[f.tipo])} · ${esc(f.fecha)}</div></div><span class="ag-badge">${esc(nombreCabina(f).split(' ')[0])}</span></div>`; }).join('')}` : ''}
         <div class="ag-sec-h" style="margin-top:12px">Todos los clientes</div></details>`;
       el.querySelectorAll('[data-rc-cid]').forEach(x=>x.onclick = ()=>{ state.selClienteId = x.dataset.rcCid; state.selFichaId = x.dataset.rcFid || null; state.editing = false; state.informeMode = false; state.editFichaMeta = false; render(); });
     };
@@ -3680,7 +3714,7 @@ setTimeout(function(){
       ${(()=>{ const g = gruposDelCliente(c.id); return g.length ? `<div class="ag-sec-h" style="margin-top:14px">👥 Visitas en grupo</div>` + g.map(x=>`<div class="ag-muted" style="font-size:12.5px;padding:3px 0">${esc(isoToDMY(x.fecha))} · con ${esc(x.otros.join(', '))}${x.responsable?' · <strong>responsable:</strong> '+esc(x.responsable):''}</div>`).join('') : ''; })()}
       <div class="ag-sec-h" style="margin-top:14px">Historial de fichas (${fichas.length})</div>
       <button class="ag-btn sm" id="cd-new-ficha" style="margin-bottom:10px;width:100%">+ Nueva ficha para este cliente</button>
-      ${fichas.map(f=>`<div class="ag-list-item" data-fid="${f.id}"><div><strong>${TIPOS[f.tipo]}</strong>${paginasFicha(f).map(pg=>` <button type="button" class="ag-btn sm ghost" data-ver-img="${esc(pg)}" style="padding:1px 7px;font-size:12px" title="Ver la ficha escaneada">📎 pág. ${esc(pg)}</button>`).join('')}<div class="ag-muted">${esc(formatDT(f.createdAt)||f.fecha)} · atendido por ${esc(f.creadoPor)}</div><div class="ag-muted">${esc(resumenTerapias(f))}</div></div></div>`).join('') || '<p class="ag-empty">Sin fichas todavía.</p>'}
+      ${fichas.map(f=>`<div class="ag-list-item" data-fid="${f.id}"><div><strong>${TIPOS[f.tipo]}</strong>${paginasFicha(f).map(pg=>` <button type="button" class="ag-btn sm ghost" data-ver-img="${esc(pg)}" style="padding:1px 7px;font-size:12px" title="Ver la ficha escaneada">📎 pág. ${esc(pg)}</button>`).join('')}<div class="ag-muted">${esc(formatDT(f.createdAt)||f.fecha)} · ${rolesFicha(f)}</div><div class="ag-muted">${esc(resumenTerapias(f))}</div></div></div>`).join('') || '<p class="ag-empty">Sin fichas todavía.</p>'}
       ${state.user.admin?'<button class="ag-btn danger sm" id="cd-del" style="margin-top:18px;width:100%">🗑️ Eliminar cliente</button>':''}
     `;
     const cdDel = body.querySelector('#cd-del');
@@ -3817,7 +3851,7 @@ setTimeout(function(){
         <h3>${TIPOS[f.tipo]}</h3>
         ${(()=>{ const a = accesoPrestado(f); return a ? `<div class="ag-warn" style="background:#eef3ff;color:#34508a;font-size:12.5px;margin:4px 0 8px">👁️ Consulta autorizada por ${esc(String(a.otorgadoPor).split(' ')[0])}${a.vence?' hasta el '+esc(isoToDMY(a.vence)):''}, para orientar el seguimiento. Solo lectura.</div>` : ''; })()}
         ${paginasFicha(f).map(pg=>`<button type="button" class="ag-btn sm" data-ver-img="${esc(pg)}" style="margin:2px 0 6px">📎 Ver ficha escaneada (pág. ${esc(pg)})</button>`).join(' ')}
-        <p class="ag-muted">${esc(c.nombre)} · Atendido: ${fechaAtencionTxt} · por ${esc(f.creadoPor)}${coAtendidoNombres.length?' junto con '+esc(coAtendidoNombres.join(', ')):''}</p>
+        <p class="ag-muted">${esc(c.nombre)} · Atendido: ${fechaAtencionTxt}<br>${rolesFicha(f)}${coAtendidoNombres.length?'<br>Atención conjunta · '+esc(coAtendidoNombres.join(', ')):''}</p>
         ${f.updatedAt?`<p class="ag-muted" style="font-size:12px">Editado por ${esc(f.editadoPor)} · ${esc(formatDT(f.updatedAt))}</p>`:''}
         ${fichaTablaHTML(f)}
       </div>
@@ -3903,7 +3937,7 @@ setTimeout(function(){
     if(refBtn) refBtn.onclick = ()=>{ state.informeMode = 'referencia'; renderFichaDetalle(body); };
     body.querySelector('#fd-full').onclick=()=>{
       try{
-        openFullscreen(TIPOS[f.tipo] + ' — ' + esc(c.nombre), `<p class="ag-muted">${esc(formatDT(f.createdAt)||f.fecha)} · atendido por ${esc(f.creadoPor)}</p>${fichaTablaHTML(f)}${dias?`<div class="ag-sec-h" style="margin-top:14px">Seguimiento diario</div>${dias}`:''}`);
+        openFullscreen(TIPOS[f.tipo] + ' — ' + esc(c.nombre), `<p class="ag-muted">${esc(formatDT(f.createdAt)||f.fecha)} · ${rolesFicha(f)}</p>${fichaTablaHTML(f)}${dias?`<div class="ag-sec-h" style="margin-top:14px">Seguimiento diario</div>${dias}`:''}`);
       }catch(e){
         alert('No se pudo abrir la pantalla completa: ' + (e && e.message ? e.message : e));
         console.error('Error en pantalla completa:', e);
@@ -3953,7 +3987,7 @@ setTimeout(function(){
   // datos clínicos, terapias, servicios, y todos los días del seguimiento.
   // Solo la ven los administradores y quien tenga el permiso "Editar fichas".
   function renderFichaEdit(body, f, c){
-    const activos = state.staff.filter(s=>s.activo && String(s.id)!==String(state.user.id));
+    const activos = state.staff.filter(s=>s.activo);
     body.innerHTML = `
       <button class="ag-btn ghost sm" id="fem-back">← Volver sin guardar</button>
       <div class="ag-card" style="margin-top:10px">
@@ -3963,13 +3997,15 @@ setTimeout(function(){
           <div><label class="f">Fecha de atención</label><input id="fem-fecha" type="date" value="${esc(toISODate(f.fecha))}"/></div>
           <div><label class="f">Hora de atención</label><input id="fem-hora" type="time" value="${esc(f.hora||'')}"/></div>
         </div>
-        <label class="f" style="margin-top:8px">Atendido en conjunto con</label>
+        ${selectorCabina('fem',f)}
+        <label class="f" style="margin-top:8px">También atendieron en cabina (opcional)</label>
         ${coatendidoChecklistHTML('fem-coatendido', activos, f.coAtendidoPor||[])}
         ${fichaDictadoHTML('fem')}
       </div>
       <div id="fem-fields" style="margin-top:8px"></div>
       <button class="ag-btn" id="fem-save" style="margin-top:16px;width:100%">Guardar cambios</button>
     `;
+    conectarCabina(body,'fem',f);
     const fieldsEl = body.querySelector('#fem-fields');
     fieldsEl.innerHTML = fieldsFor(f.tipo);
     wireDynamic(fieldsEl, f.tipo, f.dias || [], f.programaId);
@@ -3998,6 +4034,10 @@ setTimeout(function(){
         dias: collectDias(fieldsEl, f.tipo)
       };
       try{
+        const sel=body.querySelector('#fem-cabina');
+        if(state.user.admin && sel && sel.value!==idCabina(f)){
+          cambios.atendioId=sel.value; cambios.anteriorAtendioId=idCabina(f);
+        }
         const res = await gs('updateFicha', cambios, auth());
         Object.assign(f, res); // f es la misma referencia que vive dentro de state.fichas
         // Antecedentes nuevos: se guardan en el CLIENTE, no en la ficha.
@@ -4149,8 +4189,9 @@ setTimeout(function(){
         <div><label class="f">Fecha de atención</label><input id="nf-fecha" type="date" value="${new Date().toISOString().slice(0,10)}"/></div>
         <div><label class="f">Hora de atención</label><input id="nf-hora" type="time" value="${new Date().toTimeString().slice(0,5)}"/></div>
       </div>
-      <label class="f" style="margin-top:8px">Atendido en conjunto con (opcional)</label>
-      ${coatendidoChecklistHTML('nf-coatendido', state.staff.filter(s=>s.activo && s.id!==state.user.id), [])}
+      ${selectorCabina('nf')}
+      <label class="f" style="margin-top:8px">También atendieron en cabina (opcional)</label>
+      ${coatendidoChecklistHTML('nf-coatendido', state.staff.filter(s=>s.activo), [])}
       ${fichaDictadoHTML('nf')}
       <div id="nf-fields" style="margin-top:8px"></div>
       <button class="ag-btn" id="nf-save" style="margin-top:16px;width:100%">Guardar ficha</button>
@@ -4193,7 +4234,7 @@ setTimeout(function(){
           histEl.innerHTML = fichasCliente.map(f=>`
             <div class="ag-list-item" data-hist-fid="${f.id}" style="cursor:pointer;flex-direction:column;align-items:stretch">
               <div style="display:flex;justify-content:space-between;align-items:center;width:100%">
-                <div><strong>${TIPOS[f.tipo]}</strong><div class="ag-muted">${esc(formatDT(f.createdAt)||f.fecha)} · atendido por ${esc(f.creadoPor)}</div></div>
+                <div><strong>${TIPOS[f.tipo]}</strong><div class="ag-muted">${esc(formatDT(f.createdAt)||f.fecha)} · ${rolesFicha(f)}</div></div>
                 <span class="ag-muted" data-hist-arrow>▾</span>
               </div>
               <div class="ag-muted" style="margin-top:4px">${esc(resumenTerapias(f))}</div>
@@ -4303,10 +4344,11 @@ setTimeout(function(){
       body.querySelector('#nf-salir-reserva').onclick = ()=>{ state.reservaActual = null; state.reservaPersona = null; state.tab='agenda'; render(); };
       const fe = body.querySelector('#nf-fecha'), ho = body.querySelector('#nf-hora');
       if(fe) fe.value = resAct.fecha; if(ho && resAct.hora) ho.value = resAct.hora;
-      body.querySelectorAll('[data-coat="nf-coatendido"]').forEach(cb=>{ if(profAct.map(String).includes(cb.value)) cb.checked = true; });
+      // La cobertura de grupo no determina quién realizó cada procedimiento.
       if(tipoNow()==='normal' || tipoNow()==='kids') prefillFields(fieldsEl, tipoNow(), { Terapias: terAct });
       else fieldsEl.querySelectorAll('[data-chk="dia1"]').forEach(cb=>{ if(terAct.includes(cb.value)) cb.checked = true; });
     }
+    conectarCabina(body,'nf');
     body.querySelector('#nf-save').onclick = async ()=>{
       const clienteId = val('nf-cliente');
       if(!clienteId){ alert('Selecciona o crea un cliente primero'); return; }
@@ -4318,7 +4360,7 @@ setTimeout(function(){
       const dias = collectDias(fieldsEl, t);
       const ficha = {
         clienteId, tipo:t, fecha: val('nf-fecha'), hora: val('nf-hora'),
-        datos, dias, coAtendidoPor: getCoatendidoChecked('nf-coatendido')
+        datos, dias, atendioId:val('nf-cabina'), coAtendidoPor: getCoatendidoChecked('nf-coatendido')
       };
       const btn = body.querySelector('#nf-save'); btn.disabled = true; btn.textContent = 'Guardando…';
       try{
@@ -4904,7 +4946,7 @@ setTimeout(function(){
     }
     const footer = `
         <div class="pf-sign">
-          <div>${profesionalFirmaHTML(f.creadoPorId, f.creadoPor, f.coAtendidoPor)}</div>
+          <div>${profesionalFirmaHTML(idCabina(f), nombreCabina(f), f.coAtendidoPor)}</div>
           <div>${MEDICO_TURNO_HTML}</div>
           <div>${c.tipo==='nino' ? 'Firma del representante' : 'Firma del paciente'}</div>
         </div>
@@ -6578,7 +6620,7 @@ setTimeout(function(){
       const lista = [].concat(Array.isArray(d['Terapias'])?d['Terapias']:[], Array.isArray(d['Otras técnicas'])?d['Otras técnicas']:[], Array.isArray(d['Servicios extras'])?d['Servicios extras']:[]);
       if(d['Otros servicios extras']) lista.push(d['Otros servicios extras']);
       (f.dias||[]).filter(x=>toISODate(x.fecha)===fecha).forEach(x=>(x.terapias||[]).forEach(t=>lista.push(t)));
-      servicios.push({ tipo: TIPOS[f.tipo]||'', profesional: f.creadoPor, items: lista.filter(Boolean) });
+      servicios.push({ tipo: TIPOS[f.tipo]||'', profesional: nombreCabina(f), items: lista.filter(Boolean) });
     });
     const reservas = ((state.agenda&&state.agenda.reservas)||[]).filter(r=>r.clienteId===clienteId && r.fecha===fecha && r.estado!=='Cancelada');
     const comidas = [];
@@ -8760,7 +8802,8 @@ setTimeout(function(){
     const hechas = ps.filter(p=>p.fichaId).length;
     return `<div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">` + ps.map(p=>{
       const n = esc(p.nombre || 'Acompañante');
-      if(p.fichaId) return `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;background:#eefaf1;border-radius:8px;padding:6px 8px"><span>✅ ${n}: ficha registrada</span><button class="ag-btn sm ghost" data-pa-ver="${esc(r.id)}|${esc(p.key)}">📄 Ver</button></div>`;
+      const fichaPersona = p.fichaId && (state.fichas||[]).find(x=>x.id===p.fichaId && puedeVerFicha(x));
+      if(p.fichaId) return `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;background:#eefaf1;border-radius:8px;padding:6px 8px"><span>✅ ${n}: ficha registrada${fichaPersona?'<br>'+rolesFicha(fichaPersona):''}</span><button class="ag-btn sm ghost" data-pa-ver="${esc(r.id)}|${esc(p.key)}">📄 Ver</button></div>`;
       if(r.estado!=='Confirmada') return `<div class="ag-muted" style="font-size:12.5px">${n}: sin ficha${state.user.admin && r.estado==='Completada' ? ' · toca <strong>🔓 Reabrir</strong> para completarla' : ''}</div>`;
       if(p.rol!=='cliente' && !p.clienteId) return `<button class="ag-btn" data-pa-reg="${esc(r.id)}|${esc(p.key)}" style="width:100%">➕ Registrar a ${n} y llenar su ficha</button>`;
       return `<button class="ag-btn" data-pa-ficha="${esc(r.id)}|${esc(p.key)}" style="width:100%">📝 Llenar la ficha de ${n}</button>`;
@@ -10510,6 +10553,7 @@ setTimeout(function(){
       'Aguamiel avisa cuando un pago coincide con otro ya registrado. Los abonos del paquete se registran en Pagos del programa.',
       'En Enlace público puedes ver las visitas y las solicitudes del día. Las visitas se cuentan sin pedir datos de contacto.' ] },
     { v:402, fecha:'26 nov', titulo:'Asistente de catálogo de prueba', puntos:['Ensaya desde Admin → Presupuestos → Enlace público.'] },
+    { v:448, fecha:'9 dic', titulo:'Atención en cabina y registro de ficha', puntos:['Puedes registrar una ficha para quien atiende en cabina. Indica por separado quién participó en la atención conjunta. Administración puede corregir al responsable sin cambiar autoría ni honorarios.'] },
     { v:447, fecha:'5 dic', titulo:'Opciones de cocina al elegir el paquete', puntos:['El catálogo recoge las preferencias de cada plato y jugo incluido antes de enviar la solicitud.'] },
     { v:446, fecha:'5 dic', titulo:'Elecciones pendientes en el mensaje de reserva', puntos:['«Lo que disfrutará» pide por WhatsApp solo las elecciones de cocina que faltan por registrar.'] },
     { v:445, fecha:'5 dic', titulo:'Mensaje con la experiencia reservada', puntos:['«Lo que disfrutará» incluye fecha, hora, servicios, comidas y una frase del repertorio.'] },
@@ -18964,6 +19008,10 @@ setTimeout(function(){
       const estrellas = n=> n ? n + '★' : '—';
       body.innerHTML = `
         <div class="ag-card">
+          <details><summary>Atenciones por profesional · ${esc(hoyISO().slice(0,7))}</summary>
+          <p class="ag-muted">Cada ficha cuenta una vez para quien atendió en cabina. No calcula honorarios.</p>
+          ${resumenCabina(state.fichas||[],hoyISO().slice(0,7)).map(x=>'<div>'+esc(x.nombre)+' · <strong>'+x.n+'</strong></div>').join('') || 'Sin fichas este mes.'}</details>
+        </div><div class="ag-card">
           <h3>⭐ Puntajes por profesional</h3>
           <p class="ag-muted">${data.totalRespuestas} encuestas respondidas en total. Ordenado por puntaje del profesional.</p>
           ${(()=>{ const con = det.filter(r=>r.volveria); if(!con.length) return ''; const cuenta = k=>con.filter(r=>r.volveria===k).length;
