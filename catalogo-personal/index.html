@@ -377,6 +377,38 @@
   .am-noche #ag-chat-publico .cp-log{background:#102426}
   .am-noche #ag-chat-publico .cp-log .cp-yo{background:#155c54}
   .am-noche #ag-chat-publico .cp-cierre a{color:#a1f4df}
+#ag-chat-publico[open]{width:408px;border-radius:14px;overflow:hidden;box-shadow:0 8px 42px #082a2c36}
+#ag-chat-publico summary{display:flex;align-items:center;gap:8px}
+#ag-chat-publico summary::-webkit-details-marker{display:none}
+#ag-chat-publico[open] summary{border-radius:0;min-height:48px;background:linear-gradient(112deg,#094748,#13786c);box-sizing:border-box}
+#ag-chat-publico[open] summary:after{content:'⌄';font-size:23px;line-height:20px;margin-left:auto}
+#ag-chat-publico[open] .cp-interior{height:min(596px,var(--cp-alto,70dvh));gap:8px;padding:8px}
+.cp-interior .cp-log{background:linear-gradient(140deg,#e4f4f1,#f5f7f3);border-radius:8px;padding:10px;overflow-anchor:none}
+.cp-log p{font-size:15px;line-height:1.42;max-width:86%;margin:0 0 8px;padding:10px 12px;border-radius:3px 15px 15px 15px;overflow-wrap:anywhere;box-shadow:0 1px 3px #10373515}
+.cp-log .cp-yo{background:#116258;color:white;border-radius:15px 3px 15px 15px}
+.cp-log .cp-espera{width:fit-content;font-size:14px}
+.cp-bandeja{position:relative;overflow:auto;max-height:46%;overscroll-behavior:contain;font-size:14px;overflow-wrap:anywhere}
+.cp-bandeja .cp-contornos,.cp-bandeja .cp-productos,.cp-bandeja .cp-datos-pago{max-height:none!important;overflow:visible}
+.cp-bandeja .cp-productos>strong{display:block;padding:6px 2px 8px}
+.cp-bandeja .cp-productos div{border-bottom:1px solid #539b8529;padding:2px 0}
+#ag-chat-publico .cp-bandeja button,#ag-chat-publico form button{border-radius:9px;font-weight:650;min-height:44px;min-width:44px;font-size:15px}
+#ag-chat-publico button:disabled{opacity:.55}
+#ag-chat-publico .cp-productos button{background:#deefe9;color:#0e514c;font-size:18px}
+.cp-cierre :is(select,button,a){width:100%;box-sizing:border-box;min-height:44px}
+.cp-cierre a[hidden]{display:none}
+.cp-cierre a:not([hidden]){display:flex;align-items:center;justify-content:center;text-align:center;padding:6px}
+.cp-interior form{flex:none;margin:0}
+.cp-interior form input{width:0;border-radius:9px;border:1px solid #4e938a;min-height:46px;box-sizing:border-box}
+.am-noche #ag-chat-publico .cp-contornos{color:#e5fcf3;background:#214347}
+.am-noche #ag-chat-publico input::placeholder{color:#b4cac7}
+#ag-chat-publico.cp-corto .cp-bandeja{max-height:35%}
+#ag-chat-publico.cp-corto[open] .cp-interior{gap:4px;padding:4px}
+@media(prefers-reduced-motion:no-preference){
+ .cp-log p{animation:cp-mensaje .19s ease-out}
+ .cp-log .cp-espera{animation:cp-latido 1.5s ease-in-out infinite alternate}
+ @keyframes cp-mensaje{from{transform:translateY(5px);opacity:.3}}
+ @keyframes cp-latido{from{opacity:.68}to{opacity:1}}
+}
   #am-explora{padding:15px 13px 10px;background:linear-gradient(116deg,#fdf6e6,#e2f3ec);color:#103e39;border-radius:9px;margin:0 0 14px;position:relative}
   #ag-app .am-descubre-t{font:600 18px/1.3 Georgia,serif;letter-spacing:-.02em;padding-right:42px;margin-bottom:10px}
   #ag-app #am-busqueda{width:100%;min-height:46px;border:1px solid #bacfc7;background:white;color:#153a36;padding:10px;font:inherit;font-size:16px;box-sizing:border-box;border-radius:7px}
@@ -2683,7 +2715,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     if(document.getElementById('ag-chat-publico')) return;
     var panel=document.createElement('details');
     panel.id='ag-chat-publico';
-    panel.innerHTML='<summary>💬 Conversa con Aguamiel</summary><div class="cp-interior"><div class="cp-log" role="log" aria-live="polite"></div><section class="cp-contornos" aria-label="Opciones del plato" hidden></section><div class="cp-productos"></div><div class="cp-cierre"></div><form><input aria-label="Mensaje para Aguamiel" placeholder="Escribe tu mensaje…" maxlength="1000" required><button>Enviar</button></form></div>';
+    panel.innerHTML='<summary><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 17a9 9 0 1 1 4 3l-6 1zM8 10h8M8 14h5" stroke-linejoin="round" stroke-linecap="round"/></svg>Conversa con Aguamiel</summary><div class="cp-interior"><div class="cp-log" role="log" aria-live="polite"></div><div class="cp-bandeja"><section class="cp-contornos" aria-label="Opciones del plato" hidden></section><div class="cp-productos"></div><div class="cp-cierre"></div></div><form><input enterkeyhint="send" autocomplete="off" aria-label="Mensaje para Aguamiel" placeholder="Escribe tu mensaje…" maxlength="1000" required><button>Enviar</button></form></div>';
     document.body.appendChild(panel);
     var log=panel.querySelector('.cp-log'), opciones=panel.querySelector('.cp-productos'), form=panel.querySelector('form'), campo=form.querySelector('input'), boton=form.querySelector('button');
     var historial=[], sugeridos=[], preparandoCierre=false, formaPago='', porcentajePago='', consultaEvento=false;
@@ -2713,6 +2745,8 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
         var detalles=(it.comidasIncluidas||[]).length ? detalleOpcionesPaquete(it,l) : l.opciones.map(function(op){var p=op.split('::');return p[0]+': '+valorInfo(p.slice(1).join('::')).nombre;});
         texto.push(l.cantidad+' × '+nombre(porClave(l.k))+' · '+dinero(totLinea(l))+(detalles.length?' ('+detalles.join(', ')+')':''));
       });
+      var piscina=consumoPiscina();
+      if(piscina&&piscina.falta)texto.push('Saldo de consumo para la visita · '+dinero(piscina.falta));
       texto.push('Total estimado: '+dinero(pago.total));
       if(datos._fecha)texto.push('Fecha preferida: '+datos._fecha+(datos._hora?' a las '+datos._hora:''));
       texto.push('Forma de pago preferida: '+formaPago+'.');
@@ -2729,7 +2763,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       if(!total().n || !enlaceVentas(datos.waDudas,'') || opcionPendiente())return;
       if(!preparandoCierre){
         var iniciar=document.createElement('button');iniciar.type='button';iniciar.textContent='Continuar con mi reserva';
-        iniciar.onclick=function(){preparandoCierre=true;decir('¿Cómo prefieres pagar? Puedes abonar el 50 % por adelantado y pagar el resto el día del disfrute, o pagar el 100 %.');pintarCierre();};cierre.appendChild(iniciar);return;
+        iniciar.onclick=function(){preparandoCierre=true;decir('¿Cómo prefieres pagar? Puedes abonar el 50 % por adelantado y pagar el resto el día del disfrute, o pagar el 100 %.');pintarCierre();cierre.parentNode.scrollTop=cierre.offsetTop;mirarFinal();};cierre.appendChild(iniciar);return;
       }
       var pago=document.createElement('select');pago.setAttribute('aria-label','Forma de pago preferida');
       var formas=Array.from(new Set((datos.metodos||[]).map(m=>m.nombre).filter(Boolean)));
@@ -2803,7 +2837,43 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
         });
         opciones.appendChild(fila);
       });
-      var suma=document.createElement('strong');suma.textContent='Tu selección · '+dinero(total().t);opciones.appendChild(suma);
+      var suma=document.createElement('strong');suma.textContent='Tu selección · '+dinero(total().t);if(total().n)opciones.appendChild(suma);
+      var bandeja=panel.querySelector('.cp-bandeja');
+      if(pendiente)bandeja.scrollTop=0;
+      mirarFinal();
+    }
+    function datosSeleccion(){
+      var cuenta=new Map();
+      lineas.forEach(function(l){
+        if(l.cantidad>0 && porClave(l.k))cuenta.set(l.k,(cuenta.get(l.k)||0)+l.cantidad);
+      });
+      var lista=Array.from(cuenta,function(par){return {k:par[0],cantidad:par[1]};});
+      return lista.length<=60&&lista.every(x=>x.cantidad<=999)?lista:undefined;
+    }
+    function consultaRapida(s){
+      var q=s.replace(/[¿¡?!.]+/g,'').trim().replace(/\s+/g,' ');
+      if(!/^(?:mi seleccion|mi pedido|mi carrito|resumen(?: de mi (?:pedido|seleccion))?|cual es (?:mi total|el total|el saldo)|que (?:llevo|falta|me falta|he elegido|tengo(?: en mi (?:carrito|pedido|seleccion))?)|cuanto (?:es(?: el total| en total| el abono)?|llevo|me sale(?: todo)?|debo abonar|hay que abonar|seria(?: el total)?|voy a pagar|tengo que pagar)|total(?: de mi pedido)?|cuanto (?:queda|falta) por pagar|ver (?:total|resumen)|pendientes)$/.test(q))return false;
+      var importe=total(), pago=datosDelCierre(),falta=opcionPendiente();
+      if(!importe.n){decir('Tu selección está vacía. ¿Qué te gustaría disfrutar y para cuántas personas?');return true;}
+      var items=lineas.filter(l=>l.cantidad>0 && porClave(l.k)).map(function(l){
+        var it=porClave(l.k);
+        var detalle=(it.comidasIncluidas||[]).length?detalleOpcionesPaquete(it,l):(l.opciones||[]).map(op=>valorInfo(op.split('::').slice(1).join('::')).nombre);
+        return l.cantidad+' × '+nombre(it)+' · '+dinero(totLinea(l))+(detalle.length?'\n'+detalle.join(', '):'');
+      });
+      var piscina=consumoPiscina();
+      if(piscina&&piscina.falta)items.push('Saldo de consumo para la visita · '+dinero(piscina.falta));
+      if(pago&&importe.t>pago.total)items.push('Descuento por forma de pago · −'+dinero(Math.round((importe.t-pago.total)*100)/100));
+      var respuestas=items.concat(['Total estimado · '+dinero(pago?pago.total:importe.t)]);
+      if(falta)respuestas.push('Falta elegir '+falta.grupo.toLowerCase()+' para '+falta.plato+'. Puedes hacerlo aquí abajo.');
+      else if(pago)respuestas.push(formaPago+' · '+porcentajePago+' %\nAhora '+dinero(pago.hoy)+' y el día de tu visita '+dinero(pago.saldo)+'.');
+      else {
+        var c=Math.round(importe.t*100),h=Math.round(c/2);
+        respuestas.push('Antes de descuentos puedes abonar '+dinero(h/100)+' (50 %) y dejar '+dinero((c-h)/100)+' para tu visita, o pagar el total.');
+      }
+      decir(respuestas.join('\n'));return true;
+    }
+    function mirarFinal(){
+      requestAnimationFrame(function(){log.scrollTop=log.scrollHeight;});
     }
     function pedidoDirecto(t){
       var frase=normal(t).replace(/[.!?]+$/,'').trim();
@@ -2860,9 +2930,9 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       return true;
     }
     function buscar(t){var s=normal(t);return todos().filter(it=>{var base=normal(it.mostrar||it.nombre||it.servicio);return base && s.includes(base);}).map(it=>it.k);}
-    decir('Hola, soy el asistente virtual de Aguamiel. ¿Qué te gustaría disfrutar?');
-    panel.addEventListener('toggle',function(){if(panel.open)pintarOpciones();});
-    function ajustar(){var v=window.visualViewport;if(!v)return;panel.style.setProperty('--cp-alto',Math.max(90,v.height-85)+'px');panel.style.setProperty('--cp-base',Math.max(8,window.innerHeight-v.height-v.offsetTop+8)+'px');}
+    decir('¡Hola! Soy el asistente virtual de Aguamiel. ¿Qué te gustaría disfrutar? Si ya elegiste algo, puedes preguntarme «¿Qué llevo?».');
+    panel.addEventListener('toggle',function(){if(panel.open){pintarOpciones();mirarFinal();}else campo.blur();});
+    function ajustar(){var v=window.visualViewport;if(!v)return;panel.classList.toggle('cp-corto',v.height<470);if(panel.open&&log.scrollHeight-log.clientHeight-log.scrollTop<25)mirarFinal();panel.style.setProperty('--cp-alto',Math.max(105,v.height-74)+'px');panel.style.setProperty('--cp-base',Math.max(8,window.innerHeight-v.height-v.offsetTop+8)+'px');}
     ajustar();if(window.visualViewport){visualViewport.addEventListener('resize',ajustar);visualViewport.addEventListener('scroll',ajustar);}
     form.onsubmit=function(e){e.preventDefault();var t=campo.value.trim();if(!t||boton.disabled)return;campo.value='';decir(t,true);
       var intencion=normal(t).trim();
@@ -2871,11 +2941,14 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       }
       if(/^(?:si[, ]+)?(?:quiero reservar|deseo reservar|como reservo|confirmo(?: mi seleccion)?|quiero concretar|continuar con mi reserva)[.!?]*$/.test(intencion)){
         if(!total().n || opcionPendiente()){decir('Completa tu selección y las opciones pendientes para preparar tu reserva.');return;}
-        preparandoCierre=true;decir('¿Cómo prefieres pagar? Puedes abonar el 50 % por adelantado y pagar el resto el día del disfrute, o pagar el 100 %.');pintarCierre();return;
+        preparandoCierre=true;decir('¿Cómo prefieres pagar? Puedes abonar el 50 % por adelantado y pagar el resto el día del disfrute, o pagar el 100 %.');pintarCierre();var banda=panel.querySelector('.cp-bandeja');banda.scrollTop=banda.scrollHeight;mirarFinal();return;
       }
-      if(pedidoDirecto(t)){pintarOpciones();return;}sugeridos=buscar(t);pintarOpciones();boton.disabled=true;boton.textContent='…';
-      function terminar(){boton.disabled=false;boton.textContent='Enviar';}
-      AG.srv('conversarCatalogoPrueba',{historial:historial.slice(-8),texto:t,publico:true}).then(function(r){terminar();decir(r);historial.push({role:'user',text:t},{role:'model',text:r});sugeridos=Array.from(new Set(sugeridos.concat(buscar(r)))).slice(0,12);pintarOpciones();},function(){terminar();decir('No pude responder. Puedes volver a intentarlo.');if(!campo.value)campo.value=t;});
+      if(consultaRapida(intencion)||pedidoDirecto(t)){pintarOpciones();mirarFinal();return;}
+      var seleccionChat=datosSeleccion();
+      var espera=document.createElement('p');espera.className='cp-espera';espera.textContent='Aguamiel está escribiendo…';log.appendChild(espera);mirarFinal();
+      sugeridos=buscar(t);pintarOpciones();boton.disabled=true;boton.textContent='…';
+      function terminar(){espera.remove();boton.disabled=false;mirarFinal();boton.textContent='Enviar';}
+      AG.srv('conversarCatalogoPrueba',{historial:historial.slice(-8),texto:t,publico:true,seleccion:seleccionChat}).then(function(r){terminar();decir(r);if(JSON.stringify(datosSeleccion())!==JSON.stringify(seleccionChat))decir('Tu selección cambió mientras respondía. Escribe «qué llevo» para revisar el total actualizado.');historial.push({role:'user',text:t},{role:'model',text:r});sugeridos=Array.from(new Set(sugeridos.concat(buscar(r)))).slice(0,12);pintarOpciones();},function(){terminar();decir('No logré conectarme. Tu selección sigue aquí. Prueba otra vez o escribe «qué llevo» para revisar el total.');if(!campo.value)campo.value=t;});
     };
   }
   function cargar(){

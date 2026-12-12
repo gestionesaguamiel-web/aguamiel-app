@@ -147,7 +147,9 @@
   .ag-ta-split{gap:6px}
   .ag-ta-split input{padding-right:12px;text-align:center;min-width:0}
   .ag-ta-split .ag-ta-slash{color:var(--sub);font-weight:700;flex:0 0 auto}
-  .ag-ta-split .ag-ta-unit{position:static;margin-left:2px}
+  .ag-ta-split .ag-ta-unit{position:static;margin-left:2px;white-space:nowrap;flex:none}
+    .ag-ta-wrap.ag-ta-split input{flex:1 1 0;width:0;padding-inline:2px}
+    @media(max-width:380px){.ag-ta-wrap.ag-ta-split{gap:4px;flex-wrap:wrap}.ag-ta-wrap.ag-ta-split .ag-ta-unit{flex-basis:100%;margin:0;text-align:center}}
   #ag-fullscreen{display:none;position:fixed;inset:0;background:#fff;z-index:9999;overflow-y:auto;padding:18px 16px 40px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#22282a}
   #ag-fullscreen button,#ag-fullscreen input,#ag-fullscreen select,#ag-fullscreen textarea{font-family:inherit}
   #ag-fullscreen input:not([type=checkbox]):not([type=radio]),#ag-fullscreen select,#ag-fullscreen textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:15px;background:#fff;color:var(--ink)}
@@ -581,6 +583,80 @@
     [data-am-tema=noche] .ag-saludo{background:linear-gradient(105deg,#163736 36%,transparent 95%)}
     [data-am-tema=noche] #ag-app .ag-saludo :is(h2,span){color:#f5f7eb}
   }
+  /* v451 · Aula de trabajo y luz sobre el agua */
+  @media screen{
+    .ag-top{position:relative;isolation:isolate;background:linear-gradient(113deg,#0a3b40,#0d635f 65%,#166760)}
+    .ag-top:after,.am-tinta:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 120px 58px at 77% 129%,#88c8b533 26%,transparent 27% 40%,#aaf8de32 42%,transparent 44% 55%,#e3f2b426 56%,transparent 58% 75%,#d0f5dc14 76%,transparent 78%),radial-gradient(ellipse at 64% -80%,#8fe1cb5d,transparent 65%)}
+    .ag-summary{font-size:12px;padding:0 12px}
+    .ag-top .ag-btn{font-size:13px}
+    #ag-app .ag-marca{perspective:720px}
+    .ag-halo{position:relative;display:flex;justify-content:center;align-items:center;isolation:isolate}
+    .ag-halo:before,.ag-halo:after{content:"";position:absolute;z-index:-1;border-radius:50%;width:163%;aspect-ratio:1;border:1px solid #29948945;background:radial-gradient(ellipse at 40% 17%,#fff7,#d9f4eb3d 68%,transparent 70%);pointer-events:none}
+    .ag-halo:after{width:200%;border-style:dotted;background:none}
+    .ag-astro{fill:#fff8de;opacity:.98}
+    .ag-noche-astro{display:none}
+    [data-am-tema=noche] .ag-noche-astro{display:block}
+    [data-am-tema=noche] .ag-astro{display:none}
+    [data-am-tema=noche] .ag-portada .ag-paisaje{filter:none}
+    [data-am-tema=noche] .ag-paisaje .am-cielo{fill:url(#am-noche)}
+    [data-am-tema=noche] .ag-portada .ag-paisaje .ag-lejos,[data-am-tema=noche] .ag-paisaje .ag-cerca{filter:brightness(.61)}
+    [data-am-tema=noche] .am-velo{opacity:.14}
+    [data-am-tema=noche] .ag-halo:before,[data-am-tema=noche] .ag-halo:after{border-color:#bbfff44d;background:transparent}
+    [data-am-tema=noche] .ag-paisaje .am-lago{fill:url(#am-luna)}
+    #ag-app .ag-pinpad button{border-radius:10px;font-variant-numeric:tabular-nums;font-size:23px}
+    .ag-entrada .ag-dots{gap:10px}
+    #ag-app .ag-directos button,#ag-app .ag-atajo,#ag-app .mn-t{border-radius:8px}
+    #ag-app .ag-directos button:active,#ag-app button:active{filter:brightness(.94)}
+    #ag-app .ag-fab{align-items:center;gap:7px}
+    #ag-app .ag-fab .ag-linea{height:19px;width:19px}
+    #ag-app:has(.am-ficha),#ag-app .am-ficha{overflow:visible}
+    #ag-app .am-ficha{padding-top:0;overflow-wrap:anywhere}
+    .am-pasos,.am-tabs{display:flex;align-items:center;gap:4px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:9px;margin:10px 0 14px}
+    .am-pasos{position:sticky;top:env(safe-area-inset-top,0px);z-index:15;box-shadow:0 3px 9px #002e2a0a}
+    .am-pasos button,.am-tabs button{line-height:1.1;font-family:inherit;font-size:13px;font-weight:600;flex:1;min-width:0;min-height:44px;border:0;background:transparent;color:var(--sub);border-radius:6px;padding:5px;cursor:pointer}
+    .am-pasos [aria-pressed=true],.am-tabs [aria-pressed=true]{background:var(--teal-l);color:var(--teal-d);box-shadow:inset 0 -2px #309989}
+    #ag-app .am-ficha :is(input,select,textarea,button,.am-destino){scroll-margin-block:calc(72px + env(safe-area-inset-top)) calc(98px + env(safe-area-inset-bottom))}
+    #ag-app .am-ficha .ag-card{padding:14px;border-radius:8px;box-shadow:0 2px 8px #132c2605}
+    #ag-app .am-ficha .ag-row>div{min-width:0}
+    #ag-app .am-ficha :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]):not([type=color]),select,textarea),#ag-app #ag-search,#ag-fullscreen #am-periodo{font-size:16px;min-width:0;max-width:100%;border-radius:7px;min-height:46px;box-sizing:border-box;background-color:var(--card);color:var(--ink);border:1px solid #85a8a4}
+    #ag-app .am-ficha :is(input,select,textarea):focus,#ag-fullscreen #am-periodo:focus{outline:2px solid #339388;outline-offset:1px}
+    #ag-app .am-ficha .ag-sec-h{font-size:15px;line-height:1.35;border-bottom:1px solid var(--line);padding:12px 0 8px}
+    #ag-app .am-ficha label.f{font-weight:600;font-size:13px;margin:13px 0 6px}
+    #ag-app .am-ficha :is(#nf-fields,#fem-fields){padding:6px 12px 16px;background:var(--card);border:1px solid var(--line);border-radius:8px}
+    .am-perfil{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:700;color:var(--teal-d);font-size:15px}
+    .am-perfil svg{height:20px;width:20px}
+    #ag-app #am-actividad{display:flex;align-items:center;text-align:left;gap:8px;justify-content:flex-start;border:1px solid var(--line);font-size:14px;background:var(--bg);color:var(--teal-d)}
+    #am-actividad:after{content:'›';font-size:23px;margin-left:auto}
+    #am-reporte{max-width:630px;margin:0 auto;font:15px/1.45 system-ui,sans-serif;color:var(--ink)}
+    #am-reporte *{box-sizing:border-box}
+    .am-rango{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+    #am-periodo{padding:6px;width:60%;font-family:inherit;text-transform:capitalize}
+    .am-tinta{position:relative;isolation:isolate;border-radius:9px;padding:18px;background:linear-gradient(124deg,#0c4147,#13776b);color:#fff;font-size:13px}
+    .am-tinta strong{display:block;font-size:32px;line-height:1.15;letter-spacing:-.03em;margin-top:6px;font-variant-numeric:tabular-nums}
+    .am-tinta div{border-top:1px solid #ffffff52;margin-top:12px;padding-top:9px}
+    #am-reporte .am-nota{font-size:13px;color:var(--sub);margin:14px 0}
+    .am-distri article{background:var(--card);border:1px solid var(--line);padding:14px;border-radius:8px;margin-bottom:8px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+    .am-distri article>strong{display:block;font-size:14px;color:var(--teal-d);margin-top:3px}
+    .am-distri article div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+    .am-distri article small{display:block;color:var(--sub)}
+    .am-distri progress{width:100%;accent-color:var(--teal);height:9px;display:block;margin:8px 0}
+    @media(max-width:355px){.am-pasos button{font-size:12px;padding:4px 1px}.am-pasos{gap:2px}#ag-app .am-ficha .ag-card{padding:10px}}
+    @media(max-height:445px){.am-pasos{position:static}}
+    @media(min-width:820px){#ag-app .am-ficha{padding-inline:clamp(20px,5vw,72px)}.am-pasos{max-width:630px;margin:12px auto}}
+  }
+  @keyframes amAbrirMarca{from{clip-path:inset(0 100% 0 0);opacity:.3}to{clip-path:inset(0);opacity:1}}
+  @keyframes amPulsoLuz{0%{opacity:0;transform:scale(.5)}60%{opacity:1}100%{transform:scale(1);opacity:1}}
+  @keyframes amSubirSol{from{transform:translateY(50px);opacity:.1}to{transform:translateY(0);opacity:1}}
+  @keyframes amAparecer{from{transform:translateY(6px);opacity:.35}to{transform:none;opacity:1}}
+  @media(prefers-reduced-motion:no-preference){
+    [data-vista=loading] .ag-firma{animation:amAbrirMarca .82s ease-out .13s both}
+    .ag-halo:before,.ag-halo:after{animation:amPulsoLuz .8s ease-out both}.ag-halo:after{animation-delay:.12s}
+    .ag-portada :is(.ag-astro,.ag-noche-astro){animation:amSubirSol 1.15s cubic-bezier(.2,.65,.25,1) both}
+    #ag-body.ag-entra,#ag-fullscreen.open .ag-fs-body{animation:amAparecer .19s ease-out both}
+    .am-distri article:nth-child(-n+5){animation:amAparecer .19s ease-out}
+    .am-pasos button,.am-tabs button,#ag-app .ag-btn,#ag-app .ag-list-item{transition:background-color .14s,border-color .14s,box-shadow .14s}
+  }
+  @media(prefers-reduced-motion:reduce){#ag-fullscreen *,#ag-app *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -1537,7 +1613,7 @@ setTimeout(function(){
   // ---------- Registro silencioso de fallos ----------
   // Cuando algo falla, se congela la pantalla o el servidor tarda mucho, se anota (sin molestar) en la hoja
   // "ErroresApp" con el teléfono y la pantalla donde ocurrió. Sirve para encontrar y corregir el origen.
-  const FALLAS = { enviadas:0, ultimas:{}, version: 'v450' };
+  const FALLAS = { enviadas:0, ultimas:{}, version: 'v451' };
   function reportarFalla(tipo, err, extra){
     try{
       if(!state || !state.user || state.prueba || FALLAS.enviadas >= 12) return;
@@ -2524,15 +2600,18 @@ setTimeout(function(){
         <linearGradient id="ag-agua" x2="0" y2="1"><stop stop-color="#a4e3d5"/><stop offset=".38" stop-color="#56b6b1"/><stop offset="1" stop-color="#096c71"/></linearGradient>
         <radialGradient id="ag-velo"><stop stop-color="#fffdf5"/><stop offset="1" stop-color="#fff8e2" stop-opacity="0"/></radialGradient>
       </defs>
-      <path fill="url(#ag-cielo)" d="M0 0H640V480H0z"/>
-      <ellipse fill="url(#ag-velo)" cx="320" cy="186" rx="319" ry="276"/>
+      <defs><linearGradient id="am-noche" x2="0" y2="1"><stop stop-color="#071d30"/><stop offset=".63" stop-color="#145060"/><stop offset="1" stop-color="#41938c"/></linearGradient><linearGradient id="am-luna" x2="0" y2="1"><stop stop-color="#488585"/><stop offset="1" stop-color="#0d343d"/></linearGradient></defs>
+        <path class="am-cielo" fill="url(#ag-cielo)" d="M0 0H640V480H0z"/>
+      <ellipse class="am-velo" fill="url(#ag-velo)" cx="320" cy="186" rx="319" ry="276"/>
       <ellipse cx="408" cy="313" rx="72" ry="72" fill="url(#ag-velo)"/>
+      <circle class="ag-astro" cx="443" cy="305" r="33"/>
+      <g class="ag-noche-astro" fill="#ffeed1"><path d="M471 302A32 32 0 1 1 432 263A29 29 0 0 0 471 302"/><circle cx="152" cy="82" r="1.8"/><circle cx="110" cy="139" r="2"/><circle cx="375" cy="65" r="1"/><circle cx="452" cy="111" r="2"/><circle cx="481" cy="88" r="1.6"/><circle cx="520" cy="152" r="1.6"/><circle cx="167" cy="201" r="1.4"/></g>
       <g class="ag-lejos">
         <path fill="#9bc6b4" d="M0 273Q81 240 160 298T315 320Q362 292 440 324Q550 271 640 264V388H0"/>
         <path fill="#68a8a0" d="M0 283Q105 268 240 336L320 350Q435 311 465 318T640 260V375H0"/>
         <path fill="#327f7b" d="M0 277Q91 289 173 332T332 355Q415 352 509 316T640 296V377H0"/>
       </g>
-      <path fill="url(#ag-agua)" d="M0 358H640V480H0z"/>
+      <path class="am-lago" fill="url(#ag-agua)" d="M0 358H640V480H0z"/>
       <path fill="#ffeac2" opacity=".83" d="M165 359H512L386 364L434 367L273 369L351 365ZM325 375H452L384 379H347ZM359 389L411 386L442 389Z"/>
       <g fill="none" stroke="#e6ffef" opacity=".66" stroke-linecap="round" stroke-width="2">
         <path d="M50 385h102m19 0h38m14 -9h49m200 14h44m-264 27h62m60 16h68m-104 16h31m-205 -42h53m242 5h61M94 439h102m267 16h94"/>
@@ -2547,11 +2626,12 @@ setTimeout(function(){
   }
   function agPortada(cargando){
     return `<div class="ag-portada">${agPaisaje()}<div class="ag-marca">
-      <img class="ag-gota" src="data:image/png;base64,${b64urlToB64(LOGO_ICON_B64URL)}" alt=""/>
+      <div class="ag-halo"><img class="ag-gota" src="data:image/png;base64,${b64urlToB64(LOGO_ICON_B64URL)}" alt=""/></div>
       <img class="ag-firma" src="data:image/png;base64,${b64urlToB64(LOGO_TEXTO_B64URL)}" alt="Aguamiel"/>
       <span>Centro de bienestar</span></div>${cargando ? '<div class="ag-preparando" role="status">Preparando tu espacio…</div>' : ''}</div>`;
   }
   const agTrazos = {
+    grafica:'M4 4V20H21M8 15V11M13 15V5M18 15V8',
     home:'M3 10 12 3 21 10V21H15V14H9V21H3Z',
     agenda:'M3 6Q3 5 5 5H19Q21 5 21 7V19Q21 21 19 21H5Q3 21 3 19ZM7 3V7M17 3V7M3 10H21M8 15H11M14 15H16',
     clientes:'M13 8a4 4 0 1 1-8 0a4 4 0 1 1 8 0M2 21V19Q2 15 9 15T16 19V21M17 5Q22 8 17 11M19 15Q22 16 22 20',
@@ -2800,13 +2880,109 @@ setTimeout(function(){
     }).join('');
     return '<details class="am-visita"><summary>Plan del grupo · '+esc(r.hora||'Sin hora')+'</summary><ul>'+grupos+'</ul>'+(mx?'':'<small>Menú del grupo · '+esc(comidas.map(c=>(c.cantidad||1)+' × '+c.nombre).join(', ')||'Sin menú registrado')+'</small>')+'<p>Las preparaciones definitivas se revisan en Rosita.</p></details>';
   }
+  function amRendimiento(){
+    if(!state.user||!state.user.admin||state.prueba)return;
+    const yo=state.user, hoy=amReloj().fecha.slice(0,7);
+    const meses=Array.from({length:12},(_,i)=>{const [a,m]=hoy.split('-').map(Number);return new Date(Date.UTC(a,m-i-1,1)).toISOString().slice(0,7);});
+    const mesTexto=m=>new Date(m+'-01T12:00:00Z').toLocaleDateString('es-VE',{month:'long',year:'numeric',timeZone:'UTC'});
+    openFullscreen('Rendimiento de las citas','<div id="am-reporte"><div class="am-rango"><label for="am-periodo">Mes de atención</label><select id="am-periodo">'+meses.map(m=>'<option value="'+m+'">'+mesTexto(m)+'</option>').join('')+'</select></div><div class="am-tabs"><button data-ver="servicios" aria-pressed="true">Servicios</button><button data-ver="equipo" aria-pressed="false">Profesionales</button></div><div id="am-datos" aria-live="polite"></div></div>');
+    const root=document.getElementById('am-reporte'), cuerpo=root.querySelector('#am-datos'),mes=root.querySelector('select');
+    let modo='servicios',numero=0,d=null;
+    const sigue=()=>root.isConnected&&root.closest('#ag-fullscreen.open')&&state.user===yo&&yo.admin&&!state.prueba;
+    function dibujar(){
+      if(!d||!sigue())return;
+      const filas=d[modo],max=Math.max(1,...filas.map(x=>x.venta));
+      const tot=k=>filas.reduce((a,x)=>a+Math.round(x[k]*100),0)/100;
+      const p=tot('pendientes'),ventas=tot('venta'),hon=tot('honorarios');
+      let html='<div class="am-tinta"><small>'+tot('citas')+' citas completadas · '+esc(mesTexto(d.mes))+'</small><strong>'+esc(dinero(ventas))+'</strong>Valor de las reservas<div>Honorarios y bonos vinculados · '+esc(dinero(hon))+'</div></div>';
+      html+='<p class="am-nota">'+(modo==='equipo'?'Según la asignación de la reserva. Las citas compartidas se cuentan una vez en equipo.':'Cada reserva se cuenta una vez. Las combinaciones se muestran juntas.')+' Se excluyen programas por días ('+Number(d.programas)+'), filas repetidas ('+Number(d.repetidas)+') y consumos posteriores de cocina.</p>';
+      if(!filas.length)html+='<p>No hay citas completadas para comparar este mes.</p>';
+      if(p)html+='<div class="am-visita">Por revisar · '+p+' '+(p===1?'cita':'citas')+' con asignación o costo incompleto.</div>';
+      html+='<section class="am-distri">'+filas.map(x=>{
+        const diferencia=x.diferencia===null?'Revisar costos · '+x.pendientes:('Diferencia '+dinero(x.diferencia)+(x.venta?' · '+(100*x.diferencia/x.venta).toFixed(1).replace('.',',')+' %':''));
+        return '<article><div><b>'+esc(x.nombre)+'</b><strong>'+esc(dinero(x.venta))+'</strong></div><progress aria-label="Valor relativo a la mayor venta" max="'+max+'" value="'+Number(x.venta)+'"></progress><small>'+x.citas+(x.citas===1?' cita':' citas')+' · Honorarios y bonos '+esc(dinero(x.honorarios))+'</small><strong>'+esc(diferencia)+'</strong></article>';
+      }).join('')+'</section><p class="am-nota">La diferencia descuenta del valor de las citas los honorarios y bonos identificados. Para conocer la utilidad faltan insumos, otros gastos, descuentos e impuestos. Para ver cobros consulta el balance.</p>';
+      cuerpo.innerHTML=html;
+    }
+    async function cargar(){
+      if(!sigue())return;
+      const id=++numero,periodo=mes.value;d=null;cuerpo.textContent='Consultando el mes…';
+      try{
+        const datos=await gs('getActividadMensual',periodo,auth());
+        if(!sigue()||numero!==id)return;
+        if(!datos||datos.mes!==periodo||!Array.isArray(datos.servicios)||!Array.isArray(datos.equipo))throw Error();
+        d=datos;dibujar();
+      }catch(e){
+        if(!sigue()||numero!==id)return;
+        cuerpo.innerHTML='<p>Sin información del mes. Revisa tu conexión.</p><button class="ag-btn">Reintentar</button>';cuerpo.querySelector('button').onclick=cargar;
+      }
+    }
+    const controles=root.querySelectorAll('[data-ver]');
+    controles.forEach(x=>x.onclick=()=>{modo=x.dataset.ver;controles.forEach(n=>n.setAttribute('aria-pressed',String(x===n)));dibujar();});
+    mes.onchange=cargar;cargar();
+  }
+  function amReloj(d=new Date()){
+    if(!amReloj.fmt)amReloj.fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Caracas',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+    const p=amReloj.fmt.formatToParts(d);
+    const v=k=>p.find(x=>x.type===k).value;
+    return {fecha:v('year')+'-'+v('month')+'-'+v('day'),hora:v('hour')+':'+v('minute')};
+  }
+  let amLimpiarPasos=()=>{};
+  function amFormularios(body){
+    amLimpiarPasos();
+    const opciones=[
+      [['nf-tipo','Cliente'],['nf-fecha','Equipo'],['nf-fields','Ficha'],['nf-save','Final']],
+      [['fem-fecha','Visita'],['fem-fields','Ficha'],['fem-save','Final']],
+      [['rf-buscar','Cliente'],['rf-fecha','Horario'],['rf-paquete','Servicios'],['rf-guardar','Final']],
+      [['pf-buscar','Cliente'],['pf-personas','Grupo'],['pf-items','Servicios'],['pf-desc','Total']],
+      [['cf-nombre','Contacto'],['cf-tipo','Perfil'],['cf-save','Final']]
+    ].find(xs=>body.querySelector('#'+xs[0][0]));
+    if(!opciones)return;
+    const pasos=opciones.filter(p=>body.querySelector('#'+p[0]));
+    if(pasos.length<2)return;
+    body.classList.add('am-ficha');
+    const barra=document.createElement('nav');
+    barra.className='am-pasos';barra.setAttribute('aria-label','Ir a una sección del formulario');
+    barra.innerHTML=pasos.map(([id,t])=>'<button type="button" data-ir-ficha="'+id+'">'+t+'</button>').join('');
+    body.prepend(barra);
+    const botones=Array.from(barra.querySelectorAll('button'));
+    const destino=i=>body.querySelector('#'+pasos[i][0]);
+    body.querySelectorAll('label.f:not([for])').forEach(l=>{
+      const x=l.nextElementSibling;
+      if(x&&x.id&&x.matches('input,textarea,select')&&!l.querySelector('input,select'))l.htmlFor=x.id;
+    });
+    let raf=0;
+    const indicar=()=>{
+      raf=0;if(!barra.isConnected)return;
+      let pos=0;
+      const borde=barra.getBoundingClientRect().bottom+52;
+      pasos.forEach((p,i)=>{const x=destino(i);if(x&&x.getClientRects().length&&x.getBoundingClientRect().top<=borde)pos=i;});
+      if(body.getBoundingClientRect().bottom<=innerHeight+4)pos=pasos.length-1;
+      botones.forEach((x,i)=>x.setAttribute('aria-pressed',String(pos===i)));
+    };
+    botones.forEach((b,i)=>b.onclick=()=>{
+      const el=destino(i);
+      if(!el||!el.getClientRects().length){toast('Esta sección no está disponible para esta opción.');return;}
+      const padre=['pf-personas','pf-items','pf-desc'].includes(el.id)?el.closest('.ag-card')||el:el.closest('.ag-row')||el;
+      const anterior=padre.previousElementSibling;
+      const objetivo=anterior&&anterior.matches('label,h3,h4,.ag-sec-h')?anterior:padre;
+      if(document.activeElement&&document.activeElement.matches('input,textarea,select'))document.activeElement.blur();
+      objetivo.classList.add('am-destino');objetivo.scrollIntoView({block:'start',behavior:agSinMovimiento()?'instant':'smooth'});
+      if(!agSinMovimiento()&&el.animate)el.animate([{outline:'2px solid #399f94'},{outline:'2px solid transparent'}],{duration:980});
+    });
+    const mover=()=>{if(!raf)raf=requestAnimationFrame(indicar);};
+    window.addEventListener('scroll',mover,{passive:true});window.addEventListener('resize',mover);
+    amLimpiarPasos=()=>{window.removeEventListener('scroll',mover);window.removeEventListener('resize',mover);cancelAnimationFrame(raf);amLimpiarPasos=()=>{};};
+    indicar();
+  }
   function amPanel(){
     const hoy=hoyISO(),citas=state.agenda?(state.agenda.reservas||[]).filter(r=>r.fecha===hoy&&r.estado!=='Cancelada'):null;
     const cobertura=citas?citas.filter(r=>r.estado==='Confirmada'&&!(r.profesionales||[]).length).length:'—';
     return `<div class="am-panel am-panel-adm"><div class="am-entre"><strong>Hoy en Aguamiel</strong><small>${esc(isoToDMY(hoy))}</small></div>
       <div class="am-resumen"><button type="button" id="am-hoy"><b>${citas?citas.length:'—'}</b> Citas</button><button type="button" id="am-faltan"><b>${cobertura}</b> Sin asignar</button><button type="button" id="am-verificar"><b>${(state.pagosPend||[]).length}</b> Pagos por revisar</button></div>
       <details id="am-mes"><summary>Resultados del mes</summary><div id="am-cifras" role="status"></div><button type="button" class="ag-btn ghost" id="am-balance">Ver balance completo</button></details>
-      <button type="button" class="ag-btn" id="am-costear">Diseñar una experiencia</button></div>`;
+      <button type="button" class="ag-btn" id="am-actividad">${agIcono('grafica')}Servicios y profesionales</button>
+    <button type="button" class="ag-btn" id="am-costear">Diseñar una experiencia</button></div>`;
   }
   function amPanelConectar(body){
     const q=id=>body.querySelector('#am-'+id);
@@ -2814,6 +2990,7 @@ setTimeout(function(){
     q('faltan').onclick=()=>{state.ag={vista:'lista',filtro:'sinEquipo'};irA({tab:'agenda'});};
     q('verificar').onclick=()=>{const a=app.querySelector('#ag-pagos-alerta');if(a)a.click();else toast('Sin pagos reportados por revisar.');};
     q('balance').onclick=()=>{state.fin=null;irA({tab:'adminpanel',sub:'balance'});};
+    q('actividad').onclick=amRendimiento;
     q('costear').onclick=amPropuesta;
     const mes=q('mes'),caja=q('cifras'),periodo=hoyISO().slice(0,7);
     mes.ontoggle=async()=>{
@@ -2883,7 +3060,7 @@ setTimeout(function(){
     }
   }
   function renderInner(){
-    app.dataset.vista=state.view; app.dataset.seccion=state.tab||'';
+    amLimpiarPasos();app.dataset.vista=state.view; app.dataset.seccion=state.tab||'';
     if(state.view==='error'){
       app.innerHTML = `<div class="ag-body"><p class="ag-err">${esc(state.err)}</p><button class="ag-btn" id="ag-retry">Reintentar</button></div>`;
       app.querySelector('#ag-retry').onclick = ()=>{ state.view='loading'; render(); loadAll(); };
@@ -2963,6 +3140,7 @@ setTimeout(function(){
       const cabecera=body.querySelector('.mn-hero');
       if(cabecera) cabecera.after(zona); else body.prepend(zona);
     }
+    amFormularios(body);
     // Disponibilidad semanal: se consulta una vez al entrar (para el aviso y el cuadro del domingo).
     if(elegibleDisp() && !estadoDisp().datos && !state.disp.cargando && !state.disp.intentado){ state.disp.intentado = true; cargarMiDisp(); }
   }
@@ -3940,7 +4118,7 @@ setTimeout(function(){
       ${puedeEnviarWhatsapp() ? '<button class="ag-btn ghost" id="ag-postventa" style="width:100%;margin-bottom:10px">💚 Postventa: mensajes de bienestar</button>' : ''}
       <div class="ag-row" style="margin-bottom:10px">
         <input id="ag-search" aria-label="Buscar cliente" placeholder="Buscar por nombre o cédula" value="${esc(state.search)}"/>
-        <button class="ag-btn sm" id="ag-new-c" style="flex:0 0 auto">+ Cliente</button>
+        <button class="ag-btn sm" id="ag-new-c" style="display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:0 0 auto;min-height:46px">${agIcono("nuevo")} Cliente</button>
       </div>
       <div id="ag-clientes-recientes"></div>
       <div id="ag-clientes-list"></div>
@@ -4703,6 +4881,7 @@ setTimeout(function(){
   }
 
   function renderNuevaFicha(body){
+    const ahora451=amReloj();
     const tipo = state.formTipo;
     const preId = state.preselectClienteId; state.preselectClienteId = null;
     function clienteOptsHTML(list){
@@ -4740,10 +4919,10 @@ setTimeout(function(){
       </div>
       <div id="nf-resumen"></div>
       <div class="ag-row" style="margin-top:8px">
-        <div><label class="f">Fecha de atención</label><input id="nf-fecha" type="date" value="${new Date().toISOString().slice(0,10)}"/></div>
-        <div><label class="f">Hora de atención</label><input id="nf-hora" type="time" value="${new Date().toTimeString().slice(0,5)}"/></div>
+        <div><label class="f">Fecha de atención</label><input id="nf-fecha" type="date" value="${ahora451.fecha}"/></div>
+        <div><label class="f">Hora de atención</label><input id="nf-hora" type="time" value="${ahora451.hora}"/></div>
       </div>
-      ${selectorCabina('nf')}
+      <div class="am-perfil">${agIcono("clientes")}Equipo de atención</div>${selectorCabina('nf')}
       <label class="f" style="margin-top:8px">También atendieron en cabina (opcional)</label>
       ${coatendidoChecklistHTML('nf-coatendido', state.staff.filter(s=>s.activo), [])}
       ${fichaDictadoHTML('nf')}
@@ -5793,7 +5972,7 @@ setTimeout(function(){
     pintar();
   }
   function dinero(n){ const v = Math.round((Number(n)||0)*100)/100; return '$' + (Number.isInteger(v) ? v : v.toFixed(2)); }
-  function hoyISO(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+  function hoyISO(){ return amReloj().fecha; }
   // Día LOCAL (Venezuela) de una fecha guardada en horario universal: una orden
   // de las 9 pm ya no cae en el día siguiente.
   function fechaLocal(v){ if(!v) return ''; const t = String(v); if(/^\d{4}-\d{2}-\d{2}$/.test(t)) return t; const d = new Date(t); if(isNaN(d.getTime())) return t.slice(0,10); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
@@ -11117,6 +11296,7 @@ setTimeout(function(){
       'Aguamiel avisa cuando un pago coincide con otro ya registrado. Los abonos del paquete se registran en Pagos del programa.',
       'En Enlace público puedes ver las visitas y las solicitudes del día. Las visitas se cuentan sin pedir datos de contacto.' ] },
     { v:402, fecha:'26 nov', titulo:'Asistente de catálogo de prueba', puntos:['Ensaya desde Admin → Presupuestos → Enlace público.'] },
+    { v:451, fecha:'12 dic', titulo:'Una jornada más sencilla', puntos:['Más espacio y navegación por secciones en fichas, clientes, reservas y presupuestos.','En Admin, Servicios y profesionales agrupa las citas completadas y muestra los honorarios y bonos registrados.','En el catálogo, pide al chat tu selección, total o pendientes.'] },
     { v:450, fecha:'12 dic', titulo:'Agenda, atención y experiencias', puntos:['Elige un día en la semana o revisa cobertura. Administración puede gestionar una lista de espera y diseñar experiencias.','Consulta el avance de una ficha vinculada y las preparaciones por invitado en Rosita. Puedes elegir el aspecto claro u oscuro de este dispositivo.'] },
     { v:449, fecha:'12 dic', titulo:'Tu jornada a un toque', puntos:['Inicio reúne las citas y los accesos de tu rol. Administración tiene un buscador y Fisioterapia tiene Disponible en la barra cuando corresponde.','La nueva entrada respeta la opción de reducir movimiento del dispositivo.'] },
     { v:448, fecha:'9 dic', titulo:'Atención en cabina y registro de ficha', puntos:['Puedes registrar una ficha para quien atiende en cabina. Indica por separado quién participó en la atención conjunta. Administración puede corregir al responsable sin cambiar autoría ni honorarios.'] },
@@ -11839,7 +12019,7 @@ setTimeout(function(){
   let irTabFab = null;
   function fabNuevoHTML(){
     const ca = citasDeAhora(), r0 = ca[0] && ca[0].r;
-    if(!r0) return '<button type="button" id="ag-fab-nueva" class="ag-fab" data-k="" aria-label="Nueva ficha" title="Mantén presionado para más opciones">📝 Nueva ficha</button>';
+    if(!r0) return '<button type="button" id="ag-fab-nueva" class="ag-fab" data-k="" aria-label="Nueva ficha" title="Mantén presionado para más opciones">'+agIcono("ficha")+'Nueva ficha</button>';
     const k = ca.map(x=>x.r.id).join(',');
     return `<button type="button" id="ag-fab-nueva" class="ag-fab" data-k="${esc(k)}" aria-label="Atender a ${esc(r0.clienteNombre)}" title="Mantén presionado para más opciones" style="background:#1d6b35;box-shadow:0 6px 16px rgba(29,107,53,.35);display:flex;align-items:center;gap:8px;text-align:left"><span>▶</span><span style="display:flex;flex-direction:column;line-height:1.15">Atender a ${esc(String(r0.clienteNombre || '').split(' ')[0])}${ca.length > 1 ? ' +' + (ca.length - 1) : ''}<small style="font-weight:500;opacity:.9">${esc(r0.hora)}${r0.paqueteNombre ? ' · ' + esc(r0.paqueteNombre) : ''}</small></span></button>`;
   }
@@ -11956,78 +12136,14 @@ setTimeout(function(){
     b.classList.add('ag-entra'); b.addEventListener('animationend', ()=>b.classList.remove('ag-entra'), { once:true });
     if(cambioTab){ const nb = document.querySelector('.ag-nav button.active'); if(nb) nb.classList.add('ag-pop'); }
   }
-  /* ✨ v374: efectos al tocar (elegidos por la administración el 7-nov):
-     · Botones principales de cada menú (Inicio, Admin, Rosita, Operaciones, Agenda): el botón se eleva y su ícono da un salto.
-     · Subcategorías (al entrar a un grupo de Admin, p. ej. Ventas → Presupuestos): inclinación 3D hacia donde se toca.
-     · Barra de abajo, botón flotante y menú «Más»: anillo que se expande.
-     · Todo lo demás (botones internos, renglones, íconos): uno de los tres, siempre el mismo para cada botón.
-     En los botones que cambian de pantalla, la pantalla nueva espera 0,2 s para que el efecto alcance a verse. */
-  (function(){
-    const SEL = 'button,.ag-btn,.mn-t,.ag-list-item,[role=button],summary,label.ag-chip,[data-tab]';
-    const TRES = ['salta', 'giro', 'anillo'];
-    let viva = null, esperando = false;
-    const base = el=>{ const t = getComputedStyle(el).transform; return t && t !== 'none' ? t + ' ' : ''; };
-    const clicable = t=>{
-      const el = t.closest && t.closest(SEL); if(el) return el;
-      let x = t; for(let i = 0; x && i < 4 && x !== document.body; i++, x = x.parentElement){ try{ if(getComputedStyle(x).cursor === 'pointer') return x; }catch(e){ return null; } }
-      return null;
-    };
-    const tipoDe = el=>{
-      if(el.closest('.ag-nav') || el.id === 'ag-fab-nueva' || el.closest('.ag-mas-hoja')) return 'anillo';
-      if(el.classList.contains('mn-t')){
-        if(el.hasAttribute('data-adm-sub')) return 'giro';
-        if(!(state.tab === 'adminpanel' && state.adminSub)) return 'salta';
-      }
-      if(state.tab === 'home' && /^ag-go-/.test(el.id || '')) return 'salta';
-      const s = (el.id || '') + (el.textContent || '').trim().slice(0, 40); let h = 0;
-      for(let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
-      return TRES[Math.abs(h) % 3];
-    };
-    const anillo = el=>{
-      const r = el.getBoundingClientRect(); if(r.width < 16) return;
-      const a = document.createElement('div');
-      a.style.cssText = 'position:fixed;pointer-events:none;z-index:99000;box-sizing:border-box;border:3px solid #13adc6;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;border-radius:' + (getComputedStyle(el).borderRadius || '12px');
-      document.body.appendChild(a);
-      const an = a.animate([{ opacity:.9, transform:'scale(1)' }, { opacity:0, transform:'scale(1.18)' }], { duration:520, easing:'ease-out' });
-      an.onfinish = an.oncancel = ()=>a.remove(); setTimeout(()=>a.remove(), 900);
-    };
-    document.addEventListener('pointerdown', e=>{
-      if(agSinMovimiento() || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
-      const el = clicable(e.target); if(!el || el.disabled || !el.animate || el.closest('#ag-print,.ag-pinpad,.ag-nav,.ag-directos,.ag-atajo,.mn-t,.ag-resultados,.ag-accion-lista,#ag-accion-cita')) return;
-      const tipo = tipoDe(el), b0 = base(el), r = el.getBoundingClientRect();
-      try{
-        if(tipo === 'giro'){
-          const x = ((e.clientX - r.left) / r.width - .5) * 22, y = ((e.clientY - r.top) / r.height - .5) * -22;
-          const t1 = b0 + 'perspective(500px) rotateY(' + x.toFixed(1) + 'deg) rotateX(' + y.toFixed(1) + 'deg) scale(.97)';
-          viva = { el, tipo, b0, t1, a:el.animate([{ transform:b0 + 'perspective(500px)' }, { transform:t1 }], { duration:110, easing:'ease-out', fill:'forwards' }) };
-        } else if(tipo === 'salta'){
-          el.animate([{ transform:b0 + 'translateY(0)', boxShadow:getComputedStyle(el).boxShadow }, { transform:b0 + 'translateY(-4px)', boxShadow:'0 12px 24px rgba(10,88,102,.22)', offset:.4 }, { transform:b0 + 'translateY(0)' }], { duration:420, easing:'cubic-bezier(.3,1.2,.5,1)' });
-          const ic = el.querySelector('.mn-ic, .ic') || el.querySelector('span');
-          if(ic && ic.animate){ ic.style.display = ic.style.display || (getComputedStyle(ic).display === 'inline' ? 'inline-block' : ''); ic.animate([{ transform:'none' }, { transform:'translateY(-10px) rotate(-12deg) scale(1.2)', offset:.35 }, { transform:'translateY(2px) rotate(6deg)', offset:.65 }, { transform:'none' }], { duration:480, easing:'cubic-bezier(.3,1.3,.5,1)' }); }
-          viva = null;
-        } else {
-          anillo(el);
-          viva = { el, tipo, b0, a:el.animate([{ transform:b0 + 'scale(1)' }, { transform:b0 + 'scale(.95)' }], { duration:90, easing:'ease-out', fill:'forwards' }) };
-        }
-      }catch(x){ viva = null; }
-      if(el.classList.contains('mn-t') || (/^ag-go-/.test(el.id || ''))) el._agEspera = tipo;
-    }, { passive:true, capture:true });
-    const soltar = ()=>{
-      const v = viva; viva = null; if(!v) return;
-      try{
-        const desde = v.tipo === 'giro' ? v.t1 : v.b0 + 'scale(.95)', hasta = v.tipo === 'giro' ? v.b0 + 'perspective(500px)' : v.b0 + 'scale(1)';
-        v.el.animate([{ transform:desde }, { transform:v.tipo === 'giro' ? hasta : v.b0 + 'scale(1.03)' }, { transform:hasta }], { duration:300, easing:'cubic-bezier(.3,1.4,.5,1)' }); v.a.cancel();
-      }catch(x){ try{ v.a.cancel(); }catch(y){} }
-    };
-    ['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev, soltar, { passive:true, capture:true }));
-    /* Los botones de menú que abren otra pantalla esperan 0,2 s para que se vea el salto o la inclinación. */
-    document.addEventListener('click', e=>{
-      const el = e.target.closest && e.target.closest('.mn-t, [id^="ag-go-"]'); if(!el || !el._agEspera || el._agYa) return;
-      e.stopImmediatePropagation(); e.preventDefault(); el._agEspera = null;
-      if(esperando) return; esperando = true;
-      setTimeout(()=>{ esperando = false; if(!el.isConnected) return; el._agYa = true; try{ el.click(); }finally{ el._agYa = false; } }, 200);
-    }, true);
-  })();
+  // Respuesta táctil breve. El evento original siempre llega al módulo sin espera.
+  document.addEventListener('pointerdown',e=>{
+    if(agSinMovimiento()||!e.isPrimary||e.button!==0||!e.target.closest)return;
+    const el=e.target.closest('.mn-t,.ag-atajo,.ag-directos button,.ag-btn,.ag-fab,.am-resumen button,.ag-list-item,.ag-pinpad button');
+    if(!el||el.disabled||!el.animate||el.closest('#ag-print'))return;
+    const ic=el.querySelector('.ag-linea,.mn-ic');
+    if(ic)ic.animate([{transform:'none'},{transform:'scale(.91)'},{transform:'none'}],{duration:165,easing:'ease-out'});
+  },{passive:true,capture:true});
   function isoMasDias(iso, d){ const p = String(iso).split('-').map(Number); const x = new Date(Date.UTC(p[0], p[1] - 1, p[2] + d)); return x.toISOString().slice(0, 10); }
   // ⏳ Plazos de los enlaces de catálogo (el servidor acepta de 1 día a 6 meses). Un plazo guardado que no esté en la lista se agrega.
   const PLAZOS_ENLACE = [[1,'1 día'],[3,'3 días'],[7,'7 días'],[30,'1 mes'],[91,'3 meses'],[183,'6 meses']];
