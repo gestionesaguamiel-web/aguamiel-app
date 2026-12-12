@@ -357,6 +357,58 @@
   .cp-contornos h3{font-size:14px;margin:0 0 6px}
   .cp-contornos .cp-elecciones{display:flex;flex-wrap:wrap;gap:6px}
   .cp-contornos:not([hidden]) + .cp-productos{max-height:22%}
+  body.am-ayuda #ag-app .ag-bar:before{content:"";position:absolute;left:0;right:0;bottom:100%;height:55px;background:var(--card,#fff);border-top:1px solid var(--line);box-shadow:0 -5px 12px #10302c0b;pointer-events:none} body.am-ayuda #ag-app .ag-wrap{padding-bottom:calc(var(--am-pie,85px) + 80px)}
+  body.am-ayuda #ag-app :is(input,textarea,button,select,summary){scroll-margin-block:20px calc(var(--am-pie,85px) + 62px)}
+  body.am-ayuda #ag-chat-publico:not([open]),body.am-ayuda #ag-dudas{bottom:calc(var(--am-pie,85px) + 5px);top:auto;z-index:60}
+  body.am-ayuda #ag-chat-publico:not([open]) summary,body.am-ayuda #ag-dudas{height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;border-radius:9px;padding:0 12px}
+  body.am-ayuda #ag-dudas{flex-direction:row;width:auto;left:12px;font-weight:600;border:1px solid var(--line)}
+  body.am-ayuda #ag-dudas span:first-child{font-size:15px}
+  body.am-ayuda #ag-chat-publico:not([open]){box-shadow:0 1px 9px #114c4424;border-radius:9px}
+  body.am-ayuda #ag-chat-publico[open]{z-index:1000}
+  body.am-ayuda:has(#ag-chat-publico[open]) #ag-dudas{visibility:hidden}
+  @media(max-width:360px){body.am-ayuda #ag-chat-publico:not([open]) summary,body.am-ayuda #ag-dudas{font-size:12px;padding:0 8px}}
+  @media(max-height:480px){body.am-ayuda:has(#ag-app input:focus,#ag-app textarea:focus) :is(#ag-dudas,#ag-chat-publico:not([open])){visibility:hidden}}
+  .am-noche #ag-app #am-explora :is(#am-busqueda,.am-inspira article,#am-coincide button,.am-ideas button:not([aria-pressed=true])){background:#182e31;color:#e9faf5;border-color:#4f6e6b}
+  .am-noche #ag-app :is(.ag-rs-l,.ag-rs-h,.ag-wz-s,.ag-wz-t,.ag-wz-frase,.ag-chip,.ag-desc,.ag-sec,.ag-resto-b,.ag-total,.ag-listo,.ag-wz-atras){color:#e5f5ef!important}
+  .am-noche #ag-app :is(.ag-chip:not(.on),.ag-resto-b:not(.on),.ag-wz-atras){background:#183134!important}
+  .am-noche #ag-app :is(.ag-chip.on,.ag-resto-b.on){background:#165952!important}
+  .am-noche #ag-app .ag-rs-l{background:transparent!important}
+  .am-noche #ag-chat-publico[open],.am-noche #ag-chat-publico :is(.cp-log p,input,select){background:#183134;color:#ebf8f4}
+  .am-noche #ag-chat-publico .cp-log{background:#102426}
+  .am-noche #ag-chat-publico .cp-log .cp-yo{background:#155c54}
+  .am-noche #ag-chat-publico .cp-cierre a{color:#a1f4df}
+  #am-explora{padding:15px 13px 10px;background:linear-gradient(116deg,#fdf6e6,#e2f3ec);color:#103e39;border-radius:9px;margin:0 0 14px;position:relative}
+  #ag-app .am-descubre-t{font:600 18px/1.3 Georgia,serif;letter-spacing:-.02em;padding-right:42px;margin-bottom:10px}
+  #ag-app #am-busqueda{width:100%;min-height:46px;border:1px solid #bacfc7;background:white;color:#153a36;padding:10px;font:inherit;font-size:16px;box-sizing:border-box;border-radius:7px}
+  .am-ideas{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+  #am-explora button,#am-dedica button{font:inherit;line-height:1.25;font-size:13px;cursor:pointer;border:1px solid #c4dcd5;background:#fff;color:#104842;font-weight:600;padding:8px;border-radius:7px;min-height:44px}
+  #am-explora .am-ideas button{flex:1 1 auto;font-size:12px;padding:5px}
+  #am-explora .am-ideas button[aria-pressed=true],#am-explora .am-inspira button,#am-dedica button{background:#115a51;color:white;border-color:transparent}
+  #am-explora #am-aspecto{position:absolute;right:5px;top:2px;background:none;border:none;min-width:42px;font-size:21px}
+  #am-coincide{max-height:min(40vh,320px);overflow:auto;overscroll-behavior:contain}
+  #am-coincide button{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;width:100%;margin:6px 0}
+  #am-explora small,#am-dedica small{display:block;margin:7px 0;font-size:13px}
+  #am-explora small:empty,#am-dedica small:empty{display:none}
+  .am-inspira summary,#am-dedica summary{cursor:pointer;font-size:14px;padding:13px 0 6px;min-height:44px;font-weight:700}
+  .am-inspira article{background:white;color:#173e38;padding:14px;margin:8px 0;font-size:14px;border-radius:7px}
+  .am-inspira ul{padding-left:20px}.am-inspira button{width:100%}
+  #am-dedica output{display:block;background:linear-gradient(135deg,#0b4b49,#126d62);color:white;border-radius:8px;font:italic 20px/1.4 Georgia,serif;text-align:center;overflow-wrap:anywhere;margin:9px 0;padding:30px 14px}
+  #am-dedica textarea{width:100%;box-sizing:border-box;margin:10px 0}
+  #ag-app .ag-card,#ag-app .ag-wz-big,#ag-app .ag-cat,#ag-app .ag-input,#ag-app .ag-tbtn,#ag-app .ag-bar button,#ag-app .ag-srv,#ag-app .ag-item{border-radius:9px}
+  #ag-app .ag-cat summary{min-height:46px}
+  #ag-app .ag-sellos progress{width:100%;accent-color:#14675c}
+  #ag-app .ag-item:focus,#ag-app .ag-srv:focus{outline:3px solid #18867c;outline-offset:-3px}
+  @media(prefers-reduced-motion:no-preference){.am-inspira[open] article,#am-coincide button{animation:amVer .18s ease-out}@keyframes amVer{from{opacity:.5;transform:translateY(3px)}to{opacity:1;transform:none}}}
+  @media(prefers-reduced-motion:reduce){#ag-app *,#ag-app *:before,#ag-app *:after{animation:none!important;transition:none!important}}
+  @media screen{
+    body.am-noche{background:#0f2326!important;--bg:#0f2326;--ink:#f1fbf7;--sub:#c2d7d3;--teal-d:#a9efe2;--teal-l:#25423e;--line:#456461;--card:#183134;color:#e9f7f2}
+    .am-noche #ag-app :is(.ag-wrap,.ag-card,.ag-cat,.ag-srv,.ag-item,.ag-input,.ag-bar,.ag-wz-big,.ag-tbtn,.ag-lbl,.ag-cat summary,.ag-srv-h,.ag-sec,.ag-var){background:#183134!important;color:#effaf8!important;border-color:#476462!important}
+    .am-noche #ag-app :is(.ag-desc,.ag-nombre,.ag-cat-n,.ag-cat-sub,.ag-precio,.ag-cat-t){color:#d4ece5!important}
+    .am-noche #ag-app :is(.ag-wz-big.on,.ag-tbtn.on){background:#14675c!important}
+    .am-noche #ag-app :is([style*="background:#f" i],[style*="background:#e" i]):not(#am-explora){background:#243e42!important;color:#eefbf6!important}
+    .am-noche #ag-app #am-explora{background:#294743;color:#eefbf6}
+    .am-noche #ag-app #am-aspecto{color:white}
+  }
 </style>
 <style>
   @media (max-width: 600px) {
@@ -725,7 +777,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     if(qv.modo==='regalo'){
       h += '<div class="ag-wz-p"><span class="ag-lbl">¿Para quién es el regalo? (nombre y apellido)</span><input class="ag-input" id="ag-qv-reg-n" maxlength="60" value="' + esc(regalo ? regalo.nombre : '') + '"/>' +
         '<span class="ag-lbl">Su WhatsApp (opcional)</span><input class="ag-input" id="ag-qv-reg-t" inputmode="tel" maxlength="20" value="' + esc(regalo ? regalo.telefono : '') + '"/>' +
-        '<div class="ag-desc" style="margin-top:6px">Tú eliges y haces el pago; esa persona será quien lo disfrute. 💝</div></div>';
+        '<div class="ag-desc" style="margin-top:6px">Tú eliges y haces el pago; esa persona será quien lo disfrute. 💝</div><details id="am-dedica"><summary>Añadir una dedicatoria</summary><label>Tu mensaje<textarea class="ag-input" rows="2" maxlength="170" placeholder="Escribe unas palabras para esa persona"></textarea></label><output></output><button type="button">Incluir en las notas</button><small role="status"></small></details></div>';
     }
     if(qv.modo==='acomp'){
       h += '<div class="ag-wz-p">' + qv.personas.map(function(p, i){
@@ -737,6 +789,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     return h + '</div>';
   }
   function conectarQuien(){
+    amDedicatoria();
     var cont = app.querySelector('[data-paso="quien"]'); if(!cont) return;
     var repintar = function(){ var w = cont.querySelector('.ag-card'); if(w) w.outerHTML = quienHTML(); conectarQuien(); guardarBorradorPronto(); };
     // 🎁 Regalo: se usa la misma casilla «Es un regalo para otra persona» del paso del día (así se envía igual que antes).
@@ -747,7 +800,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       if(rn) rn.value = regalo ? regalo.nombre : ''; if(rt) rt.value = regalo ? regalo.telefono : '';
     };
     cont.querySelectorAll('[data-qv]').forEach(function(b){ b.onclick = function(){ qv.modo = b.dataset.qv; if(qv.modo==='acomp' && !qv.personas.length) qv.personas = [{ nombre:'', sexo:'' }];
-      if(qv.modo==='regalo'){ if(!regalo) regalo = { nombre:'', telefono:'' }; } else regalo = null;
+      if(qv.modo==='regalo'){ if(!regalo) regalo = { nombre:'', telefono:'' }; } else { regalo=null; var notasReg=document.getElementById('ag-notas'); if(notasReg)notasReg.value=notasReg.value.split('\n').filter(function(l){return l.indexOf('Dedicatoria para el regalo · ')!==0;}).join('\n'); }
       sincRegalo(); repintar(); var rn = document.getElementById('ag-qv-reg-n'); if(rn && !rn.value) rn.focus(); }; });
     var qn = cont.querySelector('#ag-qv-reg-n'), qt = cont.querySelector('#ag-qv-reg-t');
     if(qn) qn.oninput = function(){ if(!regalo) regalo = { nombre:'', telefono:'' }; regalo.nombre = qn.value.trim(); sincRegalo(); guardarBorradorPronto(); };
@@ -766,7 +819,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     nombres += ' ' + fijosDe().map(function(f){ return f.descripcion; }).join(' ');
     VIRTUDES.forEach(function(v){ if(v[0].test(nombres) && out.indexOf(v[1]) < 0) out.push(v[1]); });
     paqElegidos().forEach(function(it){ if(it.descripcion) out.push('<strong>' + esc(it.nombre) + ':</strong> ' + esc(String(it.descripcion).slice(0, 180))); });
-    if(menuElegido() || paqComidaElegido()) out.push('Comida casera preparada al momento por Rosita para completar tu experiencia.');
+    if(menuElegido() || paqComidaElegido()) out.push('Nuestra cocina prepara cada detalle de tu selección.');
     return out;
   }
   function wzResumenHTML(){
@@ -774,7 +827,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     var cambiar = '<div class="ag-card"><div style="font-weight:700;font-size:14px">✏️ ¿Quieres cambiar algo?</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">' +
       ps.filter(function(x){ return ETQ[x]; }).map(function(x){ return '<button type="button" class="ag-resto-b" data-wzir="' + x + '">' + ETQ[x] + '</button>'; }).join('') + '</div></div>';
     var dl = disfrutarasLista(), h = (dl.length ? '<div class="ag-card ag-disf">🌿 <strong>Disfrutarás de</strong> ' + listaY(dl) + '.' + (paqAguaElegido() ? '<div class="ag-desc" style="margin-top:6px">💧 La piscina y el agua ya vienen en tu paquete.</div>' : '') + '</div>' : '') +
-      '<div class="ag-card">' + resumenSeleccionHTML(!!wzComida) + '</div>' + cambiar, d = 0;
+      '<div class="ag-card">' + resumenSeleccionHTML(!!wzComida || explorandoReserva()) + '</div>' + cambiar, d = 0;
     try{ d = duracionVisita(); }catch(e){}
     if(d) h += '<div class="ag-card">⏱️ Tu experiencia dura aproximadamente <strong>' + esc(durTxt(d)) + '</strong>' + (datos._hora ? ', de <strong>' + esc(horaTxt(datos._hora)) + '</strong> a <strong>' + esc(horaTxt(hhmm(minDe(datos._hora) + d))) + '</strong>' : '') + ' (incluye tu llegada, cambio de ropa y salida).</div>';
     if(qv.modo==='regalo') h += '<div class="ag-card">🎁 Es un regalo para <strong>' + esc(regalo && regalo.nombre ? regalo.nombre : 'otra persona') + '</strong>. ¡Qué lindo detalle! 💝</div>';
@@ -1747,6 +1800,113 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     // Si la persona cambia de app o bloquea el teléfono, la música se detiene; al volver sigue.
     document.addEventListener('visibilitychange', function(){ if(!MUS.a) return; if(document.hidden){ MUS.volver = !MUS.a.paused; MUS.a.pause(); } else if(MUS.volver && MUS.quiere && !MUS.video){ musTocar(); } });
   }
+  // Sugerencias por intención. Los importes siempre se leen de la oferta recibida.
+  function amNombre(it){return String(it.mostrar||it.nombre||it.servicio||'')+' '+String(it.varianteNombre||'');}
+  function amNormal(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();}
+  function amIdeas(){
+    var menu=datos.menu||[],srv=datos.servicios||[],paq=datos.paquetes||[];
+    function unico(items,re){var a=items.filter(function(x){return x.k && isFinite(x.precio)&&x.precio>0&&x.agotado!==true&&x.disponible!==false&&re.test(amNormal(amNombre(x)));});return a.length===1?a[0]:null;}
+    var masaje=unico(srv,/masaje antiestres.*\b20\b/),bebida=unico(menu,/jamaica.*fria/),snack=unico(menu,/^frutos secos/);
+    var dos=unico(paq,/^dia de dos$/),coco=unico(srv,/^exfoliacion con coco$/);
+    if(dos&&/exfolia/.test(amNormal([dos.descripcion,dos.detalle].join(' '))))dos=null;
+    return [
+      {titulo:'Pausa de mediodía',lineas:[[masaje,1],[snack,1],[bebida,1]],texto:'Un momento para ti. Elige el azúcar de tu bebida al agregarla.'},
+      {titulo:'Dos a su ritmo',lineas:[[dos,1],[coco,2]],texto:'El paquete para dos y una exfoliación extra para cada persona.'}
+    ].filter(function(a){return a.lineas.every(function(x){return !!x[0];});});
+  }
+  function amDescubrir(){
+    return '<section id="am-explora" aria-label="Encuentra una experiencia"><button type="button" id="am-aspecto" aria-label="Cambiar modo claro u oscuro"></button><div class="am-descubre-t">¿Qué te gustaría disfrutar?</div>'+
+    '<input type="search" id="am-busqueda" placeholder="Busca un masaje, paquete o plato" aria-label="Buscar en el catálogo" maxlength="65" autocomplete="off">'+
+    '<div class="am-ideas">'+['Para dos','Masajes','Piscina','Comida'].map(function(t,i){return '<button type="button" data-idea="'+i+'">'+t+'</button>';}).join('')+'</div>'+
+    '<div id="am-coincide" aria-live="polite"></div>'+
+    (amIdeas().length?'<details class="am-inspira"><summary>Ideas para combinar</summary><div id="am-conjuntos"></div></details>':'')+'</section>';
+  }
+  var amObservador;
+  function amPie(){
+    var barra=app.querySelector('.ag-bar');
+    if(amObservador)amObservador.disconnect();
+    if(!barra)return;
+    document.body.classList.add('am-ayuda');
+    var medir=function(){document.body.style.setProperty('--am-pie',Math.ceil(barra.getBoundingClientRect().height)+'px');};
+    medir();
+    if(window.ResizeObserver){amObservador=new ResizeObserver(medir);amObservador.observe(barra);}
+  }
+  function amMontar(){
+    amPie();
+    var raiz=app.querySelector('#am-explora');if(!raiz)return;
+    var entrada=raiz.querySelector('#am-busqueda'),result=raiz.querySelector('#am-coincide'),combos=raiz.querySelector('#am-conjuntos');
+    var modo=raiz.querySelector('#am-aspecto');
+    function apariencia(){
+      var noche=document.body.classList.contains('am-noche');modo.textContent=noche?'☀':'☾';modo.setAttribute('aria-pressed',String(noche));
+    }
+    modo.onclick=function(){document.body.classList.toggle('am-noche');apariencia();};apariencia();
+    var ideas=amIdeas(),items=todos();
+    function ir(it){
+      var ls=lineas.filter(function(l){return l.k===it.k;});
+      var zona=app.querySelector('[data-paso="elige"]')||app;
+      var elem=Array.from(zona.querySelectorAll('[data-n],[data-tsel]')).find(function(n){return ls.some(function(l){return n.dataset.n===l.lid||n.dataset.tsel===l.lid;});});
+      if(!elem)return;
+      var d=elem.closest('details.ag-cat');if(d)d.open=true;
+      var fila=elem.closest('.ag-item,.ag-srv')||elem;
+      fila.tabIndex=-1;fila.focus({preventScroll:true});fila.scrollIntoView({block:'center'});
+    }
+    function mostrar(filtro){
+      var q=amNormal(entrada.value);
+      if(!q&&filtro==null){result.innerHTML='';return;}
+      var lista=items.filter(function(t){
+        var s=amNormal(amNombre(t));
+        if(filtro===0)return t.paraDos||/pareja|para dos|dia de dos/.test(s);
+        if(filtro===1)return /masaje/.test(s)&&!esAgua(t);
+        if(filtro===2)return /piscina/.test(s+' '+amNormal(t.descripcion));
+        if(filtro===3)return (datos.menu||[]).includes(t);
+        return q.split(/\s+/).every(function(x){return s.includes(x);});
+      });
+      result.innerHTML=(lista.length?'<small>'+lista.length+' opciones · toca para ver los detalles</small>':'<small>Prueba otra palabra o consulta al equipo en Dudas.</small>')+
+        lista.map(function(t,i){return '<button type="button" data-encontrado="'+i+'"><span>'+esc(amNombre(t))+'</span><b>'+dinero(t.precio)+'</b></button>';}).join('');
+      result.querySelectorAll('button').forEach(function(b){b.onclick=function(){ir(lista[+b.dataset.encontrado]);};});
+    }
+    var grupos=raiz.querySelectorAll('[data-idea]');
+    entrada.oninput=function(){grupos.forEach(function(b){b.setAttribute('aria-pressed','false');});mostrar(null);};
+    grupos.forEach(function(b){b.onclick=function(){
+      var aplicar=b.getAttribute('aria-pressed')!=='true';entrada.value='';
+      grupos.forEach(function(x){x.setAttribute('aria-pressed',String(aplicar&&x===b));});
+      mostrar(aplicar?+b.dataset.idea:null);
+    };});
+    if(!combos)return;
+    combos.innerHTML=ideas.map(function(a,i){
+      var suma=0;
+      var detalle=a.lineas.map(function(x){suma+=Math.round(x[0].precio*100)*x[1];return '<li>'+x[1]+' × '+esc(amNombre(x[0]))+' · '+dinero(x[0].precio*x[1])+'</li>';}).join('');
+      return '<article><strong>'+esc(a.titulo)+'</strong><p>'+esc(a.texto)+'</p><ul>'+detalle+'</ul><button type="button" data-combinar="'+i+'">Agregar por '+dinero(suma/100)+'</button><small role="status"></small></article>';
+    }).join('');
+    combos.querySelectorAll('[data-combinar]').forEach(function(b){b.onclick=function(){
+      var a=ideas[+b.dataset.combinar];
+      if(lineas.some(function(l){return l.cantidad>0;})){b.nextElementSibling.textContent='Ya tienes una selección. Puedes ajustarla más abajo o vaciarla antes de agregar una combinación.';return;}
+      if(a.lineas.some(function(x){return !porClave(x[0].k);}))return;
+      guardarCampos();
+      a.lineas.forEach(function(x){var l=lineasDe(x[0].k)[0];l.opciones=[];cambiar(l.lid,x[1]);});
+      var conOpciones=a.lineas.find(function(x){return (x[0].grupos||[]).length||(x[0].comidasIncluidas||[]).some(function(c){return (c.grupos||[]).length;});});
+      ir((conOpciones||a.lineas[0])[0]);guardarBorradorPronto();
+    };});
+  }
+  function amDedicatoria(){
+    var caja=document.getElementById('am-dedica'),notas=document.getElementById('ag-notas');
+    if(!caja||!notas)return;
+    var mensaje=caja.querySelector('textarea'),boton=caja.querySelector('button'),vista=caja.querySelector('output'),estado=caja.querySelector('small');
+    function refrescar(){
+      vista.textContent=mensaje.value.trim()||'Un momento para ti, con mucho cariño.';
+      boton.disabled=!mensaje.value.trim();
+    }
+    var guardada=notas.value.split('\n').find(function(l){return l.indexOf('Dedicatoria para el regalo · ')===0;});
+    if(guardada)mensaje.value=guardada.slice('Dedicatoria para el regalo · '.length);
+    mensaje.oninput=refrescar;refrescar();
+    boton.onclick=function(){
+      var nueva='Dedicatoria para el regalo · '+mensaje.value.trim().replace(/\s+/g,' ');
+      var anterior=notas.value.split('\n').filter(function(l){return l.indexOf('Dedicatoria para el regalo · ')!==0;}).join('\n').trim();
+      var t=(anterior?anterior+'\n':'')+nueva;
+      if(notas.maxLength>0 && t.length>notas.maxLength){estado.textContent='Acorta la dedicatoria o revisa las notas.';return;}
+      notas.value=t;notas.dispatchEvent(new Event('input',{bubbles:true}));guardarCampos();guardarBorradorPronto();estado.textContent='Añadida a tus notas. Puedes editarla antes de enviar.';
+    };
+  }
   function pintar(){
     if(datos.error){ app.innerHTML = AG.portada({}) + '<div class="ag-fin"><p>' + esc(datos.error) + '</p></div>'; return; }
     if(datos.cuenta && datos.cuenta.saldo > 0.009 && !datos.puedeCambiar && !datos.regaloPagado && !datos.grupo && !datos.grupal){ pintarDeuda(); return; }
@@ -1782,7 +1942,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     if(datos.mensaje) html += '<div class="ag-card" style="background:var(--teal-l);border-color:#bfe6ee;font-size:14px;white-space:pre-wrap">' + esc(datos.mensaje) + '</div>';
     // 💧 v348: tarjeta de sellos del cliente (cada visita atendida suma uno).
     if(datos.sellos && datos.sellos.n){ var Sx = datos.sellos, puntos = ''; for(var si = 0; si < Sx.n; si++) puntos += '<span class="ag-sello' + (si < Sx.actuales ? ' on' : '') + '">💧</span>';
-      html += '<div class="ag-card ag-sellos"><div style="font-weight:700;font-size:14.5px">💧 Tu tarjeta Aguamiel</div><div class="ag-sellos-p">' + puntos + '</div><div class="ag-desc">' +
+      html += '<div class="ag-card ag-sellos"><div style="font-weight:700;font-size:14.5px">💧 Tu tarjeta Aguamiel</div><progress aria-label="Visitas de fidelidad" max="' + (+Sx.n||1) + '" value="' + (Sx.disponibles>0?+Sx.n:+Sx.actuales||0) + '"></progress><div class="ag-sellos-p">' + puntos + '</div><div class="ag-desc">' +
         (Sx.disponibles > 0 ? '🎉 <strong>¡Completaste tu tarjeta!</strong> Tienes de regalo: ' + esc(Sx.premio) + '. Pídelo en tu próxima visita.' :
           'Llevas <strong>' + Sx.actuales + ' de ' + Sx.n + '</strong> visitas. Al completar ' + Sx.n + ': ' + esc(Sx.premio) + '.') + '</div></div>'; }
     // 👥 Desde el catálogo individual se puede pasar a la cotización para grupos (sin que haya que enviar otro enlace).
@@ -1802,7 +1962,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       html += '<div class="ag-wz-top" id="ag-wz-top"></div>' + (gr ? '' : P('quien') + quienHTML() + PC);
     }
     if(gr) html += grupalHTML();
-    if(publicoNuevo) html += P('elige');
+    if(publicoNuevo) html += P('elige') + amDescubrir();
     else if(WZ && !gr && ((datos.paquetes||[]).length || servNoAgua().length)) html += P('objetivo') + objetivoHTML() + PC + P('elige') + recoHTML();
     if(!gr && (datos.paquetes||[]).length){ html += (WZ ? '' : P('paquetes')) + (WZ && !publicoNuevo && !servNoAgua().length ? '' : '<div class="ag-sec">📦 Paquetes</div>') + paquetesHTML(WZ ? function(){ return ab(publicoNuevo && n === 0); } : ab) +
       (WZ && !publicoNuevo ? '<div class="ag-card" id="ag-pdos" style="display:none;background:#f3f8ff;border-color:#d6e6fb"><div style="font-weight:600;font-size:14px">👫 Este paquete es para dos: ¿cómo se llama quien te acompaña?</div><input class="ag-input" id="ag-pdos-n" maxlength="60" value="' + esc(qv.modo==='acomp' && qv.personas[0] ? qv.personas[0].nombre || '' : '') + '" placeholder="Nombre y apellido"/></div>' : '') + (WZ ? '' : PC); }
@@ -1878,9 +2038,11 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     var irG = document.getElementById('ag-ir-grupos');
     if(irG) irG.onclick = pantallasGrupo;
     conectar(); resumen(); window.scrollTo(0, y);
+    if(publicoNuevo) amMontar();
     iniciarMusica(); galeriaAuto(); carruselesAuto();   // 🎬 v369 · 🎠 v378
     if(WZ){
       conectarQuien();
+      amDedicatoria();
       app.querySelectorAll('[data-gq]').forEach(function(b){ b.onclick = function(){
         var p = b.dataset.gq.split('|'); wzG[p[0]] = p[1]; guardarCampos();
         if(p[1] === 'no'){ limpiarG(p[0]); wzPaso++; guardarBorradorPronto(); pintar(); window.scrollTo(0, 0); wzHist(); return; }
@@ -2364,7 +2526,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     if(!datos || datos.grupal || datos.regaloPagado) return null;
     var elegidos = {}; lineas.forEach(function(l){ if(l.cantidad > 0) elegidos[l.k] = 1; });
     var algo = function(arr){ return (arr || []).some(function(x){ return elegidos[x.k]; }); };
-    var libres = function(arr){ return (arr || []).filter(function(x){ return !elegidos[x.k] && Number(x.precio) > 0; }); };
+    var libres = function(arr){ return (arr || []).filter(function(x){ return !elegidos[x.k] && !x.agotado && x.disponible!==false && Number(x.precio) > 0; }); };
     var nombre = function(x){ return esc(String(x.mostrar || x.nombre || '')); };
     var comidas = libres(datos.menu).filter(function(x){ return !/bebida|jugo|caf[eé]|licor|cerveza|vino|refresco|agua/i.test(String(x.categoria || '') + ' ' + String(x.nombre || '')); });
     if(!algo(datos.menu) && comidas.length){
@@ -2374,8 +2536,8 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     }
     var serv = libres(datos.servicios);
     if(serv.length && (algo(datos.menu) || algo(datos.servicios) || algo(datos.paquetes))){
-      var s = serv.slice(0, 2);
-      return { volver:'✨ Agregar un toque más', html:'<div class="ag-card" style="background:#f3f8f8;border-color:#cfe4e6;font-size:14.5px;line-height:1.5"><div style="font-weight:700">✨ ¿Un toque más de bienestar?</div>Puedes complementar tu experiencia con ' + s.map(function(x){ return '<strong>' + nombre(x) + '</strong>'; }).join(' o ') + ', ideales para prolongar esa sensación de calma. Si lo deseas, toca «Agregar un toque más»; si no, tu selección ya es perfecta.</div>' };
+      var s = serv.filter(function(x,i,a){return a.findIndex(function(y){return nombre(y)===nombre(x);})===i;}).slice(0,2);
+      return { volver:'✨ Agregar un toque más', html:'<div class="ag-card" style="background:#f3f8f8;border-color:#cfe4e6;font-size:14.5px;line-height:1.5"><div style="font-weight:700">✨ ¿Un toque más de bienestar?</div>Puedes complementar tu experiencia con ' + s.map(function(x){ return '<strong>' + nombre(x) + '</strong>'; }).join(' o ') + ', ideales para prolongar esa sensación de calma. Si lo deseas, toca «Agregar un toque más». También puedes continuar con tu selección actual.</div>' };
     }
     return null;
   }

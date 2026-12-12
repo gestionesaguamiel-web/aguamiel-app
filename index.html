@@ -494,6 +494,93 @@
     .ag-dot.on{transition:background .13s}
   }
   @media(prefers-reduced-motion:reduce){#ag-app *,#ag-app *::after,#ag-app *::before,.ag-mas-hoja{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+  /* v450 · luz, noche y superficies de trabajo */
+  .am-panel,.am-visita,.am-form{line-height:1.45;overflow-wrap:anywhere}
+  .am-panel{background:var(--card,#fff);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:14px;margin:0 0 12px;font-size:14px}
+  .am-panel summary,.am-visita summary,.am-mas summary{padding:12px 2px;cursor:pointer;font-size:14px;font-weight:700;color:var(--teal-d);min-height:44px}
+  .am-mas{width:100%}.am-mas[open]{border-top:1px solid var(--line)}.am-mas[open]>.ag-row{padding-bottom:6px;flex-wrap:wrap;gap:6px}
+  .am-visita{border-left:3px solid var(--teal);padding:9px 12px;margin:6px 0;background:var(--teal-l);color:var(--teal-d);font-size:13px}
+  .am-visita button{display:block;margin-top:6px}
+  .am-equipo,.am-par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+  .am-par>div,.am-equipo>div{background:var(--bg);padding:9px 12px;border-radius:6px;font-size:14px;overflow-wrap:anywhere}
+  .am-equipo small,.am-par small,.am-produccion small{display:block;font-size:12px;color:var(--sub);font-weight:500}
+  .am-entre,.am-acciones,.am-linea{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .am-linea{justify-content:center;margin:8px 0;color:var(--sub)}
+  .am-acciones{flex-wrap:wrap}.am-acciones button,.am-entre button,.am-resumen button,.am-semana button{min-width:0;min-height:44px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;background:var(--teal-l);color:var(--teal-d);border:none;border-radius:7px;padding:8px}
+  .am-acciones button:not([hidden]){display:flex;align-items:center;justify-content:center;flex:1 1 auto;gap:5px}
+  .am-acciones .ag-linea{width:17px;height:17px}.am-entre button{width:44px;font-size:23px;padding:0}
+  .am-semana{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:10px 0 2px}
+  .am-semana button{display:grid;place-items:center;padding:6px 0;font-size:11px;line-height:1.5;color:var(--sub);background:var(--bg)}
+  .am-semana button b{font-size:16px;color:var(--ink)}
+  .am-semana button small{font-size:12px;font-weight:700}
+  .am-semana button[aria-pressed=true],.am-semana button[aria-pressed=true] b{background:var(--teal-d);color:#fff}
+  .am-dia{text-align:center;font-weight:600;font-size:12px;color:var(--sub)}
+  #ag-app .am-dia input{display:block;width:100%;margin-top:3px;font-size:16px;padding:6px;min-height:41px}
+  .am-jornada{padding:10px}
+  .am-resumen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0 4px}
+  .am-resumen button{display:flex;flex-direction:column;align-items:flex-start;font-size:12px;gap:3px;text-align:left;padding:10px;line-height:1.2}
+  .am-resumen b{font-size:24px;font-variant-numeric:tabular-nums}.am-resumen button:nth-child(2){color:#805316;background:#fff3dc}.am-resumen button:nth-child(3){background:#eae9fa;color:#514981}
+  .am-panel-adm .ag-btn{width:100%;min-height:44px;margin-top:6px}
+  .am-form{max-width:650px;margin:auto;display:grid;gap:12px;font-size:14px}
+  .am-form label{font-weight:600;font-size:13px;display:flex;flex-direction:column;justify-content:space-between;gap:5px;min-width:0}
+  #ag-fullscreen .am-form :is(input:not([type=checkbox]),select){min-width:0;min-height:46px;padding:10px 6px;width:100%;margin:0;box-sizing:border-box;border-radius:7px;font-size:16px}
+  .am-form label.am-check{display:flex;flex-direction:row;align-items:center;gap:12px;justify-content:flex-start}
+  .am-form .am-check input{width:21px;height:21px;flex:none}
+  .am-form h3,.am-form .am-par,.am-form p{margin:0}.am-form button:disabled{opacity:.6}
+  .am-produccion article{margin-top:10px;border-left:3px solid var(--teal);padding:9px;background:var(--bg)}
+  .am-produccion ul,.am-visita ul{list-style:none;padding:0;margin:4px 0}
+  .am-produccion li,.am-visita li{padding:8px 0;border-top:1px solid var(--line)}
+  .am-revisar{color:#975e17}
+  .am-produccion summary{padding:4px 0}
+  #ag-app .ag-list-item,#ag-fullscreen .ag-card,#ag-app :is(.ag-list-item,.ag-card) .ag-btn,#ag-app .tm-card,#ag-app .tm-stat{border-radius:9px}
+  .ag-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;padding:2px 12px}
+  #am-tema{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;min-height:42px;padding:4px 8px;border:0;color:var(--teal-d);background:transparent;white-space:nowrap}
+  #am-tema .ag-linea{height:18px;width:18px}
+  #ag-app[data-vista=login] #am-tema{position:absolute;right:10px;top:calc(5px + env(safe-area-inset-top));z-index:2;color:#104842;font-size:12px;background:#f6fbf4ed;border-radius:7px}
+  .ag-top{background:radial-gradient(ellipse 150px 120px at 70% -80%,#49ab93aa,transparent),linear-gradient(118deg,#093e40,#10625d)}
+  #ag-app .ag-card:focus-within{border-color:#7caea7}
+  @media(max-width:400px){.am-panel{padding:10px}.am-jornada{padding:7px}.am-acciones button{font-size:12px}.am-resumen button{padding:8px}.am-dia input{max-width:148px}}
+  #ag-app .am-jornada+.mn-grid{gap:6px;margin:8px 0}
+#ag-app .am-jornada+.mn-grid .mn-t{min-height:46px;flex-direction:row;align-items:center;padding:6px;gap:6px}
+#ag-app .am-jornada+.mn-grid .mn-sb,#ag-app .am-jornada+.mn-grid .mn-t .mn-tx:after{display:none}
+#ag-app .am-jornada+.mn-grid .mn-tt{font-size:13px}
+#ag-app .am-jornada+.mn-grid .mn-ic{width:28px;height:28px;margin:0}
+#ag-app .am-jornada+.mn-grid .ag-linea{width:18px;height:18px}
+#ag-app .am-jornada{margin:7px 0;padding:6px}
+#ag-app .am-dia{display:flex;align-items:center;gap:7px}
+#ag-app .am-dia input{margin:0;width:142px}
+#ag-app .am-jornada .am-semana{margin:6px 0}
+#ag-app .am-semana button{line-height:1.25;padding:4px 0}
+#ag-app[data-seccion=agenda] .mn-hero:has(~.am-jornada){padding:8px 10px;margin-bottom:6px}
+#ag-app[data-seccion=agenda] .mn-hero:has(~.am-jornada) :is(.mn-hs,.mn-ht){display:none}
+#ag-app[data-seccion=agenda] .mn-hero:has(~.am-jornada) .mn-sts{margin:0}
+#ag-app[data-seccion=agenda] .mn-hero:has(~.am-jornada) .mn-st{display:flex;align-items:center;justify-content:center;gap:5px;padding:4px 2px}
+#ag-app[data-seccion=agenda] [data-ag-filtro]{border-radius:7px!important}
+#ag-app :is(button,input,summary){scroll-margin-block:64px 96px}
+@media(max-width:364px){#ag-app .am-dia{font-size:0;gap:0}#ag-app .am-jornada+.mn-grid .mn-tt{font-size:12px}}
+@media(max-height:675px) and (max-width:739px){#ag-app[data-vista=login] #am-tema{top:0;right:2px}}
+  @media(min-width:760px){.am-acciones button{flex-grow:1}.am-semana button{font-size:14px}#ag-app[data-seccion=agenda] .mn-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}#ag-app[data-seccion=agenda] .mn-grid>.mn-t:only-child{grid-column:1/-1}}
+  @media(prefers-reduced-motion:no-preference){.am-panel[open]>article,.am-mas[open]>.ag-row,.am-visita[open]>ul,#am-cifras:not(:empty){animation:agVista .18s ease-out}.am-semana button,.am-resumen button,.am-acciones button{transition:background .16s,transform .16s}.am-semana button:active,.am-acciones button:active{transform:translateY(1px)}}
+  @media screen{
+    html[data-am-tema=noche]{color-scheme:dark;--bg:#0f2326;--ink:#edf8f5;--sub:#b5cfca;--line:#385356;--card:#183134;--teal:#58c9b7;--teal-l:#214340;--teal-d:#a4edda;--danger:#ff9f94;--sombra:none}
+    [data-am-tema=noche] body,[data-am-tema=noche] #ag-app,[data-am-tema=noche] #ag-fullscreen{background:var(--bg);color:var(--ink)}
+    [data-am-tema=noche] :is(.ag-summary,.ag-nav.abajo,.ag-card,.ag-list-item,.mn-t,.ag-directos,.ag-atajo,.ag-mas-hoja,.ag-resultados button,.am-panel,.ag-pinpad button,.ag-atajo span,.ag-btn.ghost,.ag-mas-hoja button,.ag-fs-body){background-color:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important}
+    [data-am-tema=noche] :is(.ag-nav.abajo button,.ag-directos button,.mn-tt,.ag-atajo svg,.ag-directos svg,.ag-muted,.ag-nav .tx,.am-revisar,label.f){color:var(--ink)!important}
+    [data-am-tema=noche] :is(.ag-nav.abajo button.active,.ag-atajo.destacado,.ag-pinpad [data-num=ok]){background:#205952!important;color:#fff!important}
+    [data-am-tema=noche] :is(#ag-app,#ag-fullscreen) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:#10282b!important;color:#effefa!important;border-color:#4b706d!important}
+    [data-am-tema=noche] .am-semana button[aria-pressed=true],[data-am-tema=noche] .am-semana button[aria-pressed=true] b{background:#9ae8d6;color:#0a3a38}
+    [data-am-tema=noche] .ag-portada{background:#163837}
+    [data-am-tema=noche] .ag-portada .ag-paisaje{filter:brightness(.58) saturate(.86)}
+    [data-am-tema=noche] .ag-portada .ag-firma{filter:brightness(0) invert(1)}
+    [data-am-tema=noche] .ag-portada .ag-marca{color:white;text-shadow:0 1px 4px #001}
+    [data-am-tema=noche] :is(.mn-hero,.mn-mes,.ag-btn:not(.ghost):not(.danger),.ag-top,.ag-fab){background-image:linear-gradient(115deg,#0b605f,#0a494a);color:white}
+    [data-am-tema=noche] :is(.ag-warn,.ag-badge,.ag-chip,.ag-tag,.mn-ic,.ag-sec-h,.mn-st,.ag-fs-top){color:#173b39}
+    [data-am-tema=noche] .ag-sec-h,[data-am-tema=noche] .ag-fs-top{color:var(--ink);background:var(--teal-l)}
+    [data-am-tema=noche] :is(#ag-app,#ag-fullscreen) :is(div,span,button,label,p,summary,section,article,h3,h4,td,th):is([style*="background:#f" i],[style*="background: #f" i],[style*="background:#e" i],[style*="background:#d" i],[style*="background:white" i]){background:#223c40!important;color:var(--ink)!important;border-color:var(--line)!important}
+    [data-am-tema=noche] :is(#ag-app,#ag-fullscreen) :is(div,span,button,label,p,strong,a,small,h3,h4,td,th):is([style*="color:#0"],[style*="color:#1"],[style*="color:#2"],[style*="color:#3"],[style*="color:#4"],[style*="color:#5"],[style*="color:#6"],[style*="color:#7"],[style*="color:#8"]){color:#dfefeb!important}
+    [data-am-tema=noche] .ag-saludo{background:linear-gradient(105deg,#163736 36%,transparent 95%)}
+    [data-am-tema=noche] #ag-app .ag-saludo :is(h2,span){color:#f5f7eb}
+  }
 </style>
 </head>
 <body>
@@ -1450,7 +1537,7 @@ setTimeout(function(){
   // ---------- Registro silencioso de fallos ----------
   // Cuando algo falla, se congela la pantalla o el servidor tarda mucho, se anota (sin molestar) en la hoja
   // "ErroresApp" con el teléfono y la pantalla donde ocurrió. Sirve para encontrar y corregir el origen.
-  const FALLAS = { enviadas:0, ultimas:{}, version: 'v449' };
+  const FALLAS = { enviadas:0, ultimas:{}, version: 'v450' };
   function reportarFalla(tipo, err, extra){
     try{
       if(!state || !state.user || state.prueba || FALLAS.enviadas >= 12) return;
@@ -2513,6 +2600,268 @@ setTimeout(function(){
       }
     });
   }
+  function amElegirTema(){
+    let oscuro=false;
+    try{oscuro=localStorage.getItem('ag_tema')==='noche';}catch(e){}
+    document.documentElement.dataset.amTema=oscuro?'noche':'dia';
+  }
+  function amTemaTexto(){
+    const noche=document.documentElement.dataset.amTema==='noche';
+    return '<svg class="ag-linea" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round">'+(noche?'<circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>':'<path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/>')+'</svg>'+(noche?'Claro':'Oscuro');
+  }
+  function amBotonTema(){
+    return '<button type="button" id="am-tema" title="Cambiar el aspecto en este dispositivo">'+amTemaTexto()+'</button>';
+  }
+  app.addEventListener('click',e=>{
+    const b=e.target.closest('#am-tema');if(!b)return;
+    const html=document.documentElement;
+    html.dataset.amTema=html.dataset.amTema==='noche'?'dia':'noche';
+    try{localStorage.setItem('ag_tema',html.dataset.amTema);}catch(err){}
+    b.innerHTML=amTemaTexto();
+  });
+  amElegirTema();
+  // Las vistas de jornada leen solo la agenda filtrada por el servidor para este perfil.
+  function jornada450(A,hoy,admin){
+    const fecha=A.fecha450 || hoy, ini=A.inicio450||hoy;
+    const rs=state.agenda.reservas||[], dias=Array.from({length:7},(_,i)=>sumarDiasISO(ini,i));
+    const ver=d=>new Date(d+'T12:00:00Z').toLocaleDateString('es-VE',{weekday:'short',timeZone:'UTC'}).replace('.','');
+    return `<section class="am-jornada am-panel" aria-label="Calendario semanal">
+      <div class="am-entre"><button type="button" data-semana="-7" aria-label="Semana anterior">‹</button>
+      <label class="am-dia">Ir a fecha<input id="am-fecha" type="date" value="${esc(fecha)}" min="2000-01-01" max="2100-12-31"/></label>
+      <button type="button" data-semana="7" aria-label="Semana siguiente">›</button></div>
+      <div class="am-semana">${dias.map(d=>{
+        const n=rs.filter(r=>r.fecha===d&&r.estado!=='Cancelada').length;
+        return '<button type="button" aria-pressed="'+(A.filtro==='fecha'&&fecha===d||A.filtro==='hoy'&&d===hoy)+'" data-jornada="'+d+'" aria-label="'+isoToDMY(d)+' · '+n+' citas"><span>'+ver(d)+'</span><b>'+d.slice(-2)+'</b><small>'+(n||'–')+'</small></button>';
+      }).join('')}</div>
+      <span hidden>${isoToDMY(ini)} a ${isoToDMY(dias[6])} · citas por día</span>
+      <div class="am-acciones"><button id="am-cobertura" type="button">${agIcono('disp')}${admin?'Cobertura':'Disponibilidad'}</button>
+      ${admin ? '<button type="button" id="am-espera">'+agIcono('clientes')+'Lista de espera</button>' : ''}</div>
+    </section>`;
+  }
+  function conectarJornada450(body,A,hoy,admin){
+    const elegir=(d,semana)=>{
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d<'2000-01-01'||d>'2100-12-31')return;
+      A.filtro='fecha';A.fecha450=d;
+      if(semana) A.inicio450=d;
+      render();
+    };
+    body.querySelector('#am-fecha').onchange=e=>elegir(e.target.value,true);
+    body.querySelectorAll('[data-jornada]').forEach(b=>b.onclick=()=>elegir(b.dataset.jornada,false));
+    body.querySelectorAll('[data-semana]').forEach(b=>b.onclick=()=>elegir(sumarDiasISO(A.inicio450||hoy,+b.dataset.semana),true));
+    const ver=body.querySelector('#am-cobertura');
+    if(!admin&&!elegibleDisp()) ver.hidden=true;
+    ver.onclick=()=>{
+      if(!admin&&!elegibleDisp())return;
+      const D=estadoDisp(),dia=A.fecha450||hoy;
+      if(admin){const s=semanasEquipo().indexOf(lunesDe(dia));D.vista='equipo';D.eqSel=s<0?0:s;D.eqElegido=true;D.eqDia=s<0?'':dia;D.eqForzar=true;}
+      else D.vista='mia';
+      irA({tab:'disp'});
+    };
+    if(admin)body.querySelector('#am-espera').onclick=()=>abrirEspera450(A.fecha450&&A.fecha450>=hoy?A.fecha450:hoy);
+    amVinculos(body);
+  }
+  function abrirEspera450(fecha){
+    if(!state.user||!state.user.admin||state.prueba)return;
+    const hoy=hoyISO();
+    openFullscreen('Lista de espera',`<div class="am-form" id="am-turnos">
+      <p>Para clientes que pidieron un aviso si se libera un horario. Agregar a la lista no crea una reserva ni envía mensajes.</p>
+      <label>Fecha solicitada<input id="am-cuando" type="date" min="${hoy}" max="${sumarDiasISO(hoy,365)}" value="${esc(fecha)}"></label>
+      <div class="am-acciones"><button type="button" id="am-recargar">Actualizar lista</button></div>
+      <div id="am-feedback" role="status"></div><div id="am-espera-lista"></div>
+      <form class="am-panel am-form" id="am-agregar"><h3>Agregar a la espera</h3>
+      <label>Buscar cliente<input id="am-cliente" type="search" placeholder="Nombre o apellido" autocomplete="off"></label>
+      <label>Cliente registrado<select required id="am-cliente-id"><option value="">Escribe su nombre arriba</option></select></label>
+      <label>Interés<select id="am-motivo"><option>Spa</option><option>Fisioterapia</option><option>Piscina</option><option>Evento</option></select></label>
+      <div class="am-par"><label>Desde<input required type="time" id="am-desde"></label><label>Hasta<input required type="time" id="am-hasta"></label></div>
+      <label class="am-check"><input id="am-acepta" required type="checkbox">Aceptó estar en la lista y recibir un aviso para esta fecha.</label>
+      <button type="submit" class="ag-btn">Agregar a la lista</button></form></div>`);
+    const root=document.getElementById('am-turnos'), q=id=>root.querySelector('#am-'+id);
+    const mensaje=q('feedback'), listado=q('espera-lista'), clientes=state.clientes, yo=state.user;
+    const activo=()=>root.isConnected&&root.closest('#ag-fullscreen.open')&&state.user===yo&&yo.admin;
+    let ocupado=false;
+    q('cliente').oninput=e=>{
+      const filtro=normBq(e.target.value.trim());
+      const lista=filtro?clientes.filter(c=>c.activo!==false&&normBq(c.nombre).includes(filtro)).slice(0,40):[];
+      q('cliente-id').innerHTML='<option value="">'+(lista.length?'Elige a la persona':'Sin coincidencias')+'</option>'+lista.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.nombre)+' · '+esc(String(c.id).slice(-5))+'</option>').join('');
+    };
+    const actualizar=async cambio=>{
+      if(!activo()||ocupado)return;
+      const dia=q('cuando').value;
+      if(!dia||!q('cuando').checkValidity()){listado.innerHTML='';mensaje.textContent='Elige una fecha válida.';return;}
+      const controles=root.querySelectorAll('button,input,select');ocupado=true;controles.forEach(n=>n.disabled=true);
+      let guardado=false;
+      mensaje.textContent=cambio?'Guardando…':'Consultando…';listado.innerHTML='';
+      try{
+        if(cambio){
+          if(navigator.onLine===false)throw Error('Conéctate para actualizar la lista.');
+          const r=await gs('cambiarTurnoEspera',Object.assign({fecha:dia},cambio),auth());
+          if(!r||!r.ok)throw Error('Verifica la lista antes de repetir.');
+          guardado=true;
+          if(!activo())return;
+          if(cambio.accion==='agregar'){q('agregar').reset();q('cliente').dispatchEvent(new Event('input'));}
+        }
+        const turnos=await gs('getTurnosEspera',dia,auth());
+        if(!activo())return;
+        mensaje.textContent=(guardado?'Cambio guardado. ':'')+(turnos.length?turnos.length+' en la lista':'Sin solicitudes en espera.');
+        listado.innerHTML=turnos.map((t,i)=>{
+          const c=clientes.find(x=>String(x.id)===t.clienteId);
+          return '<div class="am-panel"><strong>'+esc(c?c.nombre:'Cliente no disponible')+'</strong><p>'+esc(t.desde+' – '+t.hasta+' · '+t.motivo+' · '+t.estado)+'</p><div class="am-acciones">'+(t.estado==='En espera'?'<button type="button" data-contacto="'+i+'">Ya contacté</button>':'')+'<button type="button" data-retirar="'+i+'">Retirar</button></div></div>';
+        }).join('');
+        listado.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+          const quitar=b.hasAttribute('data-retirar'),t=turnos[+(quitar?b.dataset.retirar:b.dataset.contacto)];
+          if(quitar&&!confirm('¿Retirar esta solicitud de la lista de espera?'))return;
+          actualizar({id:t.id,anterior:t.estado,accion:quitar?'retirar':'contacto'});
+        });
+      }catch(e){if(activo())mensaje.textContent=(guardado?'Cambio guardado. Actualiza la lista. ':'')+String(e.message||e);}
+      finally{ocupado=false;controles.forEach(n=>n.disabled=false);}
+    };
+    q('cuando').onchange=()=>actualizar();q('recargar').onclick=()=>actualizar();
+    q('agregar').onsubmit=e=>{
+      e.preventDefault();
+      if(q('desde').value>=q('hasta').value){mensaje.textContent='La hora final debe ser posterior a la inicial.';q('hasta').focus();return;}
+      actualizar({accion:'agregar',clienteId:q('cliente-id').value,motivo:q('motivo').value,desde:q('desde').value,hasta:q('hasta').value,consentimiento:q('acepta').checked});
+    };
+    actualizar();
+  }
+  function amVisita(r){
+    if(!r||r.estado==='Cancelada'||!state.user||esCocina())return '';
+    const f=r.fichaId && (state.fichas||[]).find(x=>String(x.id)===String(r.fichaId)&&puedeVerFicha(x));
+    const grupo=personasConFichaCli(r),hoy=hoyISO();
+    const hechas=grupo.filter(p=>p.fichaId).length;
+    const ficha=r.programaId ? (diaRealizadoEnFicha(f,r,r.diaN)?'Visita registrada':f?(r.fecha>hoy?'Programada':'Visita por documentar'):'Consultar programa')
+      :grupo.length?hechas+' de '+grupo.length+' fichas vinculadas':r.fichaId?'Ficha vinculada':r.fecha<=hoy?'Sin ficha vinculada':'';
+    const turno=r.sesion&&r.sesion.inicio?(r.sesion.fin?'Sesión finalizada':'En atención'):'';
+    let h=turno?'<b>'+turno+'</b> ':'';
+    if(ficha)h+='<span>'+esc(ficha)+'</span>';
+    if(f && r.programaId){
+      const info=infoPrograma(r),visitas=(state.agenda.reservas||[]).filter(x=>x.programaId===r.programaId&&x.estado!=='Cancelada'&&Number(x.diaN)>0);
+      const n=new Set(visitas.filter(x=>diaRealizadoEnFicha(f,x,x.diaN)).map(x=>Number(x.diaN))).size;
+      const proxima=visitas.filter(x=>x.fecha>hoy&&x.estado==='Confirmada').sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora))[0];
+      h+='<div><strong>'+n+(info.total?' de '+Number(info.total):'')+(n===1?' visita registrada':' visitas registradas')+' en tu agenda</strong></div>';
+      if(proxima)h+='<small>Próxima cita · '+esc(isoToDMY(proxima.fecha)+' · '+proxima.hora)+'</small>';
+    }else if(f&&!grupo.length)h+='<div>'+rolesFicha(f)+'</div>';
+    if(f&&!grupo.length)h+='<button type="button" class="ag-btn sm ghost" data-am-visita="'+esc(r.id)+'">'+(r.programaId?'Ver seguimiento':'Ver ficha')+'</button>';
+    return h?'<div class="am-visita">'+h+'</div>':'';
+  }
+  function amVinculos(root){
+    root.querySelectorAll('[data-am-visita]').forEach(b=>b.onclick=()=>{
+      const r=(state.agenda.reservas||[]).find(x=>String(x.id)===b.dataset.amVisita);
+      if(!r||!r.fichaId)return;
+      const f=state.fichas.find(x=>String(x.id)===String(r.fichaId)&&puedeVerFicha(x));
+      if(f)abrirFichaCliente(f.clienteId,f.id);
+    });
+  }
+  function amEquipo(root,pref){
+    const sel=root.querySelector('#'+pref+'-cabina'),dest=root.querySelector('#'+pref+'-registro');
+    if(!sel||!dest)return;
+    const caja=document.createElement('div');caja.className='am-equipo';caja.setAttribute('aria-live','polite');dest.after(caja);
+    const dibujar=()=>{
+      const otros=Array.from(root.querySelectorAll('[data-coat="'+pref+'-coatendido"]:checked')).filter(c=>!c.disabled).map(c=>nombreStaff(c.value));
+      caja.innerHTML='<div><small>En cabina</small><strong>'+esc((sel.options[sel.selectedIndex]||{}).text||'Por indicar')+'</strong></div><div><small>Registra</small><strong>'+esc(state.user.nombre)+'</strong></div>'+(otros.length?'<div style="grid-column:1/-1"><small>También en cabina</small>'+esc(otros.join(', '))+'</div>':'');
+    };
+    sel.addEventListener('change',dibujar);
+    root.querySelectorAll('[data-coat="'+pref+'-coatendido"]').forEach(c=>c.addEventListener('change',dibujar));dibujar();
+  }
+  function amPlatos(p){
+    return (p.items||[]).map(it=>{
+      const m=(state.menu||[]).find(x=>String(x.id)===String(it.menuId));
+      const opciones=Array.isArray(it.opciones)?it.opciones:[],nota=String(it.nota||'').trim();
+      const por=it.paraNombre||((p.integrantes||[]).length?'Sin asignación individual':p.clienteNombre)||'Mesa';
+      const faltas=m?opcionesProducto(m).filter(g=>g.obligatoria && !opciones.some(o=>String(o).startsWith(g.nombre+'::')) && !(g.valores||[]).some(v=>{
+        const n=normBq(valorInfo(v).nombre).trim();
+        return n&&normBq(nota).includes(n);
+      })).map(g=>g.nombre):[];
+      return {por,unidades:Number(it.cantidad)||0,plato:it.nombre,nota:nota||opciones.map(o=>String(o).replace('::',' · ')).join(', '),faltas};
+    });
+  }
+  function amProduccion(lista){
+    const pendientes=lista.filter(p=>p.estado!=='Cancelada'&&p.cocinaEstado!=='listo'&&p.estado!=='Cerrada')
+      .sort((a,b)=>((a.fechaEntrega||hoyISO())+(a.horaEntrega||'99')).localeCompare((b.fechaEntrega||hoyISO())+(b.horaEntrega||'99')));
+    if(!pendientes.length)return '';
+    let total=0,dudas=0;
+    const filas=pendientes.map(p=>{
+      const plato=amPlatos(p),h=plato.map(x=>{
+        total+=x.unidades;if(x.faltas.length)dudas++;
+        return '<li><b>'+esc(x.por)+'</b> · '+esc(x.unidades+' × '+(x.plato||'Preparación'))+(x.nota?'<div>'+esc(x.nota)+'</div>':'')+(x.faltas.length?'<strong class="am-revisar">Revisar '+esc(x.faltas.join(', '))+'</strong>':'')+'</li>';
+      }).join('');
+      return '<article><b>'+esc((p.fechaEntrega?isoToDMY(p.fechaEntrega):'Sin fecha')+' · '+(p.horaEntrega||'Hora pendiente'))+'</b><div>'+esc(p.clienteNombre||'Mesa')+'</div><ul>'+h+'</ul>'+(p.notas?'<small>'+esc(p.notas)+'</small>':'')+'</article>';
+    }).join('');
+    return '<details class="am-panel am-produccion"><summary>Preparación por invitado · '+pendientes.length+(pendientes.length===1?' orden':' órdenes')+'<small>'+esc(Math.round(total*100)/100)+(total===1?' unidad':' unidades')+(dudas?' · '+dudas+(dudas===1?' línea':' líneas')+' para revisar':'')+'</small></summary><p>Según el filtro actual. Confirma las opciones en la orden antes de preparar.</p>'+filas+'</details>';
+  }
+  function amEvento(r){
+    const personas=r.personas||[],comidas=r.comidas||[];
+    if(!state.user.admin || r.estado==='Cancelada' || (personas.length<2 && !(Number(r.cantidadPersonas)>1)))return '';
+    let mx=0;
+    const grupos=personas.map(p=>{
+      const platos=(p.comidas||[]).map(c=>esc((c.cantidad||1)+' × '+c.nombre)+(c.nota?' · '+esc(c.nota):''));
+      mx+=platos.length;
+      const equipo=(p.profesionales||[]).map(id=>nombreStaff(id)).join(', ');
+      return '<li><b>'+esc(p.nombre||'Invitado')+'</b> · '+esc(equipo||'Ver equipo del grupo')+'<div>'+esc(serviciosPersonaTexto(p)||'Servicios del grupo')+'</div><small>'+(platos.join(' · ')||'Sin platos individuales')+'</small></li>';
+    }).join('');
+    return '<details class="am-visita"><summary>Plan del grupo · '+esc(r.hora||'Sin hora')+'</summary><ul>'+grupos+'</ul>'+(mx?'':'<small>Menú del grupo · '+esc(comidas.map(c=>(c.cantidad||1)+' × '+c.nombre).join(', ')||'Sin menú registrado')+'</small>')+'<p>Las preparaciones definitivas se revisan en Rosita.</p></details>';
+  }
+  function amPanel(){
+    const hoy=hoyISO(),citas=state.agenda?(state.agenda.reservas||[]).filter(r=>r.fecha===hoy&&r.estado!=='Cancelada'):null;
+    const cobertura=citas?citas.filter(r=>r.estado==='Confirmada'&&!(r.profesionales||[]).length).length:'—';
+    return `<div class="am-panel am-panel-adm"><div class="am-entre"><strong>Hoy en Aguamiel</strong><small>${esc(isoToDMY(hoy))}</small></div>
+      <div class="am-resumen"><button type="button" id="am-hoy"><b>${citas?citas.length:'—'}</b> Citas</button><button type="button" id="am-faltan"><b>${cobertura}</b> Sin asignar</button><button type="button" id="am-verificar"><b>${(state.pagosPend||[]).length}</b> Pagos por revisar</button></div>
+      <details id="am-mes"><summary>Resultados del mes</summary><div id="am-cifras" role="status"></div><button type="button" class="ag-btn ghost" id="am-balance">Ver balance completo</button></details>
+      <button type="button" class="ag-btn" id="am-costear">Diseñar una experiencia</button></div>`;
+  }
+  function amPanelConectar(body){
+    const q=id=>body.querySelector('#am-'+id);
+    q('hoy').onclick=()=>{state.ag={vista:'lista',filtro:'hoy'};irA({tab:'agenda'});};
+    q('faltan').onclick=()=>{state.ag={vista:'lista',filtro:'sinEquipo'};irA({tab:'agenda'});};
+    q('verificar').onclick=()=>{const a=app.querySelector('#ag-pagos-alerta');if(a)a.click();else toast('Sin pagos reportados por revisar.');};
+    q('balance').onclick=()=>{state.fin=null;irA({tab:'adminpanel',sub:'balance'});};
+    q('costear').onclick=amPropuesta;
+    const mes=q('mes'),caja=q('cifras'),periodo=hoyISO().slice(0,7);
+    mes.ontoggle=async()=>{
+      if(!mes.open||mes.dataset.consulta||!state.user.admin)return;
+      mes.dataset.consulta='1';caja.textContent='Consultando el balance…';
+      try{
+        const d=await gs('getFinanzas',periodo,auth());
+        if(!caja.isConnected||!state.user||!state.user.admin)return;
+        if(!d||d.mes!==periodo)throw Error();
+        const r=finResumen(d);
+        caja.innerHTML='<small>'+esc(periodo)+' · actividad del spa</small><div class="am-par">'+[['Ingresos',dinero(r.ing)],['Egresos',dinero(r.egr)],['Resultado',dinero(r.util)],['Margen',r.ing>0?r.margen.toFixed(1)+' %':'Sin ingresos'],['Ventas',r.n],['Saldo en ventas',dinero(r.vSal)]].map(x=>'<div><small>'+x[0]+'</small><strong>'+esc(String(x[1]))+'</strong></div>').join('')+'</div>';
+      }catch(e){delete mes.dataset.consulta;caja.textContent='Balance no disponible. Cierra y abre para reintentar.';}
+    };
+  }
+  function amPropuesta(){
+    if(!state.user||!state.user.admin)return;
+    const ideas=[
+      ['Pausa de mediodía','Masaje antiestrés de 20 minutos, Jamaica fría y frutos secos. Confirma el azúcar y la hora de salida.',1,20],
+      ['Aguamiel en grupo','Coco, conexión en piscina, cabinas y parrilla. Confirma invitados, pausas, acompañantes y la hora de la mesa. Verifica piscina e hidromasaje grupal solo una vez.',20,20],
+      ['Dos a su ritmo','Día de Dos con opción de exfoliación individual. Confirma las inclusiones, los extras aceptados y los tiempos reales del paquete.',2,0],
+      ['Regala una elección','Presenta dos experiencias equivalentes y confirma cuál eligieron antes de crear el regalo digital. Usa el registro original al canjear.',1,0],
+      ['Ritual de descanso','Explorar interés en una experiencia de cabeza y manos. Requiere validar formación, higiene y costos antes de ofrecerla.',1,0],
+      ['Mi próxima sesión','Planifica el seguimiento del programa existente. Revisa saldo y visitas pendientes. Nunca vuelvas a cobrar sesiones ya pagadas.',1,0]
+    ];
+    const campo=(id,t,val,min,max,step)=>'<label>'+t+'<input id="ac-'+id+'" type="number" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'" inputmode="decimal" required></label>';
+    openFullscreen('Diseñar una experiencia',`<div class="am-form" id="am-modelo"><label>Idea de trabajo<select id="ac-idea">${ideas.map((x,i)=>'<option value="'+i+'">'+x[0]+'</option>').join('')}</select></label>
+      <div class="am-visita" id="ac-guia"></div>
+      <div class="am-par">${campo('n','Personas atendidas',1,1,1000,1)}${campo('cab','Cabinas con profesional',1,1,100,1)}${campo('min','Minutos de atención',20,0,1440,1)}${campo('prep','Preparación por turno',5,0,120,1)}</div>
+      <div id="ac-tiempo" class="am-visita"></div><h3>Escenario de venta en USD</h3><p>Incluye las cortesías en los costos. Usa importes totales del evento. Coloca cero si una partida no aplica.</p>
+      <div class="am-par">${[['venta','Venta total'],['equipo','Personal y transporte'],['mesa','Comidas y bebidas'],['material','Insumos y limpieza'],['otros','Otros costos y fijos'],['comision','Comisión %'],['meta','Margen deseado %']].map(x=>campo(x[0],x[1],x[0]==='meta'?30:'',0,['comision','meta'].includes(x[0])?99.99:9999999,0.01)).join('')}</div>
+      <div class="am-panel" id="ac-salida" role="status"></div><small>Simulación privada. El 30 % es un ejemplo editable. Al cerrar se descarta el cálculo. No modifica tarifas, citas ni presupuestos.</small></div>`);
+    const raiz=document.getElementById('am-modelo'),campoDe=k=>raiz.querySelector('#ac-'+k),v=k=>campoDe(k).valueAsNumber;
+    const evaluar=()=>{
+      const valido=ids=>ids.every(k=>campoDe(k).validity.valid);
+      const t=campoDe('tiempo'),s=campoDe('salida');
+      const posible=valido(['n','cab','min','prep']),tandas=Math.ceil(v('n')/v('cab')),mins=tandas*(v('min')+v('prep'));
+      t.textContent=!posible?'Revisa personas y tiempos.':!v('min')?'Indica los minutos para calcular la ocupación.':tandas+(tandas===1?' tanda · ':' tandas · ')+Math.floor(mins/60)+' h '+mins%60+' min en cabina, incluida la preparación. Suma descansos y actividades grupales.';
+      if(!valido(['n','venta','equipo','mesa','material','otros','comision','meta'])||v('meta')+v('comision')>=100){s.textContent='Completa los costos y la venta. Comisión y margen deben sumar menos del 100 %.';return;}
+      const ct=k=>Math.round(v(k)*100),base=ct('equipo')+ct('mesa')+ct('material')+ct('otros'),ing=ct('venta'),coste=base+Math.round(ing*ct('comision')/10000),neto=ing-coste;
+      const piso=Math.ceil(base*10000/(10000-ct('meta')-ct('comision')));
+      const minimo=piso+Math.max(0,Math.ceil((base+Math.round(piso*ct('comision')/10000)-piso*(1-ct('meta')/10000)-0.00001)/(1-(ct('meta')+ct('comision'))/10000)));
+      s.innerHTML='<b>Resultado estimado · '+dinero(neto/100)+'</b><p>Costo total '+dinero(coste/100)+' · Margen '+(ing?(100*neto/ing).toFixed(2)+' %':'sin ventas')+'</p><p>Venta por persona '+dinero(ing/100/v('n'))+' · Objetivo de venta para el grupo '+dinero(minimo/100)+'</p><small>Abono de 50 % '+dinero(Math.round(ing/2)/100)+' · Saldo '+dinero(Math.floor(ing/2)/100)+' antes de descuentos por método.</small>';
+    };
+    const idea=campoDe('idea');idea.onchange=()=>{
+      const a=ideas[idea.selectedIndex];campoDe('guia').textContent=a[1];campoDe('n').value=a[2];campoDe('min').value=a[3];
+      ['venta','equipo','mesa','material','otros','comision'].forEach(k=>campoDe(k).value='');evaluar();
+    };raiz.oninput=e=>{if(e.target!==idea)evaluar();};idea.onchange();
+  }
   function render(){
     const t0 = performance.now();
     try{ if(state.tab && state.tab !== 'home') window._agUltVista = bfVistaActual(); }catch(eV){}
@@ -2570,7 +2919,7 @@ setTimeout(function(){
         </div>
       </div>
       ${state.prueba ? `<div role="status" style="background:#5b2a86;color:#fff;padding:9px 14px;font-size:13.5px;display:flex;gap:10px;align-items:center;justify-content:space-between"><span>🧪 <strong>Modo prueba</strong> · ves la app como una fisioterapeuta. Nada se guarda ni se envía.</span><button class="ag-btn sm" id="ag-prueba-salir" style="flex:0 0 auto;background:#fff;color:#5b2a86;border-color:#fff">Salir del modo prueba</button></div>` : ''}
-      <div class="ag-summary">${esCocina() ? '👩‍🍳 Cocina · El Rincón de Rosita' : (state.user.admin ? state.clientes.length + ' clientes registrados · ' + state.fichas.length + ' fichas en total' : '🌿 Aguamiel · Centro de Bienestar')}</div>
+      <div class="ag-summary"><span>${esCocina() ? '👩‍🍳 Cocina · El Rincón de Rosita' : (state.user.admin ? state.clientes.length + ' clientes registrados · ' + state.fichas.length + ' fichas en total' : '🌿 Aguamiel · Centro de Bienestar')}</span>${amBotonTema()}</div>
       ${state.user.admin && (state.pagosPend||[]).length ? (()=>{ const n = state.pagosPend.length; return `<div id="ag-pagos-alerta" role="alert" style="background:#fff3cd;border-bottom:2px solid #e0a800;padding:10px 14px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;cursor:pointer"><span>💳 <strong>${n} pago${n>1?'s':''} reportado${n>1?'s':''}</strong> por verificar: ${state.pagosPend.slice(0,3).map(x=>esc(x.clienteNombre)).join(', ')}${n>3?' y '+(n-3)+' más':''}</span><span class="ag-badge" style="background:#e0a800;color:#fff;flex:0 0 auto">Ver</span></div>`; })() : ''}
       <div class="ag-body con-barra" id="ag-body"></div>
       ${esCocina() ? '' : `<nav class="ag-nav abajo" aria-label="Secciones" style="grid-template-columns:repeat(${navAbajo.length},minmax(0,1fr))">
@@ -2631,6 +2980,7 @@ setTimeout(function(){
     }
     app.innerHTML = `
       ${agPortada(false)}
+      ${amBotonTema()}
       <div class="ag-body ag-entrada">
         <label class="f" for="ag-who">¿Quién eres?</label>
         <select id="ag-who">${activos.map(s=>`<option value="${esc(s.id)}" ${s.id===state.loginUserId?'selected':''}>${esc(s.nombre)}</option>`).join('')}</select>
@@ -3156,6 +3506,7 @@ setTimeout(function(){
     const hh = body.querySelector('#home-hoy'); if(hh){ hh.innerHTML = bannerHoyHTML() + confPendientesHTML(); enlazarConfPend(hh); }
     const hc = body.querySelector('#home-citas'); if(hc) hc.innerHTML = misProximasCitasHTML();
     conectarAgendaHome(body);
+    amVinculos(body);
     window.scrollTo(0, y);
   }
   // ===================== DISPONIBILIDAD SEMANAL DEL PERSONAL =====================
@@ -3555,6 +3906,7 @@ setTimeout(function(){
       ${tarjetaCorreo}
     `;
     pintarTarjetaPush(body.querySelector('#home-push'));
+    amVinculos(body);
     agConectarInicio(body,esAdm);
     body.querySelector('#ag-go-clientes').onclick = ()=>{ state.tab='clientes'; state.selClienteId=null; state.selFichaId=null; state.editing=false; state.informeMode=false; state.editFichaMeta=false; render(); };
     const bVd = body.querySelector('#ag-vender'); if(bVd){ bVd.style.width = '100%'; bVd.onclick = ()=>irA({ tab:'adminpanel', sub:'presupuestos', pr:'guiada' }); }
@@ -4551,6 +4903,7 @@ setTimeout(function(){
       else fieldsEl.querySelectorAll('[data-chk="dia1"]').forEach(cb=>{ if(terAct.includes(cb.value)) cb.checked = true; });
     }
     conectarCabina(body,'nf');
+    amEquipo(body,'nf');
     body.querySelector('#nf-save').onclick = async ()=>{
       const clienteId = val('nf-cliente');
       if(!clienteId){ alert('Selecciona o crea un cliente primero'); return; }
@@ -5675,6 +6028,7 @@ setTimeout(function(){
       <div class="ag-row" style="margin:12px 0 8px;flex-wrap:wrap;gap:6px">
         ${(cocina?[['cocina','🔥 Para hoy'],['programadas','📅 Próximos días'],['listas','✅ Listas hoy']]:admin?[['abiertas','En curso'],['hoy','Hoy'],['programadas','📅 Programadas'],['cerradas','Cerradas'],['todas','Todas']]:[['abiertas','En curso'],['hoy','Hoy'],['cerradas','Cerradas hoy']]).map(([k,t])=>`<button class="ag-btn sm ${R.filtro===k?'':'ghost'}" data-ro-filtro="${k}" style="flex:1">${t}</button>`).join('')}
       </div>
+      ${(admin||cocina) && ['cocina','abiertas','programadas','hoy'].includes(R.filtro) ? amProduccion(lista) : ''}
       ${lista.map(p=>`
         <div class="ag-list-item" style="flex-direction:column;align-items:stretch;gap:6px">
           <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
@@ -9334,11 +9688,12 @@ setTimeout(function(){
         <div class="tm-row"><div class="tm-n">${esc(esIndividual(r) && !r.personas.some(p=>p.rol==='cliente') ? 'Grupo de ' + r.clienteNombre : r.clienteNombre)}</div>${tmPil(r)}</div>
         ${telefonosCitaHoyHTML(r)}
         ${sesionCitaHTML(r)}
+              ${amVisita(r)}
         ${botonTimerCitaHTML(r)}
         ${detalle(r)}
         ${datosPersonasCitaHTML(r)}
         ${personasConFichaCli(r).length ? accionesCitaStaffHTML(r) + fichasPersonasHTML(r) : r.estado==='Completada'
-          ? `<div style="font-size:13px;color:#1d6b35;margin-top:6px">✅ Ficha registrada</div>
+                   ? `<div style="font-size:13px;color:var(--teal-d);margin-top:6px">Atención finalizada</div>
              <button class="ag-btn sm ghost" data-cita-verficha="${esc(r.id)}" style="margin-top:6px;width:100%">📄 Ver la ficha de hoy</button>`
           : `${accionesCitaStaffHTML(r)}
              <button class="ag-btn ghost" data-cita-atender="${esc(r.id)}" style="margin-top:8px;width:100%">📝 Llenar su ficha de hoy</button>`}
@@ -9384,9 +9739,11 @@ setTimeout(function(){
     if(A.vista==='confirmar') return renderConfirmacion(body);
     if(A.vista==='posponer' || A.vista==='cancelar') return renderCambioReserva(body);
     const hoy = hoyISO();
-    const en7 = (()=>{ const d = new Date(); d.setDate(d.getDate()+7); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); })();
+    const en7 = sumarDiasISO(hoy,6);
     let lista = (state.agenda.reservas||[]).slice();
-    if(A.filtro==='hoy') lista = lista.filter(r=>r.fecha===hoy && r.estado!=='Cancelada');
+    if(A.filtro==='fecha' && A.fecha450) lista=lista.filter(r=>r.fecha===A.fecha450&&r.estado!=='Cancelada');
+    else if(A.filtro==='sinEquipo' && state.user.admin) lista=lista.filter(r=>r.fecha===hoy&&r.estado==='Confirmada'&&!(r.profesionales||[]).length);
+    else if(A.filtro==='hoy') lista=lista.filter(r=>r.fecha===hoy&&r.estado!=='Cancelada');
     else if(A.filtro==='semana') lista = lista.filter(r=>r.fecha>=hoy && r.fecha<=en7 && r.estado!=='Cancelada');
     else if(A.filtro==='proximas') lista = lista.filter(r=>r.fecha>=hoy && r.estado==='Confirmada');
     else if(A.filtro==='pasadas') lista = lista.filter(r=>r.fecha<hoy || r.estado==='Completada');
@@ -9401,7 +9758,7 @@ setTimeout(function(){
         const R0 = (state.agenda.reservas||[]).filter(r=>r.estado!=='Cancelada'), AC = { g:['#1d6b35','#e2f4e6'], t:['#0a5a68','#e2f4f6'], a:['#8a5a00','#fff3d6'], p:['#5b3f8f','#efe9f8'], s:['#35616b','#eef5f6'] };
         return mnHero(admin ? 'Agenda de reservas' : 'Mi agenda', admin ? '' : 'Tus reservas asignadas', [[R0.filter(r=>r.fecha===hoy).length, 'hoy', AC.t], [R0.filter(r=>r.fecha>=hoy && r.fecha<=en7).length, 'en 7 días', AC.a], [R0.filter(r=>r.fecha>=hoy && r.estado!=='Confirmada' && r.estado!=='Completada').length, 'por confirmar', AC.p]])
           + (state.agenda.error ? '<p class="ag-err">'+esc(state.agenda.error)+'</p>' : '')
-          + mnGrid([ admin ? { at:'id="ag-nueva-res"', e:agIcono('nuevo'), t:'Nueva reserva', sb:'Cliente, fecha y terapias', c:AC.g } : null,
+          + jornada450(A,hoy,admin) + mnGrid([ admin ? { at:'id="ag-nueva-res"', e:agIcono('nuevo'), t:'Nueva reserva', sb:'Cliente, fecha y terapias', c:AC.g } : null,
             admin ? { at:'id="ag-paquetes"', e:agIcono('inventario'), t:'Paquetes', sb:'Armar y vender', c:AC.a } : null,
             admin ? { at:'id="ag-programas"', e:agIcono('agenda'), t:'Programas', sb:'Por días', c:AC.p } : (state.user.puedeArmarProgramas ? { at:'id="ag-armarprog"', e:'🧩', t:'Armar programa', sb:'Por días', c:AC.p } : null),
             { at:'id="ag-recargar"', e:agIcono('recargar'), t:'Actualizar', sb:'Traer lo más reciente', c:AC.s } ]); })()}
@@ -9409,6 +9766,7 @@ setTimeout(function(){
       <div style="margin:12px 0 8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
         ${[['linea','🕒 Día'],['hoy','Hoy'],['semana','7 días'],['proximas','Próximas'],['pasadas','Pasadas'],['canceladas','Canceladas']].map(([k,t])=>`<button class="ag-btn sm ${A.filtro===k?'':'ghost'}" aria-pressed="${A.filtro===k}" data-ag-filtro="${k}" style="min-width:0;padding:8px 4px;font-size:12.5px;border-radius:999px">${t}</button>`).join('')}
       </div>
+      ${admin&&A.filtro==='sinEquipo'?'<div class="am-visita">Citas confirmadas de hoy sin profesional asignado</div>':''}
       ${lista.map(r=>{
         const cab = r.fecha!==fechaPrev ? `<div class="ag-sec-h" style="margin-top:10px">${r.fecha===hoy?'HOY · ':''}${esc(isoToDMY(r.fecha))}</div>` : ''; fechaPrev = r.fecha;
         const asignada = admin || r.profesionales.map(String).includes(String(state.user.id));
@@ -9426,6 +9784,7 @@ setTimeout(function(){
             <div style="text-align:right"><span class="ag-badge" style="${colorReserva(r.estado)}">${esc(r.estado)}</span>
               ${sp && r.montoTotal ? `<br/><span class="ag-badge" style="${sp.saldo<=0.009?'background:#e2f4e6;color:#1d6b35':'background:var(--danger-l);color:var(--danger)'}">${sp.saldo<=0.009?'Pagado':'Debe '+dinero(sp.saldo)}</span>` : ''}</div>
           </div>
+          ${asignada ? amVisita(r) : ''}${amEvento(r)}
           ${(r.personas||[]).length ? detallePersonasHTML(r) : ''}
           ${!esIndividual(r) && serviciosTexto(r)?'<div style="font-size:12.5px">💆 '+esc(serviciosTexto(r))+'</div>':''}
           ${!esIndividual(r) && (r.comidas||[]).length?'<div style="font-size:12.5px">🍽️ '+esc(r.comidas.map(c=>cantTxt(c.cantidad, c.menuId, c.nombre)).join(', '))+'</div>':''}
@@ -9446,6 +9805,7 @@ setTimeout(function(){
               (!admin?'<span class="ag-muted" style="font-size:12px">Se habilita el día de la reserva.</span>':'')) : ''}
             ${admin && !esDia && r.estado==='Confirmada' && ((r.comidas||[]).length||r.pedidoId) ? `<button class="ag-btn sm ghost" data-ag-orden="${r.id}">🍽️ ${r.pedidoId?'Ver orden':'Pedir comida del paquete (contornos y bebidas)'}</button>` : ''}
             ${admin && r.estado!=='Cancelada' && r.estado!=='Completada' ? `
+              </div><details class="am-mas"><summary>Gestionar cita y mensajes</summary><div class="ag-row">
               <button class="ag-btn sm ghost" data-ag-editar="${r.id}">✏️ Editar</button>
               <button class="ag-btn sm ghost" data-ag-posponer="${r.id}">🔁 Posponer</button>
               <button class="ag-btn sm ghost" data-ag-cancelar="${r.id}">❌ Cancelar</button>
@@ -9457,7 +9817,7 @@ setTimeout(function(){
               <button class="ag-btn sm ghost" data-ag-confirmar="${r.id}">✅ Confirmación de asistencia</button>
               <button class="ag-btn sm ghost" data-ag-exp="${r.id}">✨ Lo que disfrutará</button>
               <button class="ag-btn sm ghost" data-ag-recom="${r.id}">🌿 Recomendaciones</button>
-              <button class="ag-btn sm ghost" data-ag-regalo="${r.id}">🎁 Mensaje de regalo</button>` : ''}
+              <button class="ag-btn sm ghost" data-ag-regalo="${r.id}">🎁 Mensaje de regalo</button></div></details><div class="ag-row" style="flex-wrap:wrap;gap:6px">` : ''}
             ${admin && r.estado==='Completada' ? `<button class="ag-btn sm ghost" data-ag-reabrir="${r.id}" title="Para editarla o completar fichas (p. ej. la del acompañante)">🔓 Reabrir</button>` : ''}
             ${admin ? `<button class="ag-btn sm ghost" data-ag-pagos="${visitaIncluida ? esc(r.programaId) : esc(r.id)}">💵 ${r.programaId ? 'Pagos del programa' : 'Pagos'}</button>` : ''}
             ${admin && visitaIncluida && sp.extra > 0 ? `<button class="ag-btn sm ghost" data-ag-pagos="${esc(r.id)}">💵 Extras de esta visita</button>` : ''}
@@ -9465,11 +9825,12 @@ setTimeout(function(){
             ${admin && sp && r.montoTotal && sp.saldo>0.009 && r.estado!=='Cancelada' ? `<button class="ag-btn sm ghost" data-ag-datospago="${r.id}">💳 Enviar datos de pago</button>` : ''}
             ${admin && r.estado==='Cancelada' ? `<button class="ag-btn sm ghost" data-ag-avisar="${r.id}">📱 Avisar cancelación</button>` : ''}
             ${asignada && r.estado!=='Cancelada' && profsCita(r).length ? `<button class="ag-btn sm ghost" data-ag-propina="${r.id}" title="Solo si el cliente pregunta cómo agradecer">💙 Enlace para propina</button>` : ''}
-            ${admin ? `<button class="ag-btn sm danger" data-ag-borrar="${r.id}">🗑️ Eliminar</button>` : ''}
+            ${admin ? `<details class="am-mas"><summary>Otras acciones</summary><button class="ag-btn sm danger" data-ag-borrar="${r.id}">🗑️ Eliminar</button></details>` : ''}
           </div>
           ${admin && (r.historial||[]).length>1 ? '<details style="font-size:12px"><summary class="ag-muted">Historial</summary>'+r.historial.map(h=>'<div class="ag-muted">'+esc(formatDT(h.fecha))+' · '+esc(h.texto)+'</div>').join('')+'</details>' : ''}
         </div>`; }).join('') || (A.filtro==='linea' ? lineaTiempoHTML(A) : '<p class="ag-empty">No hay reservas en esta vista.</p>')}
     `;
+    conectarJornada450(body,A,hoy,admin);
     const buscar = id=> state.agenda.reservas.find(x=>x.id===id);
     body.querySelectorAll('[data-lt-dia]').forEach(b=>b.onclick=()=>{ A.diaLinea = b.dataset.ltDia; render(); });
     body.querySelectorAll('[data-lt-res]').forEach(b=>b.onclick=()=>{ const r = buscar(b.dataset.ltRes); if(!r) return;
@@ -9480,7 +9841,7 @@ setTimeout(function(){
     const bpg = body.querySelector('#ag-programas'); if(bpg) bpg.onclick = ()=>{ A.vista='programas'; A.pgAbierto=''; render(); };
     const bap = body.querySelector('#ag-armarprog'); if(bap) bap.onclick = ()=>{ A.vista='armarprog'; render(); };
     body.querySelector('#ag-recargar').onclick = async ()=>{ state.agenda = null; render(); };
-    body.querySelectorAll('[data-ag-filtro]').forEach(b=>b.onclick=()=>{ A.filtro=b.dataset.agFiltro; render(); });
+    body.querySelectorAll('[data-ag-filtro]').forEach(b=>b.onclick=()=>{ A.filtro=b.dataset.agFiltro;A.fecha450=hoy;A.inicio450=hoy; render(); });
     body.querySelectorAll('[data-ag-editar]').forEach(b=>b.onclick=()=>{ A.vista='form'; A.editId=b.dataset.agEditar; render(); });
     body.querySelectorAll('[data-ag-posponer]').forEach(b=>b.onclick=()=>{ A.vista='posponer'; A.editId=b.dataset.agPosponer; render(); });
     body.querySelectorAll('[data-ag-cancelar]').forEach(b=>b.onclick=()=>{ A.vista='cancelar'; A.editId=b.dataset.agCancelar; render(); });
@@ -10756,6 +11117,7 @@ setTimeout(function(){
       'Aguamiel avisa cuando un pago coincide con otro ya registrado. Los abonos del paquete se registran en Pagos del programa.',
       'En Enlace público puedes ver las visitas y las solicitudes del día. Las visitas se cuentan sin pedir datos de contacto.' ] },
     { v:402, fecha:'26 nov', titulo:'Asistente de catálogo de prueba', puntos:['Ensaya desde Admin → Presupuestos → Enlace público.'] },
+    { v:450, fecha:'12 dic', titulo:'Agenda, atención y experiencias', puntos:['Elige un día en la semana o revisa cobertura. Administración puede gestionar una lista de espera y diseñar experiencias.','Consulta el avance de una ficha vinculada y las preparaciones por invitado en Rosita. Puedes elegir el aspecto claro u oscuro de este dispositivo.'] },
     { v:449, fecha:'12 dic', titulo:'Tu jornada a un toque', puntos:['Inicio reúne las citas y los accesos de tu rol. Administración tiene un buscador y Fisioterapia tiene Disponible en la barra cuando corresponde.','La nueva entrada respeta la opción de reducir movimiento del dispositivo.'] },
     { v:448, fecha:'9 dic', titulo:'Atención en cabina y registro de ficha', puntos:['Puedes registrar una ficha para quien atiende en cabina. Indica por separado quién participó en la atención conjunta. Administración puede corregir al responsable sin cambiar autoría ni honorarios.'] },
     { v:447, fecha:'5 dic', titulo:'Opciones de cocina al elegir el paquete', puntos:['El catálogo recoge las preferencias de cada plato y jugo incluido antes de enviar la solicitud.'] },
@@ -18869,9 +19231,10 @@ setTimeout(function(){
     const buscador = buscarAdmin ? `<h2 style="margin:0 0 12px">Administración</h2>
       <div class="ag-busca">${agIcono('buscar')}<input id="ag-adm-busca" type="search" aria-label="Buscar en Administración" placeholder="Buscar tarifas, cobros, personal…" autocomplete="off" aria-controls="ag-adm-r"/></div>
       <div id="ag-adm-r" class="ag-resultados" aria-live="polite"></div>` : '';
-    body.innerHTML = `${buscador}${arriba}${buscarAdmin ? '<h3 style="margin:20px 0 12px">Gestión del equipo</h3>' : ''}<div id="adm-cont"${grpVer ? ' style="display:none"' : ''}></div>`;
+    body.innerHTML = `${buscador}${buscarAdmin?amPanel():''}${arriba}${buscarAdmin ? '<h3 style="margin:20px 0 12px">Gestión del equipo</h3>' : ''}<div id="adm-cont"${grpVer ? ' style="display:none"' : ''}></div>`;
     const irAdmSub = k=>{ state.adminSub = k; state.adminGrp = null; if(k==='informe' && state.iv) state.iv.datos = null; if(k !== 'tarifas') state.volverPaquete = null; if(k === 'paquetes' && state.ag){ state.ag.vista = 'paquetes'; } if(state.cxc && k==='cobrar') state.cxc.datos = null; if(k==='pagos') state.fpEdit = null; if(k==='frases') state.frases = null; if(k==='mural' && state.mu) state.mu.datos = null; if(k==='multimedia' && state.mm) state.mm.datos = null; if(k==='compras') state.cp = null; if(k==='papelera') state.pp = null; if(k==='limpieza') state.lm = null; if(k==='solicitudes') state.sl = null; if(k==='gastos' && state.gs){ state.gs.datos = null; state.gs.vista = 'lista'; } if(k==='pagosper'){ if(state.gs) state.gs.datos = null; if(state.ppl) state.ppl.form = null; } if((k==='balance' || k==='ingresos') && state.fin) state.fin.datos = null; if(k==='fondo') state.fondo = null; render(); try{ window.scrollTo(0, 0); }catch(e){} };
     if(buscarAdmin){
+      amPanelConectar(body);
       const campo = body.querySelector('#ag-adm-busca'), resultados = body.querySelector('#ag-adm-r');
       const alias = {staff:'personal profesionales fisioterapeutas pin',presupuestos:'cotizar ventas enlace publico',cobrar:'cobros saldos pendientes',pagosper:'nomina',tarifas:'catalogo precios',solicitudes:'reservas'};
       const opciones = ADM_GRUPOS.reduce((arr,g)=>arr.concat(g[3].map(k=>({k,grupo:g[2],nombre:partes(k)[1],texto:normBq([partes(k)[1],SD[k],alias[k],g[2]].join(' '))}))),[]);
@@ -19156,6 +19519,7 @@ setTimeout(function(){
       let p = ''; for(let i = 0; i < S.n; i++) p += `<span style="width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px;${i < S.actuales ? 'background:#d3f1f7;box-shadow:inset 0 0 0 2px #0e9fb8' : 'background:#eef2f3;filter:grayscale(1);opacity:.45'}">💧</span>`;
       box.innerHTML = `<div class="ag-card" style="margin-top:10px;background:#f2fbfd;border-color:#bfe6ee">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>💧 Tarjeta de gotas</strong><span class="ag-muted" style="font-size:12px">${S.visitas} visita${S.visitas===1?'':'s'} desde ${esc(isoToDMY(S.desde))}</span></div>
+      <progress aria-label="Avance de fidelidad" style="width:100%;accent-color:var(--teal)" max="${Number(S.n)||1}" value="${S.disponibles>0?Number(S.n):Number(S.actuales)||0}"></progress>
         <div style="display:flex;gap:5px;flex-wrap:wrap;margin:8px 0">${p}</div>
         <div class="ag-muted" style="font-size:12.5px">${S.disponibles > 0 ? '🎉 <strong>¡Tiene premio!</strong>' + (S.disponibles > 1 ? ' (' + S.disponibles + ' premios)' : '') : 'Lleva ' + S.actuales + ' de ' + S.n + '. Premio: ' + esc(S.premio)}${S.canjeados ? ' · Premios entregados: ' + S.canjeados : ''}</div>
         ${(S.entregados||[]).length ? '<div class="ag-muted" style="font-size:11.5px;margin-top:4px">Último: ' + esc(S.entregados[S.entregados.length - 1].premio) + ' (' + esc(isoToDMY(S.entregados[S.entregados.length - 1].fecha)) + ')</div>' : ''}
@@ -20885,6 +21249,7 @@ setTimeout(function(){
       setTimeout(()=>toast('Presiona "atrás" una vez más para salir.'), 400);
     } else asegurarGuardia();
   });
+    if(document.querySelector('#ag-fullscreen.open #am-turnos, #ag-fullscreen.open #am-modelo')) return true;
 
   // ---- Actualización entre usuarios ----
   function vistaEsFormulario(){
