@@ -1613,7 +1613,7 @@ setTimeout(function(){
   // ---------- Registro silencioso de fallos ----------
   // Cuando algo falla, se congela la pantalla o el servidor tarda mucho, se anota (sin molestar) en la hoja
   // "ErroresApp" con el teléfono y la pantalla donde ocurrió. Sirve para encontrar y corregir el origen.
-  const FALLAS = { enviadas:0, ultimas:{}, version: 'v451' };
+  const FALLAS = { enviadas:0, ultimas:{}, version: 'v452' };
   function reportarFalla(tipo, err, extra){
     try{
       if(!state || !state.user || state.prueba || FALLAS.enviadas >= 12) return;
@@ -11296,6 +11296,7 @@ setTimeout(function(){
       'Aguamiel avisa cuando un pago coincide con otro ya registrado. Los abonos del paquete se registran en Pagos del programa.',
       'En Enlace público puedes ver las visitas y las solicitudes del día. Las visitas se cuentan sin pedir datos de contacto.' ] },
     { v:402, fecha:'26 nov', titulo:'Asistente de catálogo de prueba', puntos:['Ensaya desde Admin → Presupuestos → Enlace público.'] },
+    { v:452, fecha:'12 dic', titulo:'Comidas del paquete en el chat', puntos:['Se distinguen las raciones incluidas y las adicionales en el catálogo.'] },
     { v:451, fecha:'12 dic', titulo:'Una jornada más sencilla', puntos:['Más espacio y navegación por secciones en fichas, clientes, reservas y presupuestos.','En Admin, Servicios y profesionales agrupa las citas completadas y muestra los honorarios y bonos registrados.','En el catálogo, pide al chat tu selección, total o pendientes.'] },
     { v:450, fecha:'12 dic', titulo:'Agenda, atención y experiencias', puntos:['Elige un día en la semana o revisa cobertura. Administración puede gestionar una lista de espera y diseñar experiencias.','Consulta el avance de una ficha vinculada y las preparaciones por invitado en Rosita. Puedes elegir el aspecto claro u oscuro de este dispositivo.'] },
     { v:449, fecha:'12 dic', titulo:'Tu jornada a un toque', puntos:['Inicio reúne las citas y los accesos de tu rol. Administración tiene un buscador y Fisioterapia tiene Disponible en la barra cuando corresponde.','La nueva entrada respeta la opción de reducir movimiento del dispositivo.'] },

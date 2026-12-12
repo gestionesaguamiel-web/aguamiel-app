@@ -389,6 +389,7 @@
 .cp-log .cp-espera{width:fit-content;font-size:14px}
 .cp-bandeja{position:relative;overflow:auto;max-height:46%;overscroll-behavior:contain;font-size:14px;overflow-wrap:anywhere}
 .cp-bandeja .cp-contornos,.cp-bandeja .cp-productos,.cp-bandeja .cp-datos-pago{max-height:none!important;overflow:visible}
+.cp-incluidas{margin:4px 0;padding:8px 10px;border-left:3px solid #25978a;background:#35978915;font-size:14px;line-height:1.4}
 .cp-bandeja .cp-productos>strong{display:block;padding:6px 2px 8px}
 .cp-bandeja .cp-productos div{border-bottom:1px solid #539b8529;padding:2px 0}
 #ag-chat-publico .cp-bandeja button,#ag-chat-publico form button{border-radius:9px;font-weight:650;min-height:44px;min-width:44px;font-size:15px}
@@ -2795,6 +2796,20 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       continuar.onclick=function(e){if(!total().n||opcionPendiente()||!datosDelCierre()){e.preventDefault();pintarCierre();return;}guardarCampos();actualizarEnlace();};
       actualizarEnlace();
     }
+    function comidasEnSeleccion(){
+      var platos=new Map();
+      lineas.forEach(function(l){
+        var it=l.cantidad>0&&porClave(l.k);
+        if(!it)return;
+        (it.comidasIncluidas||[]).forEach(function(c){
+          var clave=normal(c.nombre).trim(),cantidad=Number(c.cantidad)*l.cantidad;
+          if(!clave||!(cantidad>0))return;
+          var actual=platos.get(clave)||{nombre:c.nombre,cantidad:0};
+          actual.cantidad+=cantidad;platos.set(clave,actual);
+        });
+      });
+      return platos;
+    }
     function pintarOpciones(){
       var contornos=panel.querySelector('.cp-contornos'), pendiente=opcionPendiente();
       contornos.replaceChildren();
@@ -2815,12 +2830,15 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       }
       opciones.replaceChildren();
       pintarCierre();
+      var incluidas=comidasEnSeleccion();
       var claves=Array.from(new Set(lineas.filter(l=>l.cantidad>0).map(l=>l.k).concat(sugeridos)));
       claves.forEach(function(k){
         var it=porClave(k);if(!it)return;
         var fila=document.createElement('div'), label=document.createElement('span');
         var ls=lineasDe(k), cantidad=ls.reduce((n,l)=>n+l.cantidad,0);
-        label.textContent=nombre(it)+' · '+dinero(it.precio);fila.appendChild(label);
+        var adicional=(datos.menu||[]).some(m=>m.k===k)&&incluidas.has(normal(it.nombre||it.mostrar).trim());
+        if(adicional&&!cantidad)return;
+        label.textContent=(adicional?'Extra · ':'')+nombre(it)+' · '+dinero(it.precio);fila.appendChild(label);
         [-1,1].forEach(function(delta){
           var b=document.createElement('button');b.type='button';b.textContent=delta>0?'+':'−';b.setAttribute('aria-label',(delta>0?'Agregar ':'Quitar ')+nombre(it));b.disabled=delta<0 && !cantidad;
           b.onclick=function(){
@@ -2837,6 +2855,11 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
         });
         opciones.appendChild(fila);
       });
+      if(incluidas.size){
+        var nota=document.createElement('p');nota.className='cp-incluidas';
+        nota.textContent='Ya en tu paquete · '+Array.from(incluidas.values(),p=>p.cantidad+' × '+p.nombre).join(', ');
+        opciones.appendChild(nota);
+      }
       var suma=document.createElement('strong');suma.textContent='Tu selección · '+dinero(total().t);if(total().n)opciones.appendChild(suma);
       var bandeja=panel.querySelector('.cp-bandeja');
       if(pendiente)bandeja.scrollTop=0;
@@ -2860,6 +2883,8 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
         var detalle=(it.comidasIncluidas||[]).length?detalleOpcionesPaquete(it,l):(l.opciones||[]).map(op=>valorInfo(op.split('::').slice(1).join('::')).nombre);
         return l.cantidad+' × '+nombre(it)+' · '+dinero(totLinea(l))+(detalle.length?'\n'+detalle.join(', '):'');
       });
+      var incluidas=comidasEnSeleccion();
+      if(incluidas.size)items.push('Comida incluida · '+Array.from(incluidas.values(),p=>p.cantidad+' × '+p.nombre).join(', '));
       var piscina=consumoPiscina();
       if(piscina&&piscina.falta)items.push('Saldo de consumo para la visita · '+dinero(piscina.falta));
       if(pago&&importe.t>pago.total)items.push('Descuento por forma de pago · −'+dinero(Math.round((importe.t-pago.total)*100)/100));
