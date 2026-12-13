@@ -390,6 +390,31 @@
 .cp-bandeja{position:relative;overflow:auto;max-height:46%;overscroll-behavior:contain;font-size:14px;overflow-wrap:anywhere}
 .cp-bandeja .cp-contornos,.cp-bandeja .cp-productos,.cp-bandeja .cp-datos-pago{max-height:none!important;overflow:visible}
 .cp-incluidas{margin:4px 0;padding:8px 10px;border-left:3px solid #25978a;background:#35978915;font-size:14px;line-height:1.4}
+#ag-chat-publico [hidden]{display:none!important}
+#ag-chat-publico .cp-bandeja{max-height:43%;min-height:0;scrollbar-width:thin;flex-shrink:1}
+#ag-chat-publico .cp-contornos{margin-bottom:4px}
+#ag-chat-publico .cp-propuestas{display:grid;gap:5px;margin:0 0 6px}
+#ag-chat-publico .cp-propuestas small{font-size:13px;line-height:1.35}
+#ag-chat-publico .cp-propuestas button{display:flex;align-items:center;text-align:left;gap:8px;width:100%;border:1px solid #38857866;background:transparent;color:inherit;font-size:14px;padding:7px 9px;font-weight:500}
+#ag-chat-publico .cp-propuestas button:before{content:"";display:grid;place-items:center;flex:none;width:19px;height:19px;box-sizing:border-box;border-radius:5px;border:1px solid #47897f}
+#ag-chat-publico .cp-propuestas button[aria-pressed=true]{border-color:#16867c;background:#3199861a}
+#ag-chat-publico .cp-propuestas button[aria-pressed=true]:before{content:"✓";background:#08635e;color:white}
+.cp-propuestas button b{margin-left:auto;white-space:nowrap}
+.cp-acciones{flex:none;display:flex;align-items:center;gap:6px}
+#ag-chat-publico .cp-acciones button{border-radius:9px;font-size:14px;min-height:44px;line-height:1.2;flex:1;font-weight:600;padding:6px 8px}
+#ag-chat-publico .cp-acciones .cp-ver{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#def1ed;color:#124f49;text-align:left;padding:8px 12px}
+#ag-chat-publico .cp-acciones .cp-cancelar{flex:none;width:44px;background:#e2efea;color:#18453f;font-size:18px}
+#ag-chat-publico .cp-importe{font-size:13px;line-height:1.3;max-width:35%}
+.cp-importe strong{font-size:16px;display:block;overflow-wrap:anywhere}
+#ag-chat-publico .cp-productos{font-size:14px}
+#ag-chat-publico .cp-productos div{margin:0 0 5px;gap:6px}
+#ag-chat-publico .cp-productos button{flex:none}
+.cp-productos small{font-size:12px;line-height:1.35;display:block}
+.cp-bandeja .cp-cierre:empty,.cp-bandeja:has(>.cp-cierre:empty):has(>.cp-propuestas[hidden]):has(>.cp-productos[hidden]):has(>.cp-contornos[hidden]){display:none}
+#ag-chat-publico.cp-corto[open] .cp-bandeja{max-height:30%}
+#ag-chat-publico.cp-corto[open] .cp-acciones button{font-size:13px;padding-block:3px}
+#ag-chat-publico.cp-corto[open] summary{min-height:40px;padding-block:6px}
+@media(max-width:360px){#ag-chat-publico .cp-acciones button{font-size:13px}}
 .cp-bandeja .cp-productos>strong{display:block;padding:6px 2px 8px}
 .cp-bandeja .cp-productos div{border-bottom:1px solid #539b8529;padding:2px 0}
 #ag-chat-publico .cp-bandeja button,#ag-chat-publico form button{border-radius:9px;font-weight:650;min-height:44px;min-width:44px;font-size:15px}
@@ -706,6 +731,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
   var app = document.getElementById('ag-app');
   var pIni = document.getElementById('ag-portada-ini'); if(pIni) pIni.outerHTML = AG.portada({ titulo:'Cargando…' });
   var token = null, datos = null, lineas = [], sec = 0, regalo = null, enviando = false, enviado = false, borr = null, metodo = '', quien = '', quienBorr = null;
+  var alCambiarCatalogo=null, revisarCambiosChat=null;
   var reservaPublica = false, contactoPublico = { nombre:'', telefono:'', contacto:'whatsapp', web:'' }, ultimoEnvioPublico = null;
   if(demoCatalogo){ contactoPublico.nombre = 'Ana de Prueba'; contactoPublico.telefono = '2025550123'; }
   function explorandoReserva(){ return reservaPublica && !token; }
@@ -969,6 +995,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     return '';
   }
   function wzSiguiente(){
+    if(revisarCambiosChat&&revisarCambiosChat())return;
     guardarCampos();
     var ps = wzPasos(), cur = ps[wzPaso], e = wzValidar(cur), err = document.getElementById('ag-err');
     if(e){ if(err) err.textContent = e; if(['elige','comida','cuando','resumen'].includes(cur)) guiarContornoPendiente(); return; }
@@ -1024,17 +1051,19 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
   function txtPisc(u){ return PISC_FACTOR === 1 ? dinero(u) + ' por persona' : dinero(u) + ' la 1.ª persona + ' + dinero(Math.round(u * PISC_FACTOR * 100) / 100) + ' por cada adicional'; }
   function esPisc(it){ return !!it && /piscina/i.test([it.servicio, it.mostrar, it.nombre].join(' ')) && /extra/i.test(String(it.categoria || it.catMostrar || '')); }
   function totLinea(l){ var it = porClave(l.k), c = l.cantidad; if(!c) return 0; return esPisc(it) ? Math.round(unitPisc(l) * (1 + PISC_FACTOR * (c - 1)) * 100) / 100 : precioLinea(l) * c; }
-  function consumoPiscina(){
-    var n = 0; lineas.forEach(function(l){ var it = porClave(l.k); if(l.cantidad && esPisc(it) && minItem(it) >= 60 && l.cantidad > n) n = l.cantidad; });
+  function consumoPiscina(lista){
+    var seleccion=Array.isArray(lista)?lista:lineas;
+    var n = 0; seleccion.forEach(function(l){ var it = porClave(l.k); if(l.cantidad && esPisc(it) && minItem(it) >= 60 && l.cantidad > n) n = l.cantidad; });
     if(!n) return null;
     var lleva = 0; fijosDe().forEach(function(f){ lleva += (Number(f.precio)||0) * (Number(f.cantidad)||1); });
-    lineas.forEach(function(l){ var it = porClave(l.k); if(l.cantidad && it && !esPisc(it)) lleva += totLinea(l); });
+    seleccion.forEach(function(l){ var it = porClave(l.k); if(l.cantidad && it && !esPisc(it)) lleva += totLinea(l); });
     var minimo = PISC_MIN_BASE + PISC_MIN_PERS * (n - 1); lleva = Math.round(lleva * 100) / 100;
     return { personas:n, minimo:minimo, lleva:lleva, falta:Math.max(0, Math.round((minimo - lleva) * 100) / 100) };
   }
   // Lo que la administración ya puso en el presupuesto (se conserva): cuenta en el total aunque el cliente no agregue nada.
   function fijosDe(){ return (datos && !datos.grupal && datos.elegido && datos.elegido.fijos) || []; }
-  function total(){ if(datos && datos.grupal && G) return totalG(); var t = 0, n = 0; fijosDe().forEach(function(f){ t += (Number(f.precio)||0) * (Number(f.cantidad)||1); n += Number(f.cantidad)||1; }); lineas.forEach(function(l){ if(l.cantidad && porClave(l.k)){ t += totLinea(l); n += l.cantidad; } }); var cp = consumoPiscina(); if(cp && cp.falta) t += cp.falta; return { t:Math.round(t*100)/100, n:n }; }
+  function total(){ return datos && datos.grupal && G ? totalG() : totalDeLineas(lineas); }
+  function totalDeLineas(lista){ var t = 0, n = 0; fijosDe().forEach(function(f){ t += (Number(f.precio)||0) * (Number(f.cantidad)||1); n += Number(f.cantidad)||1; }); lista.forEach(function(l){ if(l.cantidad && porClave(l.k)){ t += totLinea(l); n += l.cantidad; } }); var cp = consumoPiscina(lista); if(cp && cp.falta) t += cp.falta; return { t:Math.round(t*100)/100, n:n }; }
   function agrupar(l, campo){ var orden = [], m = {}; l.forEach(function(x){ var g = x[campo] || 'Otros'; if(!m[g]){ m[g] = []; orden.push(g); } m[g].push(x); }); return orden.map(function(g){ return { nombre:g, items:m[g] }; }); }
   function cuentaDe(items){ return items.reduce(function(t, it){ return t + lineas.filter(function(l){ return l.k===it.k; }).reduce(function(a, l){ return a + l.cantidad; }, 0); }, 0); }
   function botones(l){ return '<div class="ag-cant"><button type="button" class="ag-btn" data-menos="' + l.lid + '">−</button><span class="ag-n" data-n="' + l.lid + '">' + l.cantidad + '</span><button type="button" class="ag-btn mas" data-mas="' + l.lid + '">+</button></div>'; }
@@ -2351,6 +2380,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     // Datos o enlace de pago del método elegido (p. ej. el enlace para pagar con tarjeta).
     if(info && m && m.datos) info.innerHTML += '<div style="margin-top:6px;padding:8px 10px;background:var(--teal-l);border-radius:10px;font-size:13.5px"><div style="margin-bottom:4px">' + (/https?:\/\//.test(m.datos) ? '🔗 Para pagar:' : 'Datos para pagar:') + '</div>' + datosPagoHTML(m.datos) + '</div>';
     if(WZ){ wzRefrescar(); wzBoton(); }
+    if(alCambiarCatalogo)Promise.resolve().then(alCambiarCatalogo);
     guardarBorradorPronto(); }
   // Borrador: lo elegido se guarda en este equipo por si se cierra la pestaña.
   function guardarBorrador(){
@@ -2512,7 +2542,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     app.oninput = app.onchange = function(){ var rp = app.querySelector('input[name="ag-pago"]:checked'); if(rp && rp.value!==metodo){ metodo = rp.value; resumen(); } guardarBorradorPronto(); };
   }
   function enviar(){
-    if(enviando) return;
+    if(enviando || (revisarCambiosChat&&revisarCambiosChat()))return;
     var err = document.getElementById('ag-err'); err.textContent = '';
     guardarCampos();
     if(guiarContornoPendiente()) return;
@@ -2716,7 +2746,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     if(document.getElementById('ag-chat-publico')) return;
     var panel=document.createElement('details');
     panel.id='ag-chat-publico';
-    panel.innerHTML='<summary><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 17a9 9 0 1 1 4 3l-6 1zM8 10h8M8 14h5" stroke-linejoin="round" stroke-linecap="round"/></svg>Conversa con Aguamiel</summary><div class="cp-interior"><div class="cp-log" role="log" aria-live="polite"></div><div class="cp-bandeja"><section class="cp-contornos" aria-label="Opciones del plato" hidden></section><div class="cp-productos"></div><div class="cp-cierre"></div></div><form><input enterkeyhint="send" autocomplete="off" aria-label="Mensaje para Aguamiel" placeholder="Escribe tu mensaje…" maxlength="1000" required><button>Enviar</button></form></div>';
+    panel.innerHTML='<summary><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 17a9 9 0 1 1 4 3l-6 1zM8 10h8M8 14h5" stroke-linejoin="round" stroke-linecap="round"/></svg>Conversa con Aguamiel</summary><div class="cp-interior"><div class="cp-log" role="log" aria-live="polite"></div><div class="cp-bandeja"><section class="cp-contornos" aria-label="Opciones del plato" hidden></section><section class="cp-propuestas" aria-label="Sugerencias para tu selección" hidden></section><div class="cp-productos" hidden></div><div class="cp-cierre"></div></div><div class="cp-acciones" hidden></div><form><input enterkeyhint="send" autocomplete="off" aria-label="Mensaje para Aguamiel" placeholder="Escribe tu mensaje…" maxlength="1000" required><button>Enviar</button></form></div>';
     document.body.appendChild(panel);
     var log=panel.querySelector('.cp-log'), opciones=panel.querySelector('.cp-productos'), form=panel.querySelector('form'), campo=form.querySelector('input'), boton=form.querySelector('button');
     var historial=[], sugeridos=[], preparandoCierre=false, formaPago='', porcentajePago='', consultaEvento=false;
@@ -2758,6 +2788,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     }
     function pintarCierre(){
       var cierre=panel.querySelector('.cp-cierre');cierre.replaceChildren();
+      if(marcados.size||editando||enviado||enviando)return;
       if(consultaEvento){
         var evento=document.createElement('a');evento.href=enlaceVentas(datos.waDudas,consultaMusicaEvento);evento.target='_blank';evento.rel='noopener noreferrer';evento.textContent='Cotizar música para mi evento';if(evento.getAttribute('href'))cierre.appendChild(evento);
       }
@@ -2783,6 +2814,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
         var elegido=(datos.metodos||[]).find(m=>m.nombre===formaPago);
         var calculo=datosDelCierre();
         detalle.replaceChildren();
+        var cabecera=acciones.querySelector('.cp-ver strong');if(cabecera)cabecera.textContent=saldoActual();
         if(elegido && elegido.datos)detalle.innerHTML=datosPagoHTML(elegido.datos);
         else if(elegido)detalle.textContent='Ventas te indicará cómo completar este pago por WhatsApp.';
         if(calculo){
@@ -2793,7 +2825,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
         continuar.hidden=!calculo;
         if(calculo)continuar.href=enlaceVentas(datos.waDudas,mensajeVentas(calculo));else continuar.removeAttribute('href');
       }
-      continuar.onclick=function(e){if(!total().n||opcionPendiente()||!datosDelCierre()){e.preventDefault();pintarCierre();return;}guardarCampos();actualizarEnlace();};
+      continuar.onclick=function(e){if(marcados.size||!total().n||opcionPendiente()||!datosDelCierre()){e.preventDefault();pintarCierre();return;}guardarCampos();actualizarEnlace();};
       actualizarEnlace();
     }
     function comidasEnSeleccion(){
@@ -2809,6 +2841,134 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
         });
       });
       return platos;
+    }
+    // La oferta y la selección se distinguen incluso si Gemini repite su descripción.
+    var propuestas=panel.querySelector('.cp-propuestas'), acciones=panel.querySelector('.cp-acciones');
+    var marcados=new Set(), editando=false, ultimaFirma='', anteriorMarca='';
+    function firmaChat(){
+      return JSON.stringify(lineas.filter(l=>l.cantidad>0).map(l=>[l.lid,l.k,l.cantidad,l.opciones]));
+    }
+    function familia(it){return normal(it.mostrar||it.nombre||it.servicio).replace(/[^a-z0-9]+/g,' ').trim();}
+    function esPaquete(it){return (datos.paquetes||[]).includes(it);}
+    function esTerapia(it){return (datos.servicios||[]).includes(it);}
+    function duracion(it){var m=String(it.varianteNombre||'').match(/^(\d+)(?:\s*min(?:utos?)?)?$/i);return m?Number(m[1]):0;}
+    function identidad(it){return esTerapia(it)?'s:'+familia(it)+':'+(duracion(it)||normal(it.varianteNombre)):it.k;}
+    function enPaquete(it,p){
+      if(!esPaquete(p))return false;
+      if(!esTerapia(it))return (p.comidasIncluidas||[]).some(c=>familia(c)===familia(it));
+      // Detalle se genera con las variantes reales de cada servicio, también en paquetes con descripción libre.
+      var texto=normal(p.detalle||p.descripcion).replace(/\bincluye\s*:/g,'');
+      return texto.split(/[,;·\n]/).some(function(t){
+        var linea=t.replace(/^\s*\d+\s*[x×]\s*/,'').replace(/[^a-z0-9]+/g,' ').trim();
+        var base=familia(it);
+        if(!base||!(' '+linea+' ').includes(' '+base+' '))return false;
+        var tiempo=duracion(it), numero=linea.slice(linea.indexOf(base)+base.length).match(/^\s*(\d+)\b/);
+        return !tiempo||!numero||Number(numero[1])===tiempo;
+      });
+    }
+    function activos(){return lineas.filter(l=>l.cantidad>0&&porClave(l.k)).map(l=>porClave(l.k));}
+    function yaElegido(it,lista){return lista.some(x=>identidad(x)===identidad(it)||enPaquete(it,x));}
+    function validos(keys,base){
+      var vistos=new Set();
+      return keys.map(porClave).filter(function(it){
+        if(!it||it.agotado===true||it.disponible===false||!(it.precio>0)||!isFinite(it.precio)||yaElegido(it,base))return false;
+        if(esTerapia(it)&&base.some(x=>esTerapia(x)&&familia(x)===familia(it)))return false;
+        if(esTerapia(it)&&base.some(p=>esPaquete(p)&&(datos.servicios||[]).some(x=>familia(x)===familia(it)&&enPaquete(x,p))))return false;
+        if(esPaquete(it)&&base.some(x=>enPaquete(x,it)))return false;
+        if(vistos.has(identidad(it)))return false;
+        vistos.add(identidad(it));return true;
+      });
+    }
+    function buscar(t){
+      var s=' '+normal(t).replace(/(\d)(min(?:uto)?s?)\b/g,'$1 $2').replace(/[^a-z0-9]+/g,' ').trim()+' ';
+      var candidatos=todos().map(function(it){
+        var b=familia(it), i=s.indexOf(' '+b+' ');
+        if(i<0||!b)return null;
+        var despues=s.slice(i+b.length+1),d=duracion(it);
+        var minutos=despues.match(/^\s*(?:de\s+|por\s+)?(\d+)\s+min(?:uto)?s?\b/);
+        if(d&&minutos&&d!==Number(minutos[1]))return null;
+        return {it:it,i:i,largo:b.length};
+      }).filter(Boolean);
+      return candidatos.filter(a=>!candidatos.some(b=>a.i>=b.i&&a.i+a.largo<=b.i+b.largo&&a.largo<b.largo))
+        .sort((a,b)=>a.i-b.i).map(a=>a.it.k);
+    }
+    function botonChat(t,clase,accion){
+      var b=document.createElement('button');b.type='button';b.textContent=t;b.className=clase;b.onclick=accion;return b;
+    }
+    function nuevasOpciones(){
+      var base=activos(), elegidos=validos(Array.from(marcados),base);
+      var resto=validos(sugeridos,base.concat(elegidos));
+      // Los componentes del paquete ofrecido no son ofertas de pago adicionales.
+      return elegidos.concat(resto.filter(it=>!resto.some(p=>enPaquete(it,p))));
+    }
+    function importeConMetodo(importe){
+      var m=(datos.metodos||[]).find(x=>x.nombre===formaPago);
+      return m&&porcentajePago?Math.round(importe*(100-pctDe(m,importe)))/100:importe;
+    }
+    function saldoActual(){return dinero(importeConMetodo(total().t));}
+    function cambiosAplicados(texto){
+      guardarCampos();
+      if(WZ&&wzPasos()[wzPaso]==='resumen')wzMostrar(false);
+      else resumen();
+      guardarBorrador();
+      var falta=opcionPendiente();
+      decir(texto+' Total · '+saldoActual()+'.'+(falta?' Para '+falta.plato+', elige '+falta.grupo.toLowerCase()+'.':''));
+      pintarOpciones();
+    }
+    function aplicar(){
+      if(!marcados.size||enviado||enviando)return;
+      var agregar=validos(Array.from(marcados),activos());
+      if(firmaChat()!==anteriorMarca||agregar.length!==marcados.size||agregar.some(it=>agregar.some(p=>enPaquete(it,p)))){
+        marcados.clear();decir('Tu selección cambió. Revisa las opciones para evitar repetir un servicio.');pintarOpciones();return;
+      }
+      marcados.clear();editando=false;
+      guardarCampos();
+      agregar.forEach(function(it){var l=lineasDe(it.k)[0];l.opciones=[];l.cantidad=1;});
+      sugeridos=nuevasOpciones().map(it=>it.k);
+      pintar();
+      cambiosAplicados('Agregué '+agregar.map(nombre).join(' y ')+'.');
+    }
+    function dibujarPropuestas(pendiente){
+      var lista=nuevasOpciones();
+      propuestas.replaceChildren();
+      propuestas.hidden=editando||!!pendiente||!lista.length;
+      if(!propuestas.hidden){
+        var guia=document.createElement('small');
+        guia.textContent=total().n?'Opcionales · Marca lo que quieras sumar':'Marca lo que quieres para tu visita';
+        propuestas.appendChild(guia);
+        lista.forEach(function(it){
+          var b=botonChat(nombre(it),'cp-elegir',function(){
+            if(!b.isConnected||enviando||enviado)return;
+            if(marcados.has(it.k))marcados.delete(it.k);
+            else{
+              if(!marcados.size)anteriorMarca=firmaChat();
+              marcados.add(it.k);
+            }
+            pintarOpciones();
+            var nuevo=Array.from(propuestas.querySelectorAll('button')).find(n=>n.dataset.k===it.k);
+            if(nuevo)nuevo.focus({preventScroll:true});
+          });
+          b.dataset.k=it.k;b.setAttribute('aria-pressed',String(marcados.has(it.k)));
+          var precio=document.createElement('b');precio.textContent=dinero(it.precio);b.appendChild(precio);propuestas.appendChild(b);
+        });
+      }
+      acciones.replaceChildren();
+      acciones.hidden=!total().n&&!marcados.size;
+      if(marcados.size){
+        var extras=Array.from(marcados,k=>({k:k,cantidad:1,opciones:[]}));
+        var importe=importeConMetodo(totalDeLineas(lineas.concat(extras)).t);
+        var valor=document.createElement('div');valor.className='cp-importe';valor.setAttribute('role','status');
+        valor.textContent='Quedaría en';var cifra=document.createElement('strong');cifra.textContent=dinero(importe);valor.appendChild(cifra);
+        var cancelar=botonChat('×','cp-cancelar',function(){marcados.clear();pintarOpciones();});
+        cancelar.setAttribute('aria-label','Descartar cambios');
+        acciones.append(valor,botonChat('Aplicar cambios a mi reserva','cp-aplicar',aplicar),cancelar);
+      }else if(total().n){
+        var ver=botonChat(editando?'Volver al chat':'Ver mi selección','cp-ver',function(){
+          editando=!editando;pintarOpciones();panel.querySelector('.cp-bandeja').scrollTop=0;
+        });
+        var precio=document.createElement('strong');precio.textContent=saldoActual();ver.appendChild(precio);
+        ver.setAttribute('aria-expanded',String(editando));acciones.appendChild(ver);
+      }
     }
     function pintarOpciones(){
       var contornos=panel.querySelector('.cp-contornos'), pendiente=opcionPendiente();
@@ -2828,29 +2988,31 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
         });
         contornos.scrollTop=0;
       }
+      var firma=firmaChat();
+      if(marcados.size&&firma!==anteriorMarca)marcados.clear();
+      ultimaFirma=firma;
+      if(!total().n)editando=false;
       opciones.replaceChildren();
-      pintarCierre();
-      var incluidas=comidasEnSeleccion();
-      var claves=Array.from(new Set(lineas.filter(l=>l.cantidad>0).map(l=>l.k).concat(sugeridos)));
-      claves.forEach(function(k){
-        var it=porClave(k);if(!it)return;
-        var fila=document.createElement('div'), label=document.createElement('span');
-        var ls=lineasDe(k), cantidad=ls.reduce((n,l)=>n+l.cantidad,0);
-        var adicional=(datos.menu||[]).some(m=>m.k===k)&&incluidas.has(normal(it.nombre||it.mostrar).trim());
-        if(adicional&&!cantidad)return;
-        label.textContent=(adicional?'Extra · ':'')+nombre(it)+' · '+dinero(it.precio);fila.appendChild(label);
+      opciones.hidden=!editando;
+      var incluidas=comidasEnSeleccion(), base=activos();
+      lineas.filter(l=>l.cantidad&&porClave(l.k)).forEach(function(l){
+        var it=porClave(l.k),fila=document.createElement('div'),label=document.createElement('span');
+        var extra=base.some(p=>enPaquete(it,p));
+        label.textContent=(extra?'Extra · ':'')+nombre(it)+' · '+dinero(totLinea(l));
+        var opcionesPlato=(it.comidasIncluidas||[]).length?detalleOpcionesPaquete(it,l):(l.opciones||[]).map(op=>valorInfo(op.split('::').slice(1).join('::')).nombre);
+        if(opcionesPlato.length){var detalle=document.createElement('small');detalle.textContent=opcionesPlato.join(', ');label.appendChild(detalle);}
+        fila.appendChild(label);
         [-1,1].forEach(function(delta){
-          var b=document.createElement('button');b.type='button';b.textContent=delta>0?'+':'−';b.setAttribute('aria-label',(delta>0?'Agregar ':'Quitar ')+nombre(it));b.disabled=delta<0 && !cantidad;
-          b.onclick=function(){
-            var l=delta>0?ls[0]:ls.filter(x=>x.cantidad>0).pop();
-            if(!l)return;
-            if(delta>0 && !l.cantidad && l.opciones.length){l.opciones=[];pintar();}
+          var b=botonChat(delta>0?'+':'−','',function(){
+            if(!fila.isConnected||enviando||enviado)return;
+            var antes=firmaChat();
             cambiar(l.lid,delta);
-            guardarBorradorPronto();
-            if(WZ && wzPasos()[wzPaso]==='resumen')wzMostrar(false);
-            pintarOpciones();
-          };
-          if(delta>0){var n=document.createElement('b');n.textContent=cantidad;fila.appendChild(n);}
+            if(firmaChat()===antes)return;
+            if(opcionPendiente())editando=false;
+            cambiosAplicados((delta>0?'Sumé una unidad de ':'Quité una unidad de ')+nombre(it)+'.');
+          });
+          b.setAttribute('aria-label',(delta>0?'Agregar otra unidad de ':'Quitar una unidad de ')+nombre(it));
+          if(delta>0){var n=document.createElement('b');n.textContent=l.cantidad;fila.appendChild(n);}
           fila.appendChild(b);
         });
         opciones.appendChild(fila);
@@ -2860,11 +3022,35 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
         nota.textContent='Ya en tu paquete · '+Array.from(incluidas.values(),p=>p.cantidad+' × '+p.nombre).join(', ');
         opciones.appendChild(nota);
       }
-      var suma=document.createElement('strong');suma.textContent='Tu selección · '+dinero(total().t);if(total().n)opciones.appendChild(suma);
+      var saldo=consumoPiscina();
+      if(saldo&&saldo.falta){
+        var aviso=document.createElement('p');aviso.textContent='Saldo de consumo para tu visita · '+dinero(saldo.falta);opciones.appendChild(aviso);
+      }
+      dibujarPropuestas(pendiente);
+      pintarCierre();
       var bandeja=panel.querySelector('.cp-bandeja');
       if(pendiente)bandeja.scrollTop=0;
       mirarFinal();
     }
+    revisarCambiosChat=function(){
+      if(!marcados.size)return false;
+      panel.open=true;
+      pintarOpciones();
+      if(!marcados.size)return false;
+      decir('Antes de continuar, aplica tus cambios o descártalos con la ×. Tu selección actual suma '+saldoActual()+'.');
+      return true;
+    };
+    // Al editar en el catálogo también se actualiza el chat abierto.
+    alCambiarCatalogo=function(){
+      if(ultimaFirma!==firmaChat()){
+        if(!panel.open){marcados.clear();return;}
+        if(WZ&&wzPasos()[wzPaso]==='resumen'){
+          var r=document.getElementById('ag-wz-res');
+          if(r){r.innerHTML=wzResumenHTML();r.querySelectorAll('[data-wzir]').forEach(b=>b.onclick=function(){wzIr(b.dataset.wzir);});}
+        }
+        pintarOpciones();
+      }
+    };
     function datosSeleccion(){
       var cuenta=new Map();
       lineas.forEach(function(l){
@@ -2877,7 +3063,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       var q=s.replace(/[¿¡?!.]+/g,'').trim().replace(/\s+/g,' ');
       if(!/^(?:mi seleccion|mi pedido|mi carrito|resumen(?: de mi (?:pedido|seleccion))?|cual es (?:mi total|el total|el saldo)|que (?:llevo|falta|me falta|he elegido|tengo(?: en mi (?:carrito|pedido|seleccion))?)|cuanto (?:es(?: el total| en total| el abono)?|llevo|me sale(?: todo)?|debo abonar|hay que abonar|seria(?: el total)?|voy a pagar|tengo que pagar)|total(?: de mi pedido)?|cuanto (?:queda|falta) por pagar|ver (?:total|resumen)|pendientes)$/.test(q))return false;
       var importe=total(), pago=datosDelCierre(),falta=opcionPendiente();
-      if(!importe.n){decir('Tu selección está vacía. ¿Qué te gustaría disfrutar y para cuántas personas?');return true;}
+      if(!importe.n){decir(marcados.size?'Aún no hay servicios aplicados. Para incluir lo marcado, pulsa «Aplicar cambios a mi reserva».':'Tu selección está vacía. ¿Qué te gustaría disfrutar y para cuántas personas?');return true;}
       var items=lineas.filter(l=>l.cantidad>0 && porClave(l.k)).map(function(l){
         var it=porClave(l.k);
         var detalle=(it.comidasIncluidas||[]).length?detalleOpcionesPaquete(it,l):(l.opciones||[]).map(op=>valorInfo(op.split('::').slice(1).join('::')).nombre);
@@ -2895,10 +3081,34 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
         var c=Math.round(importe.t*100),h=Math.round(c/2);
         respuestas.push('Antes de descuentos puedes abonar '+dinero(h/100)+' (50 %) y dejar '+dinero((c-h)/100)+' para tu visita, o pagar el total.');
       }
+      if(marcados.size)respuestas.push('Lo marcado se sumará cuando pulses «Aplicar cambios a mi reserva».');
       decir(respuestas.join('\n'));return true;
     }
     function mirarFinal(){
       requestAnimationFrame(function(){log.scrollTop=log.scrollHeight;});
+    }
+    function interpretar(parte){
+      var termino=parte.replace(/^(?:un|una|el|la|los|las)\s+/,'').trim();
+      var dur=termino.match(/(?: de)? (\d+)\s*min(?:uto)?s?$/);
+      if(dur)termino=termino.slice(0,dur.index);
+      var lista=todos().filter(function(it){
+        var base=normal(it.mostrar||it.nombre||it.servicio);
+        return (base===termino || (dur && termino==='masaje' && base==='masaje relajante')) && (!dur || duracion(it)===Number(dur[1]));
+      });
+      return lista.length===1?lista[0]:null;
+    }
+    // Reconocer «con coco» y otras expresiones que forman parte del nombre antes de separar productos.
+    function desglosar(s){
+      var todo=interpretar(s);if(todo)return [todo];
+      var cortes=Array.from(s.matchAll(/\s+(?:con|y)\s+/g));
+      if(cortes.length>8)return [];
+      for(var i=cortes.length-1;i>=0;i--){
+        var m=cortes[i],primero=interpretar(s.slice(0,m.index));
+        if(!primero)continue;
+        var resto=desglosar(s.slice(m.index+m[0].length));
+        if(resto.length)return [primero].concat(resto);
+      }
+      return [];
     }
     function pedidoDirecto(t){
       var frase=normal(t).replace(/[.!?]+$/,'').trim();
@@ -2925,7 +3135,8 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       }
       var retirar=frase.match(/^(?:quitame|quita|retira|elimina) (?:la |el |los |las )?(.+)$/);
       if(retirar){
-        var activas=lineas.filter(l=>l.cantidad>0 && normal(nombre(porClave(l.k)))===retirar[1]);
+        var elegido=interpretar(retirar[1]);
+        var activas=lineas.filter(l=>l.cantidad>0 && (elegido?l.k===elegido.k:normal(nombre(porClave(l.k)))===retirar[1]));
         if(activas.length===1){
           cambiar(activas[0].lid,-1);guardarBorradorPronto();
           if(WZ && wzPasos()[wzPaso]==='resumen')wzMostrar(false);
@@ -2935,45 +3146,57 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       }
       var orden=frase.match(/^(?:si[, ]+)?(?:agregame|agrega|anade|quiero|quisiera)\s+(.+)$/);
       if(!orden)return false;
-      var partes=orden[1].replace(/^(?:otra vez|de nuevo)\s+/, '').split(/\s+(?:con|y)\s+/);
-      var productos=partes.map(function(parte){
-        var termino=parte.replace(/^(?:un|una|el|la|los|las)\s+/,'').trim();
-        var dur=termino.match(/(?: de)? (\d+) (?:minutos|min)$/);
-        if(dur)termino=termino.slice(0,dur.index);
-        var lista=todos().filter(function(it){
-          var base=normal(it.mostrar||it.nombre||it.servicio);
-          return (base===termino || (dur && termino==='masaje' && base==='masaje relajante')) && (!dur || parseInt(it.varianteNombre,10)===Number(dur[1]));
-        });
-        return lista.length===1?lista[0]:null;
+      var productos=desglosar(orden[1].replace(/^(?:otra vez|de nuevo)\s+/, ''));
+      if(!productos.length || productos.some(x=>x.agotado===true||x.disponible===false))return false;
+      var elegidos=activos(),repetidos=[],nuevos=[];
+      productos.forEach(function(it){
+        if((esPaquete(it)||esTerapia(it))&&(yaElegido(it,elegidos.concat(nuevos))||productos.some(p=>enPaquete(it,p)))){
+          repetidos.push(nombre(it));return;
+        }
+        if(esPaquete(it)&&elegidos.some(x=>enPaquete(x,it))){
+          repetidos.push('un servicio de '+nombre(it));return;
+        }
+        nuevos.push(it);
       });
-      if(!productos.length || productos.some(x=>!x))return false;
-      productos.forEach(function(it){var l=lineasDe(it.k)[0];if(!l.cantidad && l.opciones.length){l.opciones=[];pintar();}cambiar(l.lid,1);});
-      sugeridos=productos.map(it=>it.k);guardarBorradorPronto();if(WZ && wzPasos()[wzPaso]==='resumen')wzMostrar(false);
-      var falta=opcionPendiente();
-      if(falta)campo.blur();
-      decir('Tu selección suma '+dinero(total().t)+'.'+(falta?' Para '+falta.plato+', elige '+falta.grupo+' abajo.':''));
+      nuevos.forEach(function(it){var l=lineasDe(it.k)[0];if(!l.cantidad && l.opciones.length){l.opciones=[];pintar();}cambiar(l.lid,1);});
+      editando=false;sugeridos=[];
+      if(opcionPendiente())campo.blur();
+      if(repetidos.length){
+        decir('Ya tienes '+repetidos.join(' y ')+'. '+(nuevos.length?'Sumé solo lo nuevo. ':'')+'Para cambiar cantidades, abre «Ver mi selección».');
+      }
+      cambiosAplicados(nuevos.length?'Tu selección está al día.':'Conservé las cantidades.');
       return true;
     }
-    function buscar(t){var s=normal(t);return todos().filter(it=>{var base=normal(it.mostrar||it.nombre||it.servicio);return base && s.includes(base);}).map(it=>it.k);}
     decir('¡Hola! Soy el asistente virtual de Aguamiel. ¿Qué te gustaría disfrutar? Si ya elegiste algo, puedes preguntarme «¿Qué llevo?».');
-    panel.addEventListener('toggle',function(){if(panel.open){pintarOpciones();mirarFinal();}else campo.blur();});
-    function ajustar(){var v=window.visualViewport;if(!v)return;panel.classList.toggle('cp-corto',v.height<470);if(panel.open&&log.scrollHeight-log.clientHeight-log.scrollTop<25)mirarFinal();panel.style.setProperty('--cp-alto',Math.max(105,v.height-74)+'px');panel.style.setProperty('--cp-base',Math.max(8,window.innerHeight-v.height-v.offsetTop+8)+'px');}
+    panel.addEventListener('toggle',function(){if(panel.open){editando=false;pintarOpciones();mirarFinal();}else campo.blur();});
+    function ajustar(){var v=window.visualViewport;if(!v)return;panel.classList.toggle('cp-corto',v.height<470);if(panel.open&&log.scrollHeight-log.clientHeight-log.scrollTop<25)mirarFinal();panel.style.setProperty('--cp-alto',Math.max(105,v.height-(v.height<470?60:74))+'px');panel.style.setProperty('--cp-base',Math.max(8,window.innerHeight-v.height-v.offsetTop+8)+'px');}
     ajustar();if(window.visualViewport){visualViewport.addEventListener('resize',ajustar);visualViewport.addEventListener('scroll',ajustar);}
-    form.onsubmit=function(e){e.preventDefault();var t=campo.value.trim();if(!t||boton.disabled)return;campo.value='';decir(t,true);
+    form.onsubmit=function(e){e.preventDefault();var t=campo.value.trim();if(!t||boton.disabled||enviado||enviando)return;campo.value='';decir(t,true);
       var intencion=normal(t).trim();
+      editando=false;
+      if(marcados.size){
+        if(/^(?:descartar|cancelar cambios|no gracias)[.!]*$/.test(intencion)){marcados.clear();decir('Conservé tu selección anterior.');pintarOpciones();return;}
+        if(/^(?:aplicar cambios|si,? aplica(?:los)?)[.!]*$/.test(intencion)){aplicar();return;}
+        if(/\b(?:reservar|confirmo|concretar|reserva|agrega|agregame|anade|quitame|quita|cambiame|elimina)\b/.test(intencion)){
+          decir('Tienes cambios sin aplicar. Puedes aplicarlos o descartarlos con la × antes de continuar.');pintarOpciones();return;
+        }
+      }
       if(/\b(?:musica|dj)\b/.test(intencion) && /\b(?:evento|fiesta|boda)\b/.test(intencion)){
         consultaEvento=true;var dudas=document.getElementById('ag-dudas');if(dudas)dudas.onclick=function(){window.open(enlaceVentas(datos.waDudas,consultaMusicaEvento),'_blank','noopener');};decir('Ventas puede cotizar la música para todo el evento. Puedes abrir el mensaje en WhatsApp y revisarlo antes de enviarlo.');pintarCierre();return;
       }
       if(/^(?:si[, ]+)?(?:quiero reservar|deseo reservar|como reservo|confirmo(?: mi seleccion)?|quiero concretar|continuar con mi reserva)[.!?]*$/.test(intencion)){
-        if(!total().n || opcionPendiente()){decir('Completa tu selección y las opciones pendientes para preparar tu reserva.');return;}
+        if(!total().n || opcionPendiente()){pintarOpciones();decir('Completa tu selección y las opciones pendientes para preparar tu reserva.');return;}
         preparandoCierre=true;decir('¿Cómo prefieres pagar? Puedes abonar el 50 % por adelantado y pagar el resto el día del disfrute, o pagar el 100 %.');pintarCierre();var banda=panel.querySelector('.cp-bandeja');banda.scrollTop=banda.scrollHeight;mirarFinal();return;
       }
       if(consultaRapida(intencion)||pedidoDirecto(t)){pintarOpciones();mirarFinal();return;}
-      var seleccionChat=datosSeleccion();
+      var seleccionChat=datosSeleccion(), firmaPregunta=firmaChat();
       var espera=document.createElement('p');espera.className='cp-espera';espera.textContent='Aguamiel está escribiendo…';log.appendChild(espera);mirarFinal();
-      sugeridos=buscar(t);pintarOpciones();boton.disabled=true;boton.textContent='…';
+      pintarOpciones();boton.disabled=true;boton.textContent='…';
       function terminar(){espera.remove();boton.disabled=false;mirarFinal();boton.textContent='Enviar';}
-      AG.srv('conversarCatalogoPrueba',{historial:historial.slice(-8),texto:t,publico:true,seleccion:seleccionChat}).then(function(r){terminar();decir(r);if(JSON.stringify(datosSeleccion())!==JSON.stringify(seleccionChat))decir('Tu selección cambió mientras respondía. Escribe «qué llevo» para revisar el total actualizado.');historial.push({role:'user',text:t},{role:'model',text:r});sugeridos=Array.from(new Set(sugeridos.concat(buscar(r)))).slice(0,12);pintarOpciones();},function(){terminar();decir('No logré conectarme. Tu selección sigue aquí. Prueba otra vez o escribe «qué llevo» para revisar el total.');if(!campo.value)campo.value=t;});
+      AG.srv('conversarCatalogoPrueba',{historial:historial.slice(-8),texto:t,publico:true,seleccion:seleccionChat}).then(function(r){terminar();if(firmaChat()!==firmaPregunta){decir('Tu selección cambió mientras respondía. El total actualizado es '+saldoActual()+'.');pintarOpciones();return;}
+        decir(r);historial.push({role:'user',text:t},{role:'model',text:r});
+        sugeridos=Array.from(new Set(buscar(r).concat(buscar(t)))).slice(0,12);
+        pintarOpciones();panel.querySelector('.cp-bandeja').scrollTop=0;},function(){terminar();decir('No logré conectarme. Tu selección sigue aquí. Prueba otra vez o escribe «qué llevo» para revisar el total.');if(!campo.value)campo.value=t;});
     };
   }
   function cargar(){
