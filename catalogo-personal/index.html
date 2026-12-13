@@ -2892,6 +2892,95 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       return candidatos.filter(a=>!candidatos.some(b=>a.i>=b.i&&a.i+a.largo<=b.i+b.largo&&a.largo<b.largo))
         .sort((a,b)=>a.i-b.i).map(a=>a.it.k);
     }
+    // Memoria de esta conversación. No se guarda con el borrador ni se comparte entre visitas.
+    var vistasChat=new Map(), sinExtras=false, conRestricciones=false;
+    function grupoIdea(it){
+      var f=familia(it);
+      return /^(frappe|nestea|exfoliacion|cafe|pollo al barril|pastelitos|variadito)\b/.test(f)?f.split(' ')[0]:f;
+    }
+    function recordarIdea(it){
+      if(it&&it.k)vistasChat.set(grupoIdea(it),it.k);
+    }
+    function clavesVistas(){
+      var base=activos();
+      return Array.from(vistasChat.values()).filter(k=>porClave(k)&&!yaElegido(porClave(k),base)).slice(-60);
+    }
+    function otraIdea(q){
+      return /\b(otra|otro|otras|otros|alternativa|algo mas|que mas|recomiend\w*|recomen\w*|sugier\w*|suger\w*|complementar|idea|diferente|distinto|distinta)\b/.test(q);
+    }
+    // Si la IA insiste, solo elegir de la oferta disponible. Omitir combinaciones ambiguas o restringidas.
+    function alternativaChat(q,base){
+      if(!base.length||sinExtras||conRestricciones||opcionPendiente()||marcados.size)return null;
+      var comida=comidasEnSeleccion().size||base.some(it=>!esPaquete(it)&&!esTerapia(it)&&!esBebida(it));
+      function esBebida(it){return /bebida/.test(normal(it.categoria||it.catMostrar));}
+      var bebida=base.some(esBebida), ultima=porClave(Array.from(vistasChat.values()).pop());
+      var variar=ultima&&esBebida(ultima);
+      var bebidas=['coco frio','jugo natural','jamaica longe fria','frappe de fresa','agua mineral'];
+      var spa=['exfoliacion con coco','hidroterapia con hidromasajes','masaje craneofacial'];
+      var bocados=['tequenos','cocktail de frutas','pastelitos','pina asada caramelizada'];
+      var orden=comida&&!bebida?[bebidas,spa,bocados]:bebida&&!comida?[bocados,spa]:[spa,bebidas,bocados];
+      if(variar&&orden[0]===bebidas)orden=[spa,bocados,bebidas];
+      if(/\b(bebidas?|tomar|refrescante|beber)\b/.test(q))orden=[bebidas];
+      else if(/\b(comida|comer|pic(ar|oteo)|pasapalos?|aperitivo|bocado)\b/.test(q))orden=[bocados];
+      else if(/\b(spa|servicios?|relajarme|relajacion)\b/.test(q))orden=[spa];
+      var usados=new Set(base.map(grupoIdea));
+      var opciones=validos(todos().map(x=>x.k),base).filter(it=>!esPaquete(it)&&!vistasChat.has(grupoIdea(it))&&!usados.has(grupoIdea(it))&&
+        !/infantil|nino|pediatr/.test(normal(it.categoria||it.catMostrar))&&!base.some(p=>enPaquete(it,p)));
+      for(var grupo of orden){
+        for(var clave of grupo){
+          var posibles=opciones.filter(it=>familia(it)===clave).sort((a,b)=>a.precio-b.precio);
+          if(!posibles.length)continue;
+          var it=posibles[0];
+          var motivo=grupo===bebidas?(comida?'Para acompañar tu comida':'Para refrescarte durante tu visita'):grupo===bocados?'Para disfrutar algo de nuestro menú':'Para dedicarte un momento más de cuidado';
+          return {k:it.k,texto:motivo+', puedes elegir '+nombre(it)+' por '+dinero(it.precio)+'. ¿Te gustaría probarlo?'};
+        }
+      }
+      return null;
+    }
+    function responderChat(r,t){
+      var texto=String(typeof r==='string'?r:r.texto).trim(),q=normal(t),base=activos();
+      var solicitados=buscar(t), peticion=new Set(solicitados);
+      var pideIdea=otraIdea(q), especifica=peticion.size>0;
+      if(!pideIdea&&!especifica){
+        var buscado=' '+q.replace(/[^a-z0-9]+/g,' ').trim()+' ';
+        todos().forEach(it=>{if(buscado.includes(' '+grupoIdea(it)+' '))peticion.add(it.k);});
+      }
+      var retomar=/^(?:[¡¿ ]*)(?:si|esa|ese|la anterior|el anterior|recuerdame lo anterior|cuanto cuesta|que incluye)[?!., ]*$/.test(q);
+      var usados=new Set(base.map(grupoIdea));
+      var repite=it=>!peticion.has(it.k)&&!retomar&&(vistasChat.has(grupoIdea(it))||usados.has(grupoIdea(it))||yaElegido(it,base));
+      var claves=buscar(texto), detectados=claves.map(porClave).filter(Boolean);
+      var insistencia=detectados.some(it=>repite(it)&&!yaElegido(it,base));
+      var opciones=validos(claves,base).filter(it=>!repite(it));
+      var referencia=/\b(resum\w*|total|cuanto suma|que llevo|que tengo|seleccion activa|incluye)\b/.test(q);
+      var venta=/\b(sugiero|recomiendo|podrias|te ofrezco|te gustaria|puedes (sumar|agregar|anadir|complementar)|opcional|como extra)\b/;
+      // No confundir la descripción de un producto solicitado o del paquete activo con otra oferta.
+      var soloOtra=pideIdea&&!especifica&&!referencia&&(base.length||vistasChat.size);
+      var traeElegidos=detectados.some(it=>yaElegido(it,base));
+      var ofertaDuplicada=traeElegidos&&venta.test(normal(texto))&&!/\b(incluye|ya tienes)\b/.test(normal(texto));
+      var preguntaAbierta=/\b(que mas|otra opcion|otra idea|algo mas|otra bebida|otro servicio|otra alternativa|algo diferente)\b/.test(q);
+      var sinProducto=!detectados.length&&preguntaAbierta&&vistasChat.size&&!conRestricciones&&!/\b(no hay|no tenemos|no disponemos|prefieres|presupuesto)\b/.test(normal(texto));
+      if(soloOtra&&(insistencia||sinProducto||(traeElegidos&&!opciones.length)||(ofertaDuplicada&&opciones.length===1))){
+        var alternativa=opciones.length?opciones[0]:null;
+        var idea=alternativa?{k:alternativa.k,texto:'Otra opción para tu visita es '+nombre(alternativa)+' por '+dinero(alternativa.precio)+'.'}:alternativaChat(q,base);
+        texto=idea?idea.texto:'¿Prefieres explorar otro servicio de spa, una bebida o algo para comer? También puedes conservar tu selección tal como está.';
+        opciones=idea?[porClave(idea.k)]:[];
+      }else{
+        texto=texto.split(/\n{2,}/).filter(function(parrafo){
+          var items=buscar(parrafo).map(porClave).filter(Boolean);
+          if(!items.length||items.some(it=>peticion.has(it.k)))return true;
+          if(items.every(it=>repite(it)&&!yaElegido(it,base))&&!referencia)return false;
+          if(!venta.test(normal(parrafo)))return true;
+          if(items.some(it=>yaElegido(it,base))&&/\b(total|incluye|seleccion|subtotal)\b/.test(normal(parrafo)))return true;
+          return !sinExtras&&!items.some(repite);
+        }).join('\n\n');
+        opciones=validos(buscar(texto),base).filter(it=>!repite(it)&&(!sinExtras||peticion.has(it.k)));
+      }
+      sugeridos=Array.from(new Set(opciones.map(it=>it.k).concat(solicitados))).slice(0,12);
+      nuevasOpciones().forEach(recordarIdea);
+      if(!texto)texto='Puedes revisar tu selección o preguntarme por una opción concreta del catálogo.';
+      decir(texto);
+      historial.push({role:'user',text:t},{role:'model',text:texto});historial=historial.slice(-8);
+    }
     function botonChat(t,clase,accion){
       var b=document.createElement('button');b.type='button';b.textContent=t;b.className=clase;b.onclick=accion;return b;
     }
@@ -3175,7 +3264,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       var intencion=normal(t).trim();
       editando=false;
       if(marcados.size){
-        if(/^(?:descartar|cancelar cambios|no gracias)[.!]*$/.test(intencion)){marcados.clear();decir('Conservé tu selección anterior.');pintarOpciones();return;}
+        if(/^(?:descartar|cancelar cambios)[.!]*$/.test(intencion)){marcados.clear();decir('Conservé tu selección anterior.');pintarOpciones();return;}
         if(/^(?:aplicar cambios|si,? aplica(?:los)?)[.!]*$/.test(intencion)){aplicar();return;}
         if(/\b(?:reservar|confirmo|concretar|reserva|agrega|agregame|anade|quitame|quita|cambiame|elimina)\b/.test(intencion)){
           decir('Tienes cambios sin aplicar. Puedes aplicarlos o descartarlos con la × antes de continuar.');pintarOpciones();return;
@@ -3185,17 +3274,23 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
         consultaEvento=true;var dudas=document.getElementById('ag-dudas');if(dudas)dudas.onclick=function(){window.open(enlaceVentas(datos.waDudas,consultaMusicaEvento),'_blank','noopener');};decir('Ventas puede cotizar la música para todo el evento. Puedes abrir el mensaje en WhatsApp y revisarlo antes de enviarlo.');pintarCierre();return;
       }
       if(/^(?:si[, ]+)?(?:quiero reservar|deseo reservar|como reservo|confirmo(?: mi seleccion)?|quiero concretar|continuar con mi reserva)[.!?]*$/.test(intencion)){
-        if(!total().n || opcionPendiente()){pintarOpciones();decir('Completa tu selección y las opciones pendientes para preparar tu reserva.');return;}
+        sugeridos=[];pintarOpciones();
+        if(!total().n || opcionPendiente()){decir('Completa tu selección y las opciones pendientes para preparar tu reserva.');return;}
         preparandoCierre=true;decir('¿Cómo prefieres pagar? Puedes abonar el 50 % por adelantado y pagar el resto el día del disfrute, o pagar el 100 %.');pintarCierre();var banda=panel.querySelector('.cp-bandeja');banda.scrollTop=banda.scrollHeight;mirarFinal();return;
       }
+      if(/^[¡¿ ]*(?:no[, ]*gracias|no (?:quiero|deseo) (?:nada mas|extras|mas sugerencias)|sin extras|asi esta bien|nada mas)[.!? ]*$/.test(intencion)){
+        sinExtras=true;sugeridos=[];marcados.clear();decir('De acuerdo. Conservo tu selección tal como está.');pintarOpciones();return;
+      }
+      if(otraIdea(intencion))sinExtras=false;
+      if(/\b(alerg\w*|intoler\w*|vegano|vegana|vegetarian\w*|sin (?:azucar|lactosa|gluten|carne|alcohol|cafeina)|evitar|restric\w*|presupuesto|limite|hasta \d+|menos de|maximo|no quiero|no deseo|no me gusta)\b|\$/.test(intencion))conRestricciones=true;
+      sugeridos=[];
       if(consultaRapida(intencion)||pedidoDirecto(t)){pintarOpciones();mirarFinal();return;}
       var seleccionChat=datosSeleccion(), firmaPregunta=firmaChat();
       var espera=document.createElement('p');espera.className='cp-espera';espera.textContent='Aguamiel está escribiendo…';log.appendChild(espera);mirarFinal();
       pintarOpciones();boton.disabled=true;boton.textContent='…';
       function terminar(){espera.remove();boton.disabled=false;mirarFinal();boton.textContent='Enviar';}
-      AG.srv('conversarCatalogoPrueba',{historial:historial.slice(-8),texto:t,publico:true,seleccion:seleccionChat}).then(function(r){terminar();if(firmaChat()!==firmaPregunta){decir('Tu selección cambió mientras respondía. El total actualizado es '+saldoActual()+'.');pintarOpciones();return;}
-        decir(r);historial.push({role:'user',text:t},{role:'model',text:r});
-        sugeridos=Array.from(new Set(buscar(r).concat(buscar(t)))).slice(0,12);
+      AG.srv('conversarCatalogoPrueba',{historial:historial.slice(-8),texto:t,publico:true,seleccion:seleccionChat,sugerenciasPrevias:clavesVistas()}).then(function(r){terminar();if(firmaChat()!==firmaPregunta){decir('Tu selección cambió mientras respondía. El total actualizado es '+saldoActual()+'.');pintarOpciones();return;}
+        responderChat(r,t);
         pintarOpciones();panel.querySelector('.cp-bandeja').scrollTop=0;},function(){terminar();decir('No logré conectarme. Tu selección sigue aquí. Prueba otra vez o escribe «qué llevo» para revisar el total.');if(!campo.value)campo.value=t;});
     };
   }
