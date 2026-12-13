@@ -223,7 +223,7 @@
   /* Recordatorio de que la selección todavía no se ha enviado */
   #ag-falta{display:none;text-align:center;font-size:12.5px;font-weight:600;color:#8a5a00;background:#fff7e6;border:1px solid #f0d9a8;padding:4px 8px;max-width:520px;margin:0 auto 6px;border-radius:10px;line-height:1.3}
   @keyframes agPulso{0%,100%{box-shadow:0 0 0 0 rgba(29,107,53,.55)}50%{box-shadow:0 0 0 10px rgba(29,107,53,0)}}
-  .ag-enviar.pulso{animation:agPulso 1.6s infinite}
+  .ag-enviar.pulso{animation:agPulso 1.2s 1}
   .ag-pasos{background:#fff;border:1.5px solid var(--teal);border-radius:14px;padding:10px 14px;margin-bottom:12px}
   .ag-pasos li{margin:6px 0;font-size:14px;line-height:1.4}
   /* «Cómo hacerlo» plegable: cerrado deja ver los productos desde la primera pantalla */
@@ -278,8 +278,10 @@
   .ag-wz-t{font-weight:700;font-size:17px;color:var(--teal-d)}
   .ag-wz-s{font-size:13px;color:var(--sub);margin-top:2px}
   .ag-wz-bar{display:flex;gap:4px;margin-top:8px}
-  .ag-wz-bar span{flex:1;height:6px;border-radius:6px;background:#e3ecea}
-  .ag-wz-bar span.on{background:linear-gradient(90deg,var(--teal),var(--teal-d))}
+  .ag-wz-bar :is(span,button){flex:1;min-width:0;height:6px;border-radius:6px;border:0;background:var(--line);padding:0}
+  .ag-wz-bar .on{background:var(--teal-d)}
+  .ag-wz-bar button{cursor:pointer;position:relative}
+  .ag-wz-bar button:after{content:"";position:absolute;inset:-10px 0}
   .ag-wz-big{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:16px;border-radius:18px;border:1.5px solid var(--line);background:#fff;font-family:inherit;font-size:16px;font-weight:700;color:var(--ink);cursor:pointer;text-align:left}
   .ag-wz-big .ic{font-size:28px}
   .ag-wz-big.on{border-color:var(--teal);background:var(--teal-l);box-shadow:0 4px 12px rgba(10,90,104,.12)}
@@ -436,11 +438,12 @@
  @keyframes cp-latido{from{opacity:.68}to{opacity:1}}
 }
   #am-explora{padding:15px 13px 10px;background:linear-gradient(116deg,#fdf6e6,#e2f3ec);color:#103e39;border-radius:9px;margin:0 0 14px;position:relative}
-  #ag-app .am-descubre-t{font:600 18px/1.3 Georgia,serif;letter-spacing:-.02em;padding-right:42px;margin-bottom:10px}
+  #ag-app .am-descubre-t{font:600 1.25rem/1.3 Georgia,serif;letter-spacing:-.02em;padding-right:42px;margin-bottom:10px}
   #ag-app #am-busqueda{width:100%;min-height:46px;border:1px solid #bacfc7;background:white;color:#153a36;padding:10px;font:inherit;font-size:16px;box-sizing:border-box;border-radius:7px}
   .am-ideas{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
   #am-explora button,#am-dedica button{font:inherit;line-height:1.25;font-size:13px;cursor:pointer;border:1px solid #c4dcd5;background:#fff;color:#104842;font-weight:600;padding:8px;border-radius:7px;min-height:44px}
-  #am-explora .am-ideas button{flex:1 1 auto;font-size:12px;padding:5px}
+  #am-explora .am-ideas button{flex:1 1 auto;font-size:.9375rem;padding:5px}
+  @media(max-width:390px){#am-explora .am-ideas button{flex-basis:45%}}
   #am-explora .am-ideas button[aria-pressed=true],#am-explora .am-inspira button,#am-dedica button{background:#115a51;color:white;border-color:transparent}
   #am-explora #am-aspecto{position:absolute;right:5px;top:2px;background:none;border:none;min-width:42px;font-size:21px}
   #am-coincide{max-height:min(40vh,320px);overflow:auto;overscroll-behavior:contain}
@@ -466,6 +469,102 @@
     .am-noche #ag-app :is([style*="background:#f" i],[style*="background:#e" i]):not(#am-explora){background:#243e42!important;color:#eefbf6!important}
     .am-noche #ag-app #am-explora{background:#294743;color:#eefbf6}
     .am-noche #ag-app #am-aspecto{color:white}
+  }
+  /* Lectura, selección y navegación del catálogo. */
+  #ag-app.ag-publico456 .ag-portada.compacta{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:8px 16px;border-radius:0;box-shadow:none;border-bottom:1px solid var(--line)}
+  #ag-app.ag-publico456 .ag-portada .ag-logos{gap:6px;flex:none}
+  #ag-app.ag-publico456 .ag-portada .ag-logo-icono{height:40px}
+  #ag-app.ag-publico456 .ag-portada .ag-logo-texto{width:clamp(98px,28vw,127px);max-width:none}
+  #ag-app.ag-publico456 .ag-portada .ag-tit{font-size:1rem;text-align:right;line-height:1.15;margin:0;text-wrap:balance}
+  #ag-app.ag-publico456 .ag-wrap{padding-top:10px}
+  #ag-app.ag-publico456 .ag-wz-top{padding:10px 12px 12px}
+  #ag-app.ag-publico456 .ag-wz-bar{margin-top:8px}
+  #ag-app.ag-publico456 #am-explora{padding:12px 10px 4px;margin-bottom:10px}
+  #ag-app.ag-publico456 #am-explora .am-descubre-t{padding-right:36px;margin-bottom:8px}
+  #ag-app.ag-publico456 .am-inspira summary{padding-block:10px}
+  @media(min-width:374px) and (max-width:480px){
+    html:not(.am-grande) #ag-app.ag-publico456 #am-explora .am-ideas button{flex:1 1 auto;padding-inline:4px}
+  }
+  @media(max-width:365px){
+    html.am-grande #ag-app.ag-publico456 .ag-portada{flex-wrap:wrap;justify-content:center;gap:5px}
+    html.am-grande #ag-app.ag-publico456 .ag-portada .ag-tit{text-align:center}
+  }
+  html.am-grande{font-size:118.75%}
+  body:not(.am-noche){--sub:#465f5c;--teal:#12665e}
+  #ag-app{font-size:1rem;line-height:1.45;overflow-wrap:anywhere}
+  #ag-app .ag-wz-top{background:var(--card);border-radius:9px;padding:12px 14px 16px}
+  #ag-app .ag-wz-t{font-size:1.1875rem;line-height:1.32}
+  #ag-app .ag-wz-top .ag-desc{margin:0 0 4px;font-weight:600}
+  #am-letra{float:right;border:1px solid #78958e;background:var(--teal-l);color:var(--teal-d);min-width:46px;min-height:44px;margin:0 0 4px 8px;border-radius:9px;cursor:pointer;font:700 1.1rem/1 system-ui}
+  #ag-app .ag-wz-s,#ag-app .ag-wz-bar{clear:both}
+  #ag-app .ag-wz-bar{margin-top:12px}
+  #ag-app :is(.ag-wz-s,.ag-desc,.ag-cat-sub,.ag-rs-d,.ag-lbl,.ag-srv-d,.ag-grupo,.ag-porc,.ag-pgx-s,.ag-pg-e,.ag-err),
+  #am-explora :is(small,button),#am-dedica :is(small,button),#ag-chat-publico .cp-productos small{font-size:.9375rem;line-height:1.45}
+  #ag-app :is(.ag-nombre,.ag-srv-h,.ag-precio,.ag-n,.ag-sec){font-size:1.0625rem}
+  #ag-app :is(.ag-input,.ag-tbtn,.ag-wz-big,.ag-listo,.am-inspira summary,.am-inspira article),#ag-chat-publico .cp-log p{font-size:1rem}
+  #ag-app :is(.ag-input,.ag-pgx-op,.ag-nv,.ag-tbtn,.ag-chip,.ag-pg-b,.ag-pg-todo,.ag-pgx-volver,.ag-otro,.ag-resto-b,.ag-wz-atras,.ag-listo,.ag-carr-ver,.ag-vf,.ag-gal-b,#am-aspecto){min-height:44px;min-width:44px}
+  #ag-app :is(.ag-chip,.ag-resto-b,.ag-otro,.ag-pg-b,.ag-wz-atras,.ag-nv){font-family:inherit;font-size:.9375rem;line-height:1.3;font-weight:600}
+  #ag-app :is(.ag-pgx-s,.ag-chip,.ag-tbtn){white-space:normal;overflow-wrap:anywhere}
+  #ag-app :is(.ag-input,.ag-tbtn,.ag-chip,.ag-wz-big,.ag-wz-atras,#am-busqueda),#am-explora .am-ideas button:not([aria-pressed=true]){border-color:#79938f}
+  #ag-app .ag-btn{width:44px;height:44px;font-size:22px;color:#104b45}
+  #ag-app :is(.ag-btn.mas,.ag-tbtn.on,.ag-chip.on,.ag-resto-b.on,.ag-elige,.ag-cuenta){background:#0c665d;color:white}
+  #ag-app .ag-chip.on:before{content:"✓ "}
+  #ag-app .ag-enviar{background:linear-gradient(115deg,#176e4b,#0a564a);min-height:48px;min-width:0;line-height:1.24}
+  #ag-app .ag-row,#ag-app .ag-var{flex-wrap:wrap}
+  #ag-app :is(.ag-row,.ag-var)>div:has(+.ag-cant){flex-basis:min(9rem,calc(100% - 64px))!important}
+  #ag-app .ag-rs-t{align-items:baseline}
+  #ag-app :is(.ag-rs-t,.ag-rs-tot)>:last-child{white-space:nowrap;flex-shrink:0}
+  #ag-app .ag-rs-tot{flex-wrap:wrap;gap:8px}
+  #ag-app .ag-cant{margin-left:auto}
+  #ag-app .ag-resumen{max-width:44%;font-size:.875rem;line-height:1.3}
+  #ag-app .ag-resumen strong{font-size:1.125rem;font-variant-numeric:tabular-nums}
+  #ag-app .ag-resumen button{background:var(--teal-l);color:var(--teal-d);font:inherit;font-weight:600;padding:5px 10px;min-height:48px;border:0;cursor:pointer;text-align:center}
+  #am-revision{width:min(440px,94vw);max-width:none;padding:0;background:var(--card);color:var(--ink);border:none;border-radius:14px;overflow:hidden}
+  #am-revision[open]{display:flex;flex-direction:column;max-height:84vh;max-height:84dvh}
+  #am-revision::backdrop{background:#071f25a6}
+  #am-revision .am-detalle{overflow:auto;overscroll-behavior:contain;padding:0 16px 12px}
+  #am-revision button{color:var(--teal-d);background:var(--teal-l);font:inherit;font-weight:600;min-height:44px;border-radius:9px;cursor:pointer;padding:8px 12px;border:0}
+  #am-revision .am-editar{margin:6px 0}
+  #am-revision .am-fin{background:#115a51;color:white;margin:10px 16px 16px}
+  #am-revision .am-cab{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+  #am-revision h2{font-size:1.15rem;margin:0;color:var(--teal-d)}
+  #ag-app .am-fecha{display:flex;gap:8px;flex-wrap:wrap}
+  #ag-app .am-fecha label{flex:1 1 9rem;min-width:0}
+  #ag-app .am-fecha input{display:block;max-width:100%;min-width:0}
+  #ag-app .ag-pg-f{flex-wrap:wrap}
+  #ag-app .ag-pg-t{flex-basis:8rem}
+  .am-noche #ag-app :is(.ag-srv-d,.ag-grupo,.ag-cant,.ag-listo,.ag-reco,.ag-pgx,.ag-resto,.ag-pg,.ag-pgx-panel,.ag-nv,.ag-vf,.ag-disf){background:#21423f;color:#effaf8}
+  .am-noche #ag-app :is(.ag-tbtn,.ag-wz-big,.ag-chip,.ag-input,.ag-wz-atras){border-color:#80a9a4!important}
+  .am-noche #ag-app :is(.ag-input,#am-busqueda){color-scheme:dark}
+  .am-noche #ag-app :is(.ag-input,#am-busqueda)::placeholder{color:#c2d7d3}
+  .am-noche #ag-app :is(.ag-err,.ag-req){color:#ffc7be}
+  .am-noche #ag-app .ag-portada{--teal-d:#0a5a68;--sub:#465f5c}
+  .am-noche #ag-app .ag-srv-d{color:#cde3dd;background:transparent}
+  .am-noche #ag-app .ag-wz-big.on{box-shadow:inset 0 0 0 2px #ace9db}
+  #ag-app .ag-wz-big.on:after{content:"✓";margin-left:auto}
+  :is(#ag-app,#ag-chat-publico,.ag-modal) :focus-visible,#ag-dudas:focus-visible{outline:3px solid var(--teal-d);outline-offset:2px;box-shadow:0 0 0 2px var(--card)}
+  #ag-app summary:focus-visible,#ag-chat-publico summary:focus-visible{outline-offset:-4px}
+  #ag-chat-publico summary:focus-visible{outline-color:white}
+  #ag-app :is(#am-coincide button,.ag-wz-top):focus-visible{outline-offset:-3px}
+  #ag-app .ag-wz-top:focus-visible{outline:none;box-shadow:inset 4px 0 var(--teal-d)}
+  .am-grande #ag-chat-publico :is(.cp-propuestas button,.cp-acciones button,.cp-contornos button,input,.cp-bandeja,.cp-productos,.cp-incluidas),
+  .am-grande #ag-app :is(#am-busqueda,#ag-enviar,.ag-rs-h,.ag-bar-in .ag-resumen strong){font-size:1rem}
+  @media(max-width:380px){
+    #ag-app .ag-bar{padding-inline:9px}
+    #ag-app .ag-bar-in{gap:6px}
+    #ag-app .ag-bar-in button{padding-inline:8px}
+    #ag-app .ag-wz-atras{font-size:.875rem}
+    #ag-app .ag-resumen{max-width:35%}
+    #ag-app .ag-resumen strong{font-size:1rem}
+    #ag-app .ag-tq{flex-wrap:wrap}
+    #ag-app .ag-bar-in #ag-enviar{font-size:1rem}
+  }
+  @media(prefers-reduced-motion:no-preference){
+    #ag-app .ag-wz-t,#ag-app .ag-wz-s,#ag-app .ag-chips{animation:amVer .16s ease-out}
+  }
+  @media(prefers-reduced-motion:reduce){
+    #ag-mus *,#ag-mus:after,#ag-chat-publico *,#ag-lb *{animation:none!important;transition:none!important}
+    #ag-app :is(.ag-btn,.ag-resto-b,.ag-pgx,.ag-pgx-volver):active{transform:none}
   }
 </style>
 <style>
@@ -729,6 +828,23 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
 (function(){
   var demoCatalogo = window.AG_CATALOGO_PRUEBA;
   var app = document.getElementById('ag-app');
+  var movimientoReducido = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  function desplazamiento(){ return movimientoReducido && movimientoReducido.matches ? 'auto' : 'smooth'; }
+  function prepararLetra(){
+    var b = document.getElementById('am-letra');
+    if(!b) return;
+    function reflejar(){
+      var grande = document.documentElement.classList.contains('am-grande');
+      b.setAttribute('aria-pressed', String(grande));
+      b.textContent = grande ? 'A−' : 'A+';
+      b.title = grande ? 'Volver al tamaño habitual' : 'Aumentar el tamaño de la letra';
+    }
+    reflejar();
+    b.onclick = function(){
+      document.documentElement.classList.toggle('am-grande');
+      reflejar();
+    };
+  }
   var pIni = document.getElementById('ag-portada-ini'); if(pIni) pIni.outerHTML = AG.portada({ titulo:'Cargando…' });
   var token = null, datos = null, lineas = [], sec = 0, regalo = null, enviando = false, enviado = false, borr = null, metodo = '', quien = '', quienBorr = null;
   var alCambiarCatalogo=null, revisarCambiosChat=null, atribucionChat=null;
@@ -834,15 +950,15 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       '<button type="button" class="ag-wz-big' + (qv.modo==='acomp' ? ' on' : '') + '" data-qv="acomp"><span class="ic">👫</span><span>Voy acompañada(o)</span></button>' +
       '<button type="button" class="ag-wz-big' + (qv.modo==='regalo' ? ' on' : '') + '" data-qv="regalo"><span class="ic">🎁</span><span>Es un regalo para otra persona</span></button>';
     if(qv.modo==='regalo'){
-      h += '<div class="ag-wz-p"><span class="ag-lbl">¿Para quién es el regalo? (nombre y apellido)</span><input class="ag-input" id="ag-qv-reg-n" maxlength="60" value="' + esc(regalo ? regalo.nombre : '') + '"/>' +
-        '<span class="ag-lbl">Su WhatsApp (opcional)</span><input class="ag-input" id="ag-qv-reg-t" inputmode="tel" maxlength="20" value="' + esc(regalo ? regalo.telefono : '') + '"/>' +
+      h += '<div class="ag-wz-p"><span class="ag-lbl">¿Para quién es el regalo? (nombre y apellido)</span><input class="ag-input" id="ag-qv-reg-n" aria-label="Nombre de quien recibe el regalo" maxlength="60" value="' + esc(regalo ? regalo.nombre : '') + '"/>' +
+        '<span class="ag-lbl">Su WhatsApp (opcional)</span><input class="ag-input" id="ag-qv-reg-t" aria-label="WhatsApp de quien recibe el regalo, opcional" inputmode="tel" maxlength="20" value="' + esc(regalo ? regalo.telefono : '') + '"/>' +
         '<div class="ag-desc" style="margin-top:6px">Tú eliges y haces el pago; esa persona será quien lo disfrute. 💝</div><details id="am-dedica"><summary>Añadir una dedicatoria</summary><label>Tu mensaje<textarea class="ag-input" rows="2" maxlength="170" placeholder="Escribe unas palabras para esa persona"></textarea></label><output></output><button type="button">Incluir en las notas</button><small role="status"></small></details></div>';
     }
     if(qv.modo==='acomp'){
       h += '<div class="ag-wz-p">' + qv.personas.map(function(p, i){
         return '<div style="margin-top:10px"><div style="font-weight:600;font-size:14px">Acompañante ' + (i + 1) + (qv.personas.length > 1 ? ' <button type="button" class="ag-otro" data-qv-x="' + i + '" style="margin:0 0 0 6px">✕ Quitar</button>' : '') + '</div>' +
           '<div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="ag-resto-b' + (p.sexo==='m' ? ' on' : '') + '" data-qv-s="' + i + '|m">👩 Mujer</button><button type="button" class="ag-resto-b' + (p.sexo==='h' ? ' on' : '') + '" data-qv-s="' + i + '|h">👨 Hombre</button></div>' +
-          '<input class="ag-input" data-qv-n="' + i + '" maxlength="60" placeholder="Su nombre (si aún no lo sabes, puedes dejarlo en blanco)" value="' + esc(p.nombre||'') + '" style="margin-top:6px"/></div>';
+          '<input class="ag-input" data-qv-n="' + i + '" maxlength="60" aria-label="Nombre de acompañante ' + (i + 1) + '" placeholder="' + (explorandoReserva() && i===0 && paqDosElegido() ? 'Nombre obligatorio' : 'Nombre opcional') + '" value="' + esc(p.nombre||'') + '" style="margin-top:6px"/></div>';
       }).join('') + (qv.personas.length < 6 ? '<button type="button" class="ag-otro" id="ag-qv-mas" style="margin-top:10px">＋ Agregar otra persona</button>' : '') + '</div>';
     }
     return h + '</div>';
@@ -850,6 +966,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
   function conectarQuien(){
     amDedicatoria();
     var cont = app.querySelector('[data-paso="quien"]'); if(!cont) return;
+    cont.querySelectorAll('[data-qv],[data-qv-s]').forEach(function(b){ b.setAttribute('aria-pressed',String(b.classList.contains('on'))); });
     var repintar = function(){ var w = cont.querySelector('.ag-card'); if(w) w.outerHTML = quienHTML(); conectarQuien(); guardarBorradorPronto(); };
     // 🎁 Regalo: se usa la misma casilla «Es un regalo para otra persona» del paso del día (así se envía igual que antes).
     var sincRegalo = function(){
@@ -920,11 +1037,14 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     var carW = app.querySelector('.ag-carrs'); if(carW) carW.style.display = cur === 'quien' ? '' : 'none';   // 🎠 v378
     // 🧹 v383: sellos, «¿Vienen en grupo?», mensajes y el saludo largo solo en el primer paso; así cada pregunta se ve arriba.
     app.querySelectorAll('.ag-ini, .ag-portada .ag-sub, .ag-portada .ag-tit').forEach(function(x){ x.style.display = cur === ps[0] ? '' : 'none'; });
-    if(explorandoReserva() && cur === 'elige') sub = 'Consulta los precios y elige los servicios, paquetes o platos que te interesen.';
+    if(explorandoReserva() && cur === 'elige') sub = 'Toca + o elige una duración para agregar.';
     var top = document.getElementById('ag-wz-top');
-    if(top) top.innerHTML = '<div class="ag-desc">Paso ' + (wzPaso + 1) + ' de ' + ps.length + '</div><div class="ag-wz-t">' + t[0] + '</div>' + (sub ? '<div class="ag-wz-s">' + sub + '</div>' : '') +
-      '<div class="ag-wz-bar">' + ps.map(function(x, i){ return '<span class="' + (i <= wzPaso ? 'on' : '') + '"' + (i < wzPaso ? ' data-wzir="' + x + '" role="button" title="Volver a: ' + esc((WZ_TIT[x] || [''])[0]) + '" style="cursor:pointer;height:10px"' : '') + '></span>'; }).join('') + '</div>' +
-      '';
+    if(top) top.innerHTML = '<button type="button" id="am-letra" aria-label="Letra grande"></button><div id="am-numero" class="ag-desc">Paso ' + (wzPaso + 1) + ' de ' + ps.length + '</div><div id="am-titulo" class="ag-wz-t" role="heading" aria-level="1">' + t[0] + '</div>' + (sub ? '<div class="ag-wz-s">' + sub + '</div>' : '') +
+      '<div class="ag-wz-bar">' + ps.map(function(x, i){
+        if(i < wzPaso) return '<button type="button" class="on" data-wzir="' + x + '" aria-label="Volver al paso ' + (i+1) + ' · ' + esc(WZ_TIT[x][0]) + '"></button>';
+        return '<span class="' + (i===wzPaso ? 'on' : '') + '"></span>';
+      }).join('') + '</div>';
+    prepararLetra();
     if(top) top.querySelectorAll('[data-wzir]').forEach(function(s){ s.onclick = function(){ wzIr(s.dataset.wzir); }; });
     if(cur==='resumen'){ var r = document.getElementById('ag-wz-res'); if(r){ r.innerHTML = wzResumenHTML(); r.querySelectorAll('[data-wzir]').forEach(function(b){ b.onclick = function(){ wzIr(b.dataset.wzir); }; }); } }
     var directo = document.getElementById('ag-wz-fecha');
@@ -936,7 +1056,10 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     if(cur==='agua'){ var al = document.getElementById('ag-ag-lista'); if(al) al.style.display = wzAgua === 'si' ? '' : 'none'; app.querySelectorAll('[data-agua]').forEach(function(x){ x.classList.toggle('on', x.dataset.agua === wzAgua); }); }
     var err = document.getElementById('ag-err'); if(err) err.textContent = '';
     wzRefrescar(); wzBoton(); resumen();
-    if(arriba) window.scrollTo(0, 0);
+    if(arriba){
+      if(top && !document.querySelector('#ag-chat-publico[open]')) top.focus({preventScroll:true});
+      window.scrollTo(0, 0);
+    }
   }
   function opcionPendiente(editar){
     if(datos.grupal && G){
@@ -1066,7 +1189,10 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
   function totalDeLineas(lista){ var t = 0, n = 0; fijosDe().forEach(function(f){ t += (Number(f.precio)||0) * (Number(f.cantidad)||1); n += Number(f.cantidad)||1; }); lista.forEach(function(l){ if(l.cantidad && porClave(l.k)){ t += totLinea(l); n += l.cantidad; } }); var cp = consumoPiscina(lista); if(cp && cp.falta) t += cp.falta; return { t:Math.round(t*100)/100, n:n }; }
   function agrupar(l, campo){ var orden = [], m = {}; l.forEach(function(x){ var g = x[campo] || 'Otros'; if(!m[g]){ m[g] = []; orden.push(g); } m[g].push(x); }); return orden.map(function(g){ return { nombre:g, items:m[g] }; }); }
   function cuentaDe(items){ return items.reduce(function(t, it){ return t + lineas.filter(function(l){ return l.k===it.k; }).reduce(function(a, l){ return a + l.cantidad; }, 0); }, 0); }
-  function botones(l){ return '<div class="ag-cant"><button type="button" class="ag-btn" data-menos="' + l.lid + '">−</button><span class="ag-n" data-n="' + l.lid + '">' + l.cantidad + '</span><button type="button" class="ag-btn mas" data-mas="' + l.lid + '">+</button></div>'; }
+  function botones(l){
+    var nombre = esc(amNombre(porClave(l.k) || {}).trim());
+    return '<div class="ag-cant"><button type="button" class="ag-btn" aria-label="Quitar una unidad de ' + nombre + '" data-menos="' + l.lid + '">−</button><span class="ag-n" data-n="' + l.lid + '">' + l.cantidad + '</span><button type="button" class="ag-btn mas" aria-label="Agregar una unidad de ' + nombre + '" data-mas="' + l.lid + '">+</button></div>';
+  }
   // Porciones: "Cada ración trae 6 unidades" y, al elegir, "2 raciones (12 unidades)".
   function textoPorcion(it, c){ if(!it.unidad || !c) return ''; return c + ' ' + (c===1 ? it.unidad : plural(it.unidad)) + (it.piezas ? ' (' + (c * Number(it.piezas)) + ' unidades)' : ''); }
   function incluyePaqueteHTML(it, destacado){
@@ -1108,7 +1234,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
   function opcionesLineaHTML(g,l){
     return '<div class="ag-chips">'+g.valores.map(function(v){
       var k=g.nombre+'::'+v;
-      return '<button type="button" class="ag-chip'+(l.opciones.includes(k)?' on':'')+'" data-op="'+esc(k)+'" data-mult="'+(g.multiple || maxG(g)?1:0)+'" data-max="'+maxG(g)+'" data-g="'+esc(g.nombre)+'" data-lin="'+l.lid+'">'+esc(valorInfo(v).nombre)+'</button>';
+      return '<button type="button" class="ag-chip'+(l.opciones.includes(k)?' on':'')+'" aria-pressed="'+l.opciones.includes(k)+'" data-op="'+esc(k)+'" data-mult="'+(g.multiple || maxG(g)?1:0)+'" data-max="'+maxG(g)+'" data-g="'+esc(g.nombre)+'" data-lin="'+l.lid+'">'+esc(valorInfo(v).nombre)+'</button>';
     }).join('')+'</div>';
   }
   function detalleOpcionesPaquete(it,l){
@@ -1151,7 +1277,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     if(WZ && !vars.some(esPisc)){
       return '<div class="ag-srv" data-srvk="' + esc(claveServ(vars)) + '"><div class="ag-srv-h">' + esc(nombre) + '</div>' + dsH + '<div class="ag-desc">' + (vars.length > 1 ? 'Toca el tiempo que prefieras:' : 'Toca para agregarlo:') + '</div><div class="ag-tiempos">' +
         vars.map(function(it){ var l = lineasDe(it.k)[0];
-          return '<div class="ag-tw"><button type="button" class="ag-tbtn' + (l.cantidad ? ' on' : '') + '" data-tsel="' + l.lid + '">' + (it.varianteNombre ? '⏱ ' + esc(it.varianteNombre) : '＋ Agregar') + ' · ' + dinero(it.precio) + '</button>' +
+          return '<div class="ag-tw"><button type="button" class="ag-tbtn' + (l.cantidad ? ' on' : '') + '" aria-pressed="' + (l.cantidad>0) + '" data-tsel="' + l.lid + '">' + (it.varianteNombre ? '⏱ ' + esc(it.varianteNombre) : '＋ Agregar') + ' · ' + dinero(it.precio) + '</button>' +
             '<span class="ag-tq" data-tq="' + l.lid + '"' + (l.cantidad ? '' : ' hidden') + '><span class="ag-desc">Personas:</span>' + botones(l) + '</span></div>'; }).join('') + '</div></div>';
     }
     if(vars.length===1 && !vars[0].varianteNombre){ var it = vars[0], l = lineasDe(it.k)[0];
@@ -1370,10 +1496,10 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     var od = !!datos._otroDia, hoyI = (function(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); })();
     h += '<div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)"><button type="button" id="ag-otrodia" style="width:100%;padding:9px 12px;border-radius:10px;font-size:13.5px;cursor:pointer;font-family:inherit;border:1px solid var(--teal);background:' + (od ? 'var(--teal-l)' : '#fff') + ';color:var(--teal-d);font-weight:600">' + (od ? '✔️ Pidiendo otro día (toca para volver a los horarios)' : '📅 ¿Necesitas otro día u otra hora? Pídelo igual') + '</button>';
     if(od) h += '<div class="ag-desc" style="margin-top:8px;line-height:1.45">Anotamos tu solicitud y confirmamos contigo la disponibilidad de nuestras profesionales para ese día. No queda reservado hasta que te lo confirmemos.</div>' +
-      '<div style="display:flex;gap:8px;margin-top:6px"><div style="flex:1"><span class="ag-lbl">Día</span><input class="ag-input" type="date" id="ag-od-fecha" min="' + hoyI + '" value="' + esc(datos._fecha || '') + '"/></div><div style="flex:1"><span class="ag-lbl">Hora de inicio</span><input class="ag-input" type="time" id="ag-od-hora" value="' + esc(datos._hora || '') + '"/></div></div>';
+      '<div class="am-fecha"><label class="ag-lbl">Día<input class="ag-input" type="date" id="ag-od-fecha" min="' + hoyI + '" value="' + esc(datos._fecha || '') + '"/></label><label class="ag-lbl">Hora de inicio<input class="ag-input" type="time" id="ag-od-hora" value="' + esc(datos._hora || '') + '"/></label></div>';
     h += '</div>';
     if(od) h += '';
-    else if(sel) h += '<div style="margin-top:10px"><span class="ag-lbl">¿A qué hora quieres comenzar? (entre ' + esc(horaTxt(sel.r.desde)) + ' y ' + esc(horaTxt(sel.r.hasta)) + ')</span><input class="ag-input" type="time" id="ag-hora" min="' + esc(sel.r.desde) + '" max="' + esc(sel.r.hasta) + '" value="' + esc(hsel) + '"/></div>';
+    else if(sel) h += '<div style="margin-top:10px"><label for="ag-hora" class="ag-lbl">¿A qué hora quieres comenzar? (entre ' + esc(horaTxt(sel.r.desde)) + ' y ' + esc(horaTxt(sel.r.hasta)) + ')</label><input class="ag-input" type="time" id="ag-hora" min="' + esc(sel.r.desde) + '" max="' + esc(sel.r.hasta) + '" value="' + esc(hsel) + '"/></div>';
     else h += '<div class="ag-desc" style="margin-top:8px">Toca un horario para continuar.</div>';
     return h + '<div id="ag-dur"></div></div>';
   }
@@ -1740,9 +1866,9 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     carrTimer = setInterval(function(){
       if(!fs.some(function(f){ return document.body.contains(f); })){ clearInterval(carrTimer); return; }
       fs.forEach(function(f){
-        if(f._quieto || f.children.length < 2 || !f.offsetParent) return;
+        if(f._quieto || f.children.length < 2 || !f.offsetParent || document.hidden || desplazamiento()==='auto' || f.contains(document.activeElement)) return;
         var c = f.children[0], fin = f.scrollLeft + f.clientWidth >= f.scrollWidth - 4;
-        f.scrollTo({ left: fin ? 0 : f.scrollLeft + c.offsetWidth + 10, behavior:'smooth' });
+        f.scrollTo({ left: fin ? 0 : f.scrollLeft + c.offsetWidth + 10, behavior:desplazamiento() });
       });
     }, 5000);
     app.querySelectorAll('[data-carr-srv]').forEach(function(b){ b.onclick = function(){ irServicio(b.dataset.carrSrv); }; });
@@ -1752,7 +1878,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     if(WZ){ var sv = carrServ(k)[0]; if(sv && esAgua(sv)){ wzAgua = 'si'; wzIr('agua'); } else wzIr('elige'); }
     var el = app.querySelector('[data-srvk="' + k + '"]'); if(!el) return;
     var d = el.closest('details'); if(d && !d.open){ app.querySelectorAll('details.ag-cat').forEach(function(x){ if(x !== d) x.open = false; }); d.open = true; }
-    setTimeout(function(){ el.scrollIntoView({ block:'center', behavior:'smooth' }); el.classList.add('ag-flash'); setTimeout(function(){ el.classList.remove('ag-flash'); }, 1800); }, 80);
+    setTimeout(function(){ el.scrollIntoView({ block:'center', behavior:desplazamiento() }); el.classList.add('ag-flash'); setTimeout(function(){ el.classList.remove('ag-flash'); }, 1800); }, 80);
   }
   function galeriaHTML(){
     var g = (datos && datos.media && datos.media.galeria) || []; if(!g.length) return '';
@@ -1766,8 +1892,9 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     var quieto = false; ['touchstart','pointerdown','wheel'].forEach(function(ev){ f.addEventListener(ev, function(){ quieto = true; }, { passive:true }); });
     galTimer = setInterval(function(){
       if(quieto || !document.body.contains(f)){ clearInterval(galTimer); return; }
+      if(document.hidden || !f.offsetParent || desplazamiento()==='auto' || f.contains(document.activeElement)) return;
       var paso = 156, fin = f.scrollLeft + f.clientWidth >= f.scrollWidth - 4;
-      f.scrollTo({ left: fin ? 0 : f.scrollLeft + paso, behavior:'smooth' });
+      f.scrollTo({ left: fin ? 0 : f.scrollLeft + paso, behavior:desplazamiento() });
     }, 3200);
   }
   // Visor a pantalla completa: se desliza con el dedo, la ✕ cierra y vuelve al catálogo donde estaba.
@@ -1792,10 +1919,10 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     var cont = function(){ var k = actual(); n.textContent = (k + 1) + ' de ' + lista.length; paraVideos(k); };
     f.addEventListener('scroll', function(){ clearTimeout(f._t); f._t = setTimeout(cont, 120); }, { passive:true });
     var cerrar = function(){ ov.remove(); document.body.style.overflow = ''; window.scrollTo(0, y); musicaVideo(false); document.removeEventListener('keydown', tecla); };
-    var tecla = function(e){ if(e.key === 'Escape') cerrar(); if(e.key === 'ArrowRight' || e.key === 'ArrowLeft') f.scrollBy({ left:(e.key === 'ArrowRight' ? 1 : -1) * f.clientWidth, behavior:'smooth' }); };
+    var tecla = function(e){ if(e.key === 'Escape') cerrar(); if(e.key === 'ArrowRight' || e.key === 'ArrowLeft') f.scrollBy({ left:(e.key === 'ArrowRight' ? 1 : -1) * f.clientWidth, behavior:desplazamiento() }); };
     document.addEventListener('keydown', tecla);
     ov.querySelector('.lb-x').onclick = cerrar;
-    ov.querySelectorAll('[data-lba]').forEach(function(b){ b.onclick = function(){ f.scrollBy({ left:Number(b.dataset.lba) * f.clientWidth, behavior:'smooth' }); }; });
+    ov.querySelectorAll('[data-lba]').forEach(function(b){ b.onclick = function(){ f.scrollBy({ left:Number(b.dataset.lba) * f.clientWidth, behavior:desplazamiento() }); }; });
     ov.addEventListener('click', function(e){
       var b = e.target.closest && e.target.closest('[data-lbv]'); if(!b) return;
       var x = lista[Number(b.dataset.lbv)], src = '', h = false;
@@ -1903,15 +2030,39 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     }
     modo.onclick=function(){document.body.classList.toggle('am-noche');apariencia();};apariencia();
     var ideas=amIdeas(),items=todos();
-    function ir(it){
-      var ls=lineas.filter(function(l){return l.k===it.k;});
+    function ir(it,lid){
+      var ls=lineas.filter(function(l){return l.k===it.k && (!lid || lid===l.lid);});
       var zona=app.querySelector('[data-paso="elige"]')||app;
       var elem=Array.from(zona.querySelectorAll('[data-n],[data-tsel]')).find(function(n){return ls.some(function(l){return n.dataset.n===l.lid||n.dataset.tsel===l.lid;});});
       if(!elem)return;
       var d=elem.closest('details.ag-cat');if(d)d.open=true;
       var fila=elem.closest('.ag-item,.ag-srv')||elem;
-      fila.tabIndex=-1;fila.focus({preventScroll:true});fila.scrollIntoView({block:'center'});
+      fila.tabIndex=-1;fila.focus({preventScroll:true});
+      fila.scrollIntoView({block:fila.offsetHeight>innerHeight-190?'start':'center'});
     }
+    // El detalle usa las mismas líneas y totales del resumen. «Editar» lleva a esa ración.
+    document.getElementById('ag-res').onclick=function(e){
+      if(!e.target.closest('#am-ver'))return;
+      var revision=document.createElement('dialog');
+      revision.id='am-revision';
+      revision.setAttribute('aria-labelledby','am-cabecera');
+      revision.innerHTML='<div class="am-cab"><h2 id="am-cabecera">Tu selección</h2><button type="button" data-salir>Cerrar</button></div>' +
+        '<div class="am-detalle">'+resumenSeleccionHTML(true,true)+'</div><button type="button" class="am-fin" data-buscar>Buscar otra opción</button>';
+      app.appendChild(revision);
+      revision.onclose=function(){revision.remove();};
+      revision.onclick=function(ev){
+        var b=ev.target.closest('button');
+        if(!b)return;
+        revision.close();
+        if(b.hasAttribute('data-buscar')){
+          entrada.focus({preventScroll:true});raiz.scrollIntoView({block:'start'});
+        }else if(b.dataset.editar){
+          var l=lineaPorId(b.dataset.editar);
+          if(l && porClave(l.k))ir(porClave(l.k),l.lid);
+        }
+      };
+      revision.showModal();
+    };
     function mostrar(filtro){
       var q=amNormal(entrada.value);
       if(!q&&filtro==null){result.innerHTML='';return;}
@@ -1923,7 +2074,8 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
         if(filtro===3)return (datos.menu||[]).includes(t);
         return q.split(/\s+/).every(function(x){return s.includes(x);});
       });
-      result.innerHTML=(lista.length?'<small>'+lista.length+' opciones · toca para ver los detalles</small>':'<small>Prueba otra palabra o consulta al equipo en Dudas.</small>')+
+      result.scrollTop=0;
+      result.innerHTML=(lista.length?'<small>'+lista.length+(lista.length===1?' opción':' opciones')+' · toca para ver los detalles</small>':'<small>Prueba otra palabra o consulta al equipo en Dudas.</small>')+
         lista.map(function(t,i){return '<button type="button" data-encontrado="'+i+'"><span>'+esc(amNombre(t))+'</span><b>'+dinero(t.precio)+'</b></button>';}).join('');
       result.querySelectorAll('button').forEach(function(b){b.onclick=function(){ir(lista[+b.dataset.encontrado]);};});
     }
@@ -1980,6 +2132,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     var nombre = String(datos.cliente||'').split(' ')[0];
     var el = datos.elegido;
     var publicoNuevo = explorandoReserva();
+    app.classList.toggle('ag-publico456',!!publicoNuevo);
     var pa0 = app.querySelector('details.ag-pasos'); if(pa0) pasosAbierto = pa0.open;
     var html = AG.portada(compacta(publicoNuevo ? { titulo:'Reserva tu experiencia' } : datos.regaloPagado
       ? { titulo:'¡Tienes un regalo! 🎁', sub:'¡Hola ' + esc(nombre) + '! 💙 Tienes un regalo en Aguamiel que consta de los productos y servicios que ves abajo. Necesitamos que elijas en la agenda, entre los días disponibles, cuándo quieres disfrutarlo ✨' + (datos.extrasRegalo ? ' Si quieres, también puedes agregar algo más para ti, para un acompañante o para regalar.' : '') }
@@ -2021,7 +2174,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     var P = function(k){ return WZ ? '<div class="ag-paso" data-paso="' + k + '">' : ''; }, PC = WZ ? '</div>' : '';
     if(WZ){
       if(!wzComida && menuElegido()) wzComida = 'si';
-      html += '<div class="ag-wz-top" id="ag-wz-top"></div>' + (gr ? '' : P('quien') + quienHTML() + PC);
+      html += '<div class="ag-wz-top" id="ag-wz-top" role="region" aria-labelledby="am-numero am-titulo" tabindex="-1"></div>' + (gr ? '' : P('quien') + quienHTML() + PC);
     }
     if(gr) html += grupalHTML();
     if(publicoNuevo) html += P('elige') + amDescubrir();
@@ -2074,7 +2227,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       '<div id="ag-regalo-datos" style="' + (regalo ? '' : 'display:none') + '"><span class="ag-lbl">¿Para quién es? (nombre y apellido)</span><input class="ag-input" id="ag-reg-nombre" value="' + esc(regalo ? regalo.nombre : '') + '"/>' +
       '<span class="ag-lbl">Su WhatsApp (opcional)</span><input class="ag-input" id="ag-reg-tel" inputmode="tel" value="' + esc(regalo ? regalo.telefono : '') + '"/>' +
       '<div class="ag-desc" style="margin-top:6px">Tú haces el pago; esa persona será quien lo disfrute. 💝</div></div></div>';
-    html += dispHTML() || '<div class="ag-card"><div style="font-weight:600;font-size:14px">' + (datos.solicitud || WZ || datos.regaloPagado ? '📅 ¿Qué día y a qué hora quieres venir?' : '📅 ¿Qué día te gustaría? (opcional)') + '</div><div style="display:flex;gap:8px"><div style="flex:1"><input class="ag-input" type="date" id="ag-fecha" aria-label="Día de la visita" value="' + esc(datos._fecha||'') + '"/></div><div style="flex:1"><input class="ag-input" type="time" id="ag-hora" aria-label="Hora de la visita" value="' + esc(datos._hora||'') + '"/></div></div>' +
+    html += dispHTML() || '<div class="ag-card"><div style="font-weight:600;font-size:14px">' + (datos.solicitud || WZ || datos.regaloPagado ? '📅 ¿Qué día y a qué hora quieres venir?' : '📅 ¿Qué día te gustaría? (opcional)') + '</div><div class="am-fecha"><label class="ag-lbl">Día<input class="ag-input" type="date" id="ag-fecha" aria-label="Día de la visita" value="' + esc(datos._fecha||'') + '"/></label><label class="ag-lbl">Hora de inicio<input class="ag-input" type="time" id="ag-hora" aria-label="Hora de la visita" value="' + esc(datos._hora||'') + '"/></label></div>' +
       '<div class="ag-desc" style="margin-top:4px">' + (datos.regaloPagado ? 'Al tocar «Reservar mi lugar» queda reservado ese día y esa hora.' : datos.solicitud ? 'Es necesario para tu solicitud. Revisamos la disponibilidad y te confirmamos; no queda reservado hasta entonces.' : 'Lo confirmamos contigo según la disponibilidad.') + '</div><div id="ag-dur"></div><div id="ag-choque"></div></div>';
     var notasHTML = '<div class="ag-card"><div style="font-weight:600;font-size:14px">📝 ¿Algo más que debamos saber?</div><textarea class="ag-input" id="ag-notas" rows="2" placeholder="Ej: somos 2 personas, una es alérgica al maní…">' + esc(datos._notas||'') + '</textarea></div>';
     if(WZ){
@@ -2087,7 +2240,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       html += notasHTML;
     }
     html += '<p style="text-align:center;color:var(--sub);font-size:12px;margin:8px 0 16px">' + (datos.regaloPagado ? 'Tu regalo está 100% pagado. Al tocar «Reservar mi lugar» queda reservado el día y la hora que elijas.' : 'Precios en dólares ($). Esto no es un pago: con tu selección te enviamos tu presupuesto.') + ' 🌿 Aguamiel · Centro de Bienestar</p></div>';
-    html += '<div class="ag-bar"><div id="ag-falta" role="status">👆 Toca <strong>«' + etiquetaBase() + '»</strong> para que ' + (datos.regaloPagado ? 'quede reservado tu lugar' : 'nos llegue') + '</div><div class="ag-bar-in">' + (WZ ? '<button type="button" class="ag-wz-atras" id="ag-wz-atras" style="display:none">‹ Atrás</button>' : '') + '<div class="ag-resumen" id="ag-res"></div><button type="button" class="ag-enviar" id="ag-enviar">' + etiquetaBase() + '</button></div>' +
+    html += '<div class="ag-bar"><div id="ag-falta" role="status">👆 Toca <strong>«' + etiquetaBase() + '»</strong> para que ' + (datos.regaloPagado ? 'quede reservado tu lugar' : 'nos llegue') + '</div><div class="ag-bar-in">' + (WZ ? '<button type="button" class="ag-wz-atras" id="ag-wz-atras" style="display:none">‹ Atrás</button>' : '') + '<div class="ag-resumen" id="ag-res" aria-live="polite" aria-atomic="true"></div><button type="button" class="ag-enviar" id="ag-enviar">' + etiquetaBase() + '</button></div>' +
       (WZ && !gr ? '<div style="text-align:center"><button type="button" class="ag-wz-atras" id="ag-wz-fecha" hidden>📅 Ir directo a elegir fecha</button></div>' : '') +
       '<div class="ag-err" id="ag-err" role="status" style="max-width:520px;margin:4px auto 0;text-align:center"></div></div>';
     app.innerHTML = html; app.removeAttribute('aria-busy');
@@ -2108,13 +2261,13 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       app.querySelectorAll('[data-gq]').forEach(function(b){ b.onclick = function(){
         var p = b.dataset.gq.split('|'); wzG[p[0]] = p[1]; guardarCampos();
         if(p[1] === 'no'){ limpiarG(p[0]); wzPaso++; guardarBorradorPronto(); pintar(); window.scrollTo(0, 0); wzHist(); return; }
-        pintar(); var l = app.querySelector('[data-gql="' + p[0] + '"]'); if(l) l.scrollIntoView({ block:'start', behavior:'smooth' }); }; });
+        pintar(); var l = app.querySelector('[data-gql="' + p[0] + '"]'); if(l) l.scrollIntoView({ block:'start', behavior:desplazamiento() }); }; });
       app.querySelectorAll('[data-obj]').forEach(function(b){ b.onclick = function(){ qv.obj = b.dataset.obj; guardarCampos(); wzPaso = wzPasos().indexOf('elige'); guardarBorradorPronto(); pintar(); window.scrollTo(0, 0); wzHist(); }; });
       app.querySelectorAll('[data-agua]').forEach(function(b){ b.onclick = function(){
         wzAgua = b.dataset.agua;
         if(wzAgua === 'no'){ wzNoYSeguir(function(l, it){ return /^s/.test(l.k) && esAgua(it); }); return; }
         app.querySelectorAll('[data-agua]').forEach(function(x){ x.classList.toggle('on', x === b); });
-        var al = document.getElementById('ag-ag-lista'); if(al){ al.style.display = ''; al.scrollIntoView({ block:'start', behavior:'smooth' }); }
+        var al = document.getElementById('ag-ag-lista'); if(al){ al.style.display = ''; al.scrollIntoView({ block:'start', behavior:desplazamiento() }); }
       }; });
       app.querySelectorAll('[data-cm]').forEach(function(b){ b.onclick = function(){
         wzComida = b.dataset.cm;
@@ -2234,7 +2387,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
   function repintarPago(){
     var c = document.getElementById('ag-pago-card'); if(!c) return;
     c.innerHTML = pagoCardHTML(); conectarPago(); resumen(); guardarBorradorPronto();
-    var top = c.getBoundingClientRect().top; if(top < 60 || top > window.innerHeight - 120) c.scrollIntoView({ block:'start', behavior:'smooth' });
+    var top = c.getBoundingClientRect().top; if(top < 60 || top > window.innerHeight - 120) c.scrollIntoView({ block:'start', behavior:desplazamiento() });
   }
   function pagoOpcionesHTML(){
     if(!datos.puedeCambiar) return '';
@@ -2340,7 +2493,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       var todas = app.querySelectorAll('details.ag-cat');
       if(b.dataset.nv==='abrir'){ todas.forEach(function(d){ d.open = true; }); }
       else if(b.dataset.nv==='cerrar'){ todas.forEach(function(d){ d.open = false; }); }
-      else { var d = todas[Number(b.dataset.nvi)]; if(!d) return; todas.forEach(function(x){ if(x!==d) x.open = false; }); d.open = true; d.scrollIntoView({ block:'start', behavior:'smooth' }); }
+      else { var d = todas[Number(b.dataset.nvi)]; if(!d) return; todas.forEach(function(x){ if(x!==d) x.open = false; }); d.open = true; d.scrollIntoView({ block:'start', behavior:desplazamiento() }); }
     };
   }
   // Copiar los datos de pago (pago móvil, cuenta, teléfono…) para pegarlos en la app del banco.
@@ -2360,6 +2513,12 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
   document.addEventListener('click', function(e){ var b = e.target.closest ? e.target.closest('[data-cp]') : null; if(b) copiarTxt(b.getAttribute('data-cp'), b); });
   function metodoElegido(){ return (datos && datos.metodos || []).filter(function(x){ return x.nombre===metodo; })[0] || null; }
   function resumen(){ try{ actualizarDur(); }catch(e0){} var r = total(); var el = document.getElementById('ag-res'); var pc = pctMetodo(); var m = metodoElegido();
+    // Mantener la ayuda al día si el cliente corrigió una selección incompleta.
+    var err = document.getElementById('ag-err');
+    if(err && err.textContent.indexOf('Elige ')===0 && explorandoReserva() && WZ && wzPasos()[wzPaso]==='elige'){
+      var aviso = wzValidar('elige');
+      if(aviso!==err.textContent) err.textContent=aviso;
+    }
     // Mientras haya algo elegido y sin enviar: aviso fijo abajo y botón que palpita.
     var falta = document.getElementById('ag-falta'), btnEnv = document.getElementById('ag-enviar'), pendiente = !!(r.n > 0 && datos && datos.puedeCambiar && !enviado);
     if(falta) falta.style.display = pendiente ? 'block' : 'none';
@@ -2373,6 +2532,9 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     else if(el && datos.regaloPagado) el.innerHTML = '🎁 <strong>Regalo 100% pagado</strong>' + (datos._fecha ? '<span style="font-size:12px;color:var(--sub)"> · ' + esc(fechaLarga(datos._fecha)) + (datos._hora ? ' ' + esc(horaTxt(datos._hora)) : '') + '</span>' : '');
     else if(el) el.innerHTML = r.n + ' elegido' + (r.n===1 ? '' : 's') + '<strong>' + dinero(tot) + '</strong>' +
       (pc ? '<span style="font-size:11.5px;color:#1d6b35"> precio especial con ' + esc(metodo) + '</span>' : '') + (bsTxt ? '<span style="font-size:12px;color:var(--sub)"> ≈ ' + bsTxt + '</span>' : '');
+    if(el && r.n && WZ && explorandoReserva() && wzPaso===0 && document.getElementById('am-explora') && window.HTMLDialogElement && HTMLDialogElement.prototype.showModal){
+      el.innerHTML='<button type="button" id="am-ver" aria-haspopup="dialog">Ver '+el.innerHTML+'</button>';
+    }
     // Precio especial junto a cada método que lo tiene, y monto en bolívares del método elegido.
     app.querySelectorAll('[data-pp]').forEach(function(s){ var mm = (datos.metodos||[]).filter(function(x){ return x.nombre===s.dataset.pp; })[0]; var pq = pctDe(mm, r.t); s.textContent = mm && r.n ? (pq ? '✨ ' + dinero(Math.round(r.t*(100-pq))/100) : '(en compras desde ' + dinero(DESC_DIVISAS_MIN) + ')') : (mm ? (mm.tipo==='divisas' ? '✨ en compras desde ' + dinero(DESC_DIVISAS_MIN) : '✨ precio especial') : ''); });
     var info = document.getElementById('ag-pago-info');
@@ -2436,7 +2598,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     // Una línea extra ("otro con opciones distintas") que queda en cero se quita.
     if(l.cantidad===0 && lineas.filter(function(x){ return x.k===l.k; }).length > 1){ guardarCampos(); lineas.splice(lineas.indexOf(l), 1); pintar(); return; }
     app.querySelectorAll('[data-n="' + lid + '"]').forEach(function(nEl){ nEl.textContent = l.cantidad; });   // v348: el mismo paquete puede salir también en Destacados
-    app.querySelectorAll('[data-tsel="' + lid + '"]').forEach(function(b){ b.classList.toggle('on', l.cantidad > 0); });   // ⏱ v383
+    app.querySelectorAll('[data-tsel="' + lid + '"]').forEach(function(b){ b.classList.toggle('on', l.cantidad > 0); b.setAttribute('aria-pressed', String(l.cantidad>0)); });   // ⏱ v383
     app.querySelectorAll('[data-tq="' + lid + '"]').forEach(function(s){ s.hidden = !l.cantidad; });
     var u = app.querySelector('[data-u="' + lid + '"]'); if(u) u.textContent = textoPorcion(it, l.cantidad);
     var o = app.querySelector('[data-ops="' + lid + '"]');
@@ -2482,7 +2644,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     app.querySelectorAll('[data-tsel]').forEach(function(b){ b.onclick = function(){ var l = lineaPorId(b.dataset.tsel); if(!l) return; cambiar(l.lid, l.cantidad ? -l.cantidad : nPersWZ()); wzRefrescar(); }; });
     // Un desplegable a la vez; «✓ Listo» lo cierra y deja a la vista lo que sigue.
     app.querySelectorAll('details.ag-cat > summary').forEach(function(s){ s.addEventListener('click', function(){ var d = s.parentNode; if(!WZ || d.open) return; var cont = d.closest('.ag-paso') || app; cont.querySelectorAll('details.ag-cat').forEach(function(x){ if(x !== d) x.open = false; }); }); });
-    app.querySelectorAll('[data-cerrar]').forEach(function(b){ b.onclick = function(){ var d = b.closest('details'); if(!d) return; d.open = false; d.scrollIntoView({ block:'nearest', behavior:'smooth' }); }; });
+    app.querySelectorAll('[data-cerrar]').forEach(function(b){ b.onclick = function(){ var d = b.closest('details'); if(!d) return; d.open = false; d.scrollIntoView({ block:'nearest', behavior:desplazamiento() }); }; });
     app.querySelectorAll('[data-op]').forEach(function(ch){ ch.onclick = function(){
       var l = lineaPorId(ch.dataset.lin); var k = ch.dataset.op;
       if(!l.opciones.includes(k)){
@@ -2500,6 +2662,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
         ch.classList.toggle('on'); }
       else { var g = ch.dataset.g; var yaEstaba = l.opciones.indexOf(k) > -1; l.opciones = l.opciones.filter(function(x){ return x.indexOf(g + '::')!==0; }); if(!yaEstaba) l.opciones.push(k);
         app.querySelectorAll('[data-lin="' + l.lid + '"]').forEach(function(x){ if(x.dataset.g===g) x.classList.toggle('on', !yaEstaba && x.dataset.op===k); }); }
+      app.querySelectorAll('[data-op][data-lin="'+l.lid+'"]').forEach(function(x){x.setAttribute('aria-pressed',String(l.opciones.includes(x.dataset.op)));});
       resumen();
     }; });
     app.querySelectorAll('[data-otro]').forEach(function(b){ b.onclick = function(){
@@ -2580,7 +2743,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     AG.confirmar({ titulo:'Revisa lo que elegiste', html:resumenSeleccionHTML(), ok:'✅ ' + etiquetaEnviar(), volver: sgV ? sgV.volver : undefined }).then(function(ok){
       if(ok){ mandar(items, gp); return; }
       // «Agregar una delicia / un toque más»: lleva a esa sección del catálogo.
-      if(sgV){ var rx = /delicia/.test(sgV.volver) ? /Rinc[oó]n de Rosita/ : /Servicios de bienestar/, dest = [].slice.call(document.querySelectorAll('.ag-sec')).filter(function(s){ return rx.test(s.textContent); })[0]; if(dest && dest.scrollIntoView) dest.scrollIntoView({ block:'start', behavior:'smooth' }); }
+      if(sgV){ var rx = /delicia/.test(sgV.volver) ? /Rinc[oó]n de Rosita/ : /Servicios de bienestar/, dest = [].slice.call(document.querySelectorAll('.ag-sec')).filter(function(s){ return rx.test(s.textContent); })[0]; if(dest && dest.scrollIntoView) dest.scrollIntoView({ block:'start', behavior:desplazamiento() }); }
     });
   }
   // ✨ Antes de enviar, una invitación elegante (estilo luxury) a completar la experiencia con algo que el catálogo ofrece y no eligió:
@@ -2604,7 +2767,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     }
     return null;
   }
-  function resumenSeleccionHTML(sinSug){
+  function resumenSeleccionHTML(sinSug, editable){
     var h = '', r = total(), pc = pctMetodo(), tot = pc ? Math.round(r.t * (100 - pc)) / 100 : r.t;
     var sug = sinSug ? null : sugerenciaVenta(); if(sug) h += sug.html;
     var nom = function(it){ return String(it.mostrar || it.nombre || '') + (it.varianteNombre ? ' · ' + it.varianteNombre : ''); };
@@ -2633,9 +2796,10 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       if(ls.length){
         h += '<div class="ag-rs-h">Lo que elegiste</div>';
         ls.forEach(function(l){ var it = porClave(l.k);
-          if(esPisc(it)){ h += AG.lineaResumen(nom(it) + ' · ' + l.cantidad + (l.cantidad === 1 ? ' persona' : ' personas'), 1, totLinea(l), [ l.cantidad > 1 ? txtPisc(unitPisc(l)) : '' ]); return; }
+          var editar=editable ? '<button type="button" class="am-editar" data-editar="'+esc(l.lid)+'" aria-label="Editar '+esc(nom(it))+'">Editar</button>' : '';
+          if(esPisc(it)){ h += AG.lineaResumen(nom(it) + ' · ' + l.cantidad + (l.cantidad === 1 ? ' persona' : ' personas'), 1, totLinea(l), [ l.cantidad > 1 ? txtPisc(unitPisc(l)) : '' ]) + editar; return; }
           var ops = (it.comidasIncluidas||[]).length ? detalleOpcionesPaquete(it,l).map(esc) : AG.opcionesResumen(l.opciones);
-          h += AG.lineaResumen(nom(it), l.cantidad, precioLinea(l) * l.cantidad, [ l.cantidad > 1 ? dinero(precioLinea(l)) + ' c/u' : '', textoPorcion(it, l.cantidad), ops.join('<br/>') ]); });
+          h += AG.lineaResumen(nom(it), l.cantidad, precioLinea(l) * l.cantidad, [ l.cantidad > 1 ? dinero(precioLinea(l)) + ' c/u' : '', textoPorcion(it, l.cantidad), ops.join('<br/>') ]) + editar; });
         var cpR = consumoPiscina();
         if(cpR){ h += '<div class="ag-rs-l" style="background:#eef8fb;border-radius:10px;padding:8px 10px;margin-top:6px">🏊 <strong>Consumo mínimo con piscina: ' + dinero(cpR.minimo) + '</strong> (' + cpR.personas + (cpR.personas === 1 ? ' persona' : ' personas') + ') en servicios y/o comida. Llevas ' + dinero(cpR.lleva) + '.' +
           (cpR.falta ? '<br/>Te faltan <strong>' + dinero(cpR.falta) + '</strong>: se agrega como <strong>saldo de consumo</strong> para usar el día de tu visita en el Rincón de Rosita o en servicios.' : ' ✅ Ya lo cumples.') + '</div>';
