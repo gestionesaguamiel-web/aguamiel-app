@@ -1613,7 +1613,7 @@ setTimeout(function(){
   // ---------- Registro silencioso de fallos ----------
   // Cuando algo falla, se congela la pantalla o el servidor tarda mucho, se anota (sin molestar) en la hoja
   // "ErroresApp" con el teléfono y la pantalla donde ocurrió. Sirve para encontrar y corregir el origen.
-  const FALLAS = { enviadas:0, ultimas:{}, version: 'v454' };
+  const FALLAS = { enviadas:0, ultimas:{}, version: 'v455' };
   function reportarFalla(tipo, err, extra){
     try{
       if(!state || !state.user || state.prueba || FALLAS.enviadas >= 12) return;
@@ -11296,6 +11296,7 @@ setTimeout(function(){
       'Aguamiel avisa cuando un pago coincide con otro ya registrado. Los abonos del paquete se registran en Pagos del programa.',
       'En Enlace público puedes ver las visitas y las solicitudes del día. Las visitas se cuentan sin pedir datos de contacto.' ] },
     { v:402, fecha:'26 nov', titulo:'Asistente de catálogo de prueba', puntos:['Ensaya desde Admin → Presupuestos → Enlace público.'] },
+    { v:455, fecha:'13 dic', titulo:'Una experiencia a tu medida', puntos:['El asistente propone opciones según la ocasión y el presupuesto. Solo suma los productos que elijas.','Consulta las sugerencias aceptadas y las solicitudes con pago en Presupuestos → Enlace público.'] },
     { v:454, fecha:'13 dic', titulo:'Ideas para complementar tu visita', puntos:['El chat recuerda las opciones que ya te mostró y busca alternativas según tu selección.','Puedes pedir otra idea o decir «No, gracias». Solo se suma lo que elijas.'] },
     { v:453, fecha:'13 dic', titulo:'Una sola selección en el chat', puntos:['Marca los extras que quieras y revisa cuánto quedaría el total antes de aplicarlos.','En Ver mi selección puedes cambiar cantidades. El asistente distingue los servicios incluidos de las sugerencias.'] },
     { v:452, fecha:'12 dic', titulo:'Comidas del paquete en el chat', puntos:['Se distinguen las raciones incluidas y las adicionales en el catálogo.'] },
@@ -14464,6 +14465,14 @@ setTimeout(function(){
   }
   // 🌐 v377: Enlace público de reservas. Uno solo y fijo para la web, Instagram y los estados de WhatsApp (con su QR).
   // Quien entra escribe nombre, teléfono y cédula y sigue los pasos del catálogo; aquí se elige qué ofrece, se apaga y se pone el WhatsApp de dudas.
+  function tablaIdeasChat(r){
+    const filas=r.filas||[];
+    if(!filas.length)return '<p class="ag-muted">Todavía no hay sugerencias registradas en los últimos siete días.</p>';
+    return '<div style="font-size:13px;margin:8px 0">'+esc(isoToDMY(r.inicio))+' – '+esc(isoToDMY(r.fin))+' · Ordenado por pedidos con pago y aceptaciones</div>'+
+      filas.map(x=>'<div style="border-top:1px solid #8bb1ab66;padding:10px 0;overflow-wrap:anywhere"><strong>'+esc(x.nombre)+'</strong>'+
+      '<div style="font-size:13px;margin:4px 0">Mostrada '+x.vistas+' · Aceptada '+x.aceptadas+' · Rechazada '+x.rechazos+'</div>'+
+      '<div style="font-size:13px">Solicitudes '+x.solicitudes+' · Con pago o abono <strong>'+x.pagos+'</strong></div></div>').join('');
+  }
   function renderEnlacePublico(body){
     const P = state.pr, L = P.pub;
     const volver = ()=>{ P.vista = 'lista'; P.pub = null; render(); };
@@ -14479,6 +14488,12 @@ setTimeout(function(){
     const telVer = String(L.waDudas || '').replace(/^58/, '0');
     body.innerHTML = `${mnVolver('id="ep-volver"', 'Presupuestos')}${mnHero('🌐 Enlace público', 'Para tu página web, Instagram y estados de WhatsApp', [[L.visitasHoy || 0, 'visitas de hoy', ['#0a5a68','#e2f4f6']], [L.enviadosHoy || 0, 'solicitudes de hoy', ['#1d6b35','#e2f4e6']]])}
       <div class="ag-row" style="justify-content:space-between;align-items:center;gap:6px;margin-top:6px"><span class="ag-muted" style="font-size:12px">Las visitas se cuentan sin pedir nombre ni teléfono.</span><button type="button" class="ag-btn sm ghost" id="ep-actualizar">↻ Actualizar</button></div>
+      <details class="ag-card" id="ep-ideas" style="margin-top:10px">
+        <summary style="font-weight:700;cursor:pointer">Sugerencias del chat · Últimos 7 días</summary>
+        <div id="ep-ideas-lista" style="max-height:48vh;overflow:auto;margin:6px 0" aria-live="polite"></div>
+        <p class="ag-muted" style="font-size:12px">Conteos orientativos por producto vigente. Se cuenta la aceptación al aplicar el extra y el rechazo al decir «No, gracias». Una misma persona puede cambiar de opinión. Solo las solicitudes enviadas desde el catálogo se pueden relacionar con un pago registrado. Un borrador de WhatsApp no cuenta como venta.</p>
+        <button class="ag-btn sm ghost" id="ep-ideas-recargar" type="button">Actualizar resultados</button>
+      </details>
       ${!L.guardado ? `<div class="ag-card" style="background:#fff7e6;border-color:#f0d9a8;font-size:14px">👉 <strong>Primer paso:</strong> toca «✏️ Elegir qué ofrece» y guarda. Hasta entonces, quien abra el enlace verá que no está disponible.</div>` : ''}
       <div class="ag-card" style="margin-top:10px">
         <div style="font-weight:700;font-size:15px">🔗 Tu enlace (no vence nunca)</div>
@@ -14524,6 +14539,18 @@ setTimeout(function(){
     q('#ep-actualizar').onclick = ()=>{ P.pub = null; render(); };
     q('#ep-copiar').onclick = ()=>{ try{ navigator.clipboard.writeText(L.url).then(()=>toast('📋 Enlace copiado'), ()=>prompt('Copia el enlace:', L.url)); }catch(e){ prompt('Copia el enlace:', L.url); } };
     q('#ep-compartir').onclick = ()=>{ const t = '🌿 ¡Reserva tu experiencia en Aguamiel · Centro de Bienestar! 💆‍♀️🍽️'; if(navigator.share) navigator.share({ title:'Aguamiel', text:t, url:L.url }).catch(()=>{}); else window.open('https:' + String.fromCharCode(47, 47) + 'wa.me/?text=' + encodeURIComponent(t + '\n' + L.url), '_blank', 'noopener'); };
+    const panelIdeas=q('#ep-ideas'), listaIdeas=q('#ep-ideas-lista');
+    async function cargarIdeas(){
+      if(listaIdeas.getAttribute('aria-busy')==='true')return;
+      listaIdeas.setAttribute('aria-busy','true');listaIdeas.textContent='Consultando resultados…';
+      try{
+        const informe=await gs('getResultadosIdeas',auth());
+        listaIdeas.innerHTML=tablaIdeasChat(informe);
+      }catch(e){listaIdeas.textContent='No se pudieron cargar los resultados. Vuelve a intentarlo.';}
+      finally{listaIdeas.removeAttribute('aria-busy');}
+    }
+    panelIdeas.ontoggle=()=>{if(panelIdeas.open&&!listaIdeas.textContent)cargarIdeas();};
+    q('#ep-ideas-recargar').onclick=cargarIdeas;
     const copiarPrueba = q('#ep-copiar-prueba');
     if(q('#ep-gemini-ok')) q('#ep-gemini-ok').onclick = async function(){
       const campo = q('#ep-gemini'), aviso = q('#ep-gemini-estado');

@@ -731,7 +731,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
   var app = document.getElementById('ag-app');
   var pIni = document.getElementById('ag-portada-ini'); if(pIni) pIni.outerHTML = AG.portada({ titulo:'Cargando…' });
   var token = null, datos = null, lineas = [], sec = 0, regalo = null, enviando = false, enviado = false, borr = null, metodo = '', quien = '', quienBorr = null;
-  var alCambiarCatalogo=null, revisarCambiosChat=null;
+  var alCambiarCatalogo=null, revisarCambiosChat=null, atribucionChat=null;
   var reservaPublica = false, contactoPublico = { nombre:'', telefono:'', contacto:'whatsapp', web:'' }, ultimoEnvioPublico = null;
   if(demoCatalogo){ contactoPublico.nombre = 'Ana de Prueba'; contactoPublico.telefono = '2025550123'; }
   function explorandoReserva(){ return reservaPublica && !token; }
@@ -2667,6 +2667,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       quienViene: (WZ && qv.modo) ? { modo:qv.modo, personas:qv.modo==='acomp' ? qv.personas : [] } : undefined, abonoFecha: (pagoOp==='despues' && datos._abono) ? datos._abono : '' };
     if(publicoNuevo){
       var huella = JSON.stringify([contacto, seleccion, datos.firma]);
+      if(atribucionChat)seleccion.ideasChat=atribucionChat();
       if(!ultimoEnvioPublico || ultimoEnvioPublico.huella !== huella){
         ultimoEnvioPublico = { huella:huella, id:idAleatorio() };
       }
@@ -2751,7 +2752,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     var log=panel.querySelector('.cp-log'), opciones=panel.querySelector('.cp-productos'), form=panel.querySelector('form'), campo=form.querySelector('input'), boton=form.querySelector('button');
     var historial=[], sugeridos=[], preparandoCierre=false, formaPago='', porcentajePago='', consultaEvento=false;
     function normal(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
-    function nombre(it){return (it.mostrar||it.nombre||it.servicio)+(it.varianteNombre?' · '+it.varianteNombre:'');}
+    function nombre(it){return (it.mostrar||it.nombre||it.servicio)+(it.varianteNombre?' · '+it.varianteNombre+(esTerapia(it)&&/^\d+$/.test(it.varianteNombre)?' min':''):'');}
     function decir(texto,cliente){
       var m=document.createElement('p');m.className=cliente?'cp-yo':'cp-ag';m.textContent=texto;log.appendChild(m);log.scrollTop=log.scrollHeight;
     }
@@ -2792,10 +2793,10 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       if(consultaEvento){
         var evento=document.createElement('a');evento.href=enlaceVentas(datos.waDudas,consultaMusicaEvento);evento.target='_blank';evento.rel='noopener noreferrer';evento.textContent='Cotizar música para mi evento';if(evento.getAttribute('href'))cierre.appendChild(evento);
       }
-      if(!total().n || !enlaceVentas(datos.waDudas,'') || opcionPendiente())return;
+      if(!total().n || !enlaceVentas(datos.waDudas,'') || opcionPendiente()||vigilarTope())return;
       if(!preparandoCierre){
         var iniciar=document.createElement('button');iniciar.type='button';iniciar.textContent='Continuar con mi reserva';
-        iniciar.onclick=function(){preparandoCierre=true;decir('¿Cómo prefieres pagar? Puedes abonar el 50 % por adelantado y pagar el resto el día del disfrute, o pagar el 100 %.');pintarCierre();cierre.parentNode.scrollTop=cierre.offsetTop;mirarFinal();};cierre.appendChild(iniciar);return;
+        iniciar.onclick=cierreChat;cierre.appendChild(iniciar);return;
       }
       var pago=document.createElement('select');pago.setAttribute('aria-label','Forma de pago preferida');
       var formas=Array.from(new Set((datos.metodos||[]).map(m=>m.nombre).filter(Boolean)));
@@ -2822,8 +2823,8 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
           monto.textContent='A pagar ahora: '+dinero(calculo.hoy)+(calculo.metodo.tipo==='bs' && datos.tasaBcv>0?' (≈ '+bs(calculo.hoy*datos.tasaBcv)+')':'')+'. Saldo el día del disfrute: '+dinero(calculo.saldo)+'. La reserva se confirma al verificar el pago.';
           detalle.prepend(monto);
         }
-        continuar.hidden=!calculo;
-        if(calculo)continuar.href=enlaceVentas(datos.waDudas,mensajeVentas(calculo));else continuar.removeAttribute('href');
+        continuar.hidden=!calculo||!!vigilarTope();
+        if(calculo&&!vigilarTope())continuar.href=enlaceVentas(datos.waDudas,mensajeVentas(calculo));else continuar.removeAttribute('href');
       }
       continuar.onclick=function(e){if(marcados.size||!total().n||opcionPendiente()||!datosDelCierre()){e.preventDefault();pintarCierre();return;}guardarCampos();actualizarEnlace();};
       actualizarEnlace();
@@ -2894,6 +2895,178 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     }
     // Memoria de esta conversación. No se guarda con el borrador ni se comparte entre visitas.
     var vistasChat=new Map(), sinExtras=false, conRestricciones=false;
+    // Las preferencias duran lo mismo que la conversación. El catálogo conserva el control del importe.
+    var perfil={motivo:'',personas:0,limite:0,porPersona:0}, consultaPendiente=false, cierrePendiente=false;
+    var propuestasChat=new Set(), marcadasChat=new Set(), respuestasChat=new Map(), excluirTipos=new Set();
+    var restringida=false, familiaMenor=false;
+    function perfilActual(){return {motivo:perfil.motivo,personas:perfil.personas,limite:perfil.limite,sinExtras:sinExtras||preparandoCierre||cierrePendiente};}
+    function proyectar(extra){
+      return importeConMetodo(totalDeLineas(lineas.concat(extra.map(it=>({k:it.k,cantidad:1,opciones:[]})))).t);
+    }
+    function cabe(extra){return !perfil.limite||Math.round(proyectar(extra)*100)<=Math.round(perfil.limite*100);}
+    function opcionPermitida(it){
+      if(!it||!cabe([it]))return false;
+      if(excluirTipos.has('bebida')&&/bebida/i.test(it.categoria||it.catMostrar))return false;
+      if(excluirTipos.has('comida')&&(datos.menu||[]).includes(it)&&!/bebida/i.test(it.categoria||it.catMostrar))return false;
+      return !(excluirTipos.has('spa')&&esTerapia(it));
+    }
+    function vigilarTope(){
+      return perfil.limite&&!cabe([])?' La selección actual supera tu tope de '+dinero(perfil.limite)+'. Puedes editarla o cambiar el presupuesto.':'';
+    }
+    function preguntarLimite(q){
+      var sin=/\b(sin (?:limite|tope|presupuesto)|quita(?:me)? (?:el )?(?:limite|tope|presupuesto))\b/.test(q);
+      if(sin){perfil.limite=perfil.porPersona=0;return 'libre';}
+      var m=q.match(/(?:presupuesto(?: total)?(?: (?:es|de|es de|son|a|hasta))?|hasta|dispongo de|tengo|maximo(?: de)?|tope(?: de)?|gastar(?: hasta)?|no (?:pasar|pasarme) de|cuento con|menos de|\$|usd)\s*[:=]?\s*(?:usd\s*|\$\s*)?(\d[\d.,]*\d|\d)(?!\d|[.,]\d|\s*(?:minutos?|horas?|personas?|adultos?|anos|%|cupos?|invitados?)\b)/);
+      if(!m)m=q.match(/(\d[\d.,]*\d|\d)\s*(?:dolares?\b|usd\b|\$)/);
+      if(!m&&consultaPendiente&&!perfil.limite)m=q.match(/^(\d{2,6}(?:[.,]\d{1,2})?)$/);
+      if(!m||/\b(abon\w*|pag\w*|deposit\w*)\b/.test(q)&&!/\b(presupuesto|tope)\b/.test(q))return '';
+      var raw=m[1].replace(/[.,](?=\d{3}(?:[.,]|$))/g,'').replace(',','.');
+      var centavos=Math.round(Number(raw)*100)-(/\bmenos de\b/.test(q)?1:0);
+      if(!Number.isSafeInteger(centavos)||centavos<1||centavos>100000000)return 'invalido';
+      perfil.porPersona=/\b(por (?:persona|adulto|cabeza)|p\/p|cada uno)\b/.test(q)?centavos/100:0;
+      perfil.limite=perfil.porPersona?centavos*perfil.personas/100:centavos/100;return 'nuevo';
+    }
+    function entenderPerfil(q){
+      var anterior=perfil.motivo;
+      var motivo=/\b(familia\w*|hij[ao]s?|ninos?|madre e hija)\b/.test(q)?'familia':
+        /\b(pareja|romanti\w*|aniversario|novi[ao]|espos[ao])\b/.test(q)?'pareja':
+        /\b(celebr\w*|cumple\w*|festej\w*|fiesta)\b/.test(q)?'celebrar':
+        /\b(relajar\w*|relajacion|descans\w*|desconectar\w*|desestres\w*)\b/.test(q)?'relax':'';
+      if(motivo)perfil.motivo=motivo;
+      if(/\b(nin[oa]s?|menores?|bebe|pediatr\w*)\b/.test(q))familiaMenor=true;
+      var n=consultaPendiente&&/^[1-9]$/.test(q)?Number(q):q.match(/(?:\b(?:somos|vamos|iremos|para|seremos|venimos)\s+)(\d{1,3}|dos|tres|cuatro|cinco|seis|una|uno)(?!\d|\s*(?:minutos?|horas?|dolares?|usd|personas? adicionales?|anos|masajes?|raciones?|tequenos|jugos?)\b)/)||
+        q.match(/\b(\d{1,3}|dos|tres|cuatro|cinco|seis|una)\s+(?:personas?|adultos?|invitados?)\b/);
+      if(n&&typeof n!=='number')n=({una:1,uno:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6})[n[1]]||Number(n[1]);
+      if(/\b(voy sol[ao]|para mi sol[ao]|yo sol[ao]|una persona|solo para mi)\b/.test(q))n=1;
+      if(!n&&(motivo==='pareja'||/madre e hija|mi (?:hija|mama) y yo/.test(q)))n=2;
+      if(n)perfil.personas=n;
+      if(!perfil.personas&&/^(?:para mi|sol[oa]|yo|yo nada mas|una|uno)[.! ]*$/.test(q)){perfil.personas=1;n=1;}
+      if(perfil.porPersona)perfil.limite=Math.round(perfil.porPersona*perfil.personas*100)/100;
+      if(/\b(alerg\w*|intoler\w*|vegan\w*|vegetarian\w*|sin (?:azucar|lactosa|gluten|carne|alcohol|cafeina)|embaraz\w*)\b/.test(q))restringida=true;
+      var evita=q.match(/\b(?:no (?:deseo|quiero|me gust\w*)|sin|evita)\s+(?:mas )?(bebidas?|comida|spa|masajes?)\b/);
+      if(evita)excluirTipos.add(evita[1].startsWith('bebida')?'bebida':evita[1]==='comida'?'comida':'spa');
+      var cambio=preguntarLimite(q);
+      if(cambio==='libre'){decir('Listo, quité el límite de gasto. Tu selección sigue igual.');return true;}
+      if(cambio==='invalido'){decir('¿Cuál es tu presupuesto en dólares? Puedes indicar el total o el monto por persona.');return true;}
+      if(marcados.size||opcionPendiente()){
+        if(cambio){decir('Tendré en cuenta el tope de '+dinero(perfil.limite)+'.'+vigilarTope()+(opcionPendiente()?' Aún falta elegir las opciones de '+opcionPendiente().plato+'.':''));return true;}
+        return false;
+      }
+      if(perfil.porPersona&&!perfil.personas){consultaPendiente=true;decir('Tengo en cuenta '+dinero(perfil.porPersona)+' por persona. ¿Cuántos vienen?');return true;}
+      if(cambio&&perfil.limite)conRestricciones=restringida;
+      var guia=/^(?:hola[!. ]*|buen[oa]s? (?:dias|tardes|noches)|ayudame a elegir|quiero una experiencia|que me ofrecen|no se que elegir)[?!. ]*$/.test(q);
+      var especifico=buscar(q).length||/\b(?:piscina|masajes?|comer|comida|exfoliacion|hidromasajes?|almuerzo|parrilla|jugos?|bebidas?|cena|eventos?|grupal|grupo|regalo)\b/.test(q);
+      if(cambio&&vigilarTope()){decir('Llevas '+saldoActual()+'.'+vigilarTope());return true;}
+      if(!baseActual()&&(guia||motivo&&!perfil.personas&&!especifico&&!cambio||n&&!perfil.motivo&&!especifico&&!cambio&&!perfil.limite)){
+        consultaPendiente=true;
+        decir(perfil.motivo&&!perfil.personas?'¿Para cuántas personas sería? Si tienes un presupuesto total, dime el monto en dólares.':'¿Buscas descansar, celebrar, compartir en pareja o disfrutar en familia? Cuéntame cuántos vienen y, si quieres, cuánto te gustaría gastar en total.');return true;
+      }
+      if(cambio&&!perfil.personas&&!baseActual()&&!especifico){
+        consultaPendiente=true;decir('Tomo como tope '+dinero(perfil.limite)+'. ¿Es para ti o vienen varias personas? ¿Qué te gustaría disfrutar?');return true;
+      }
+      var pide=!!cambio||motivo&&(!anterior||consultaPendiente)||n&&consultaPendiente||perfil.limite&&otraIdea(q);
+      if(!pide||!perfil.personas&&!baseActual()||especifico||restringida||sinExtras||preparandoCierre)return false;
+      consultaPendiente=false;
+      return proponerPlan(q);
+    }
+    function baseActual(){return total().n>0;}
+    function proponerPlan(q){
+      var base=activos(), lista=validos(todos().map(x=>x.k),base).filter(it=>opcionPermitida(it)&&!vistasChat.has(grupoIdea(it))&&!/infantil|nino|pediatr/.test(normal(it.categoria||it.catMostrar)));
+      var plan=[], n=perfil.personas||1;
+      var titulo=({pareja:'Una pausa en pareja',familia:'Tiempo en familia',celebrar:'Un día para celebrar',relax:'Un respiro para ti'})[perfil.motivo]||'Tu momento en Aguamiel';
+      var tope=perfil.limite?' Tu límite total es '+dinero(perfil.limite)+'.':'';
+      function buscarUno(re,min){
+        var a=lista.filter(it=>re.test(familia(it))&&(!min||duracion(it)===min)&&cabe(plan.concat(it))&&!plan.some(x=>grupoIdea(x)===grupoIdea(it)));
+        return a.length===1?a[0]:null;
+      }
+      if(base.length){
+        if(n>2||familiaMenor)return false;
+        var idea=alternativaChat(q,base);
+        if(idea&&opcionPermitida(porClave(idea.k))){
+          var extra=porClave(idea.k);sugeridos=[idea.k];recordarIdea(extra);propuestasChat.add(idea.k);
+          decir(idea.texto+' Con esa opción quedarías en '+dinero(proyectar([extra]))+'.'+tope);return true;
+        }
+      }else if(n>1||familiaMenor){
+        var grupo=lista.filter(it=>esPaquete(it)&&(
+          n===2&&(perfil.motivo==='familia'||familiaMenor)?/madre e hija/.test(familia(it))&&/madre e hija|mi (hija|mama)/.test(q):
+          n===2&&perfil.motivo!=='familia'&&!familiaMenor?(it.paraDos||normal(it.categoria)==='pareja'&&/2\s*[×x]/.test(it.detalle||''))&&/pareja|dia de dos|momentos para 2|aniversario/.test(familia(it)):
+          n===4&&!familiaMenor&&/para 4\b/.test(familia(it))));
+        grupo.sort((a,b)=>Number(familia(b)==='dia de dos')-Number(familia(a)==='dia de dos')||a.precio-b.precio);
+        if(grupo.length)plan=[grupo[0]];
+        else{
+          decir('Para '+n+' personas prefiero confirmar una propuesta adecuada para todo el grupo.'+tope+' ¿Qué edades tienen los invitados y qué actividades les gustaría compartir? En «¿Vienen en grupo?» puedes consultar opciones grupales.');return true;
+        }
+      }else{
+        var cumple=perfil.motivo==='celebrar'&&buscarUno(/^serenity birthday$/);
+        var principal=cumple||buscarUno(/^masaje relajante$/,60)||buscarUno(/^masaje relajante$/,45)||buscarUno(/^masaje antiestres$/,20)||buscarUno(/^hidroterapia con hidromasajes$/,15);
+        if(principal)plan.push(principal);
+        if(principal&&!esPaquete(principal)){
+          var piel=buscarUno(/^exfoliacion con coco$/);
+          if(piel)plan.push(piel);
+          var bebida=buscarUno(/^coco frio$/)||buscarUno(/^jamaica longe fria$/);
+          if(bebida)plan.push(bebida);
+        }
+      }
+      if(!plan.length){decir('No encuentro otra combinación adecuada con lo que elegiste.'+tope+' ¿Quieres revisar los productos o cambiar el presupuesto?');return true;}
+      sugeridos=plan.map(it=>it.k);plan.forEach(it=>{recordarIdea(it);propuestasChat.add(it.k);});
+      decir(titulo+'\n'+plan.map(it=>'• '+nombre(it)+' · '+dinero(it.precio)).join('\n')+'\nSi eliges todo, serían '+dinero(proyectar(plan))+'.'+tope+' Marca lo que te guste y aplica los cambios.');return true;
+    }
+    var diaAgotado='';
+    function diaChat(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Caracas',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
+    function resolverFallo(error,t){
+      var limite=/limite diario/.test(normal(error&&error.message||error));
+      if(limite){
+        diaAgotado=diaChat();
+        decir('Se alcanzó el límite diario del asistente. Puedes seguir eligiendo, revisar tu total y continuar con la reserva. Para atención personal, toca Dudas.');
+        if(otraIdea(normal(t))&&baseActual()&&!restringida&&!sinExtras&&!opcionPendiente()&&!marcados.size)proponerPlan(normal(t));
+      }else{
+        decir('No logré conectarme. Tu selección sigue aquí. Prueba otra vez o escribe «qué llevo» para revisar el total.');
+        if(!campo.value)campo.value=t;
+      }
+      pintarOpciones();
+    }
+    function cierreChat(){
+      sugeridos=[];sinExtras=true;consultaEvento=false;editando=false;
+      if(!total().n){decir('Antes de continuar, elige al menos un producto para tu visita.');pintarOpciones();return;}
+      if(opcionPendiente()){cierrePendiente=true;decir('Solo falta elegir las opciones de '+opcionPendiente().plato+'. Después podrás elegir el pago.');pintarOpciones();return;}
+      cierrePendiente=false;
+      if(vigilarTope()){decir('Llevas '+saldoActual()+'.'+vigilarTope());pintarOpciones();return;}
+      preparandoCierre=true;
+      var motivo=({pareja:'en pareja',relax:'de relajación',familia:'en familia',celebrar:'de celebración'})[perfil.motivo];
+      decir('Tu experiencia'+(motivo?' '+motivo:'')+' suma '+saldoActual()+'. Elige cómo prefieres pagar, con 50 % de abono o el 100 %. Administración confirma tu reserva al verificar disponibilidad y pago.');
+      pintarOpciones();var banda=panel.querySelector('.cp-bandeja');banda.scrollTop=banda.scrollHeight;mirarFinal();
+    }
+    // El piloto y las páginas sin una visita pública válida no aportan estadísticas.
+    var eventosChat=new Map(), relojChat=0;
+    function medirChat(tipo,lista){
+      if(!explorandoReserva()||demoCatalogo||typeof pruebaExterna!=='undefined')return;
+      var visita;
+      try{visita=JSON.parse(localStorage.getItem('aguamiel_visita_publica'));}catch(e){}
+      if(!visita||!visita.ok||!/^[a-f0-9]{32}$/.test(visita.id))return;
+      lista.forEach(function(k){
+        if(!porClave(k))return;
+        var prev=respuestasChat.get(k)||0, estado=prev|tipo;
+        if(prev===estado)return;
+        respuestasChat.set(k,estado);eventosChat.set(k,estado);
+      });
+      if(!eventosChat.size||relojChat)return;
+      relojChat=setTimeout(function enviarContadores(){
+        relojChat=0;
+        var lote=Array.from(eventosChat.entries()).slice(0,12);
+        lote.forEach(par=>eventosChat.delete(par[0]));
+        AG.srv('registrarIdeasCatalogo',visita.id,lote).catch(function(){});
+        if(eventosChat.size)relojChat=setTimeout(enviarContadores,650);
+      },550);
+    }
+    function rechazarIdeas(){
+      medirChat(5,nuevasOpciones().map(it=>it.k).filter(k=>propuestasChat.has(k)));
+      sinExtras=true;sugeridos=[];marcados.clear();
+    }
+    function aceptarIdeas(items){
+      var claves=items.map(it=>it.k).filter(k=>propuestasChat.has(k));
+      claves.forEach(k=>marcadasChat.add(k));medirChat(3,claves);
+    }
+    atribucionChat=function(){return activos().filter(it=>marcadasChat.has(it.k)).map(it=>it.k).slice(0,60);};
     function grupoIdea(it){
       var f=familia(it);
       return /^(frappe|nestea|exfoliacion|cafe|pollo al barril|pastelitos|variadito)\b/.test(f)?f.split(' ')[0]:f;
@@ -2910,7 +3083,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     }
     // Si la IA insiste, solo elegir de la oferta disponible. Omitir combinaciones ambiguas o restringidas.
     function alternativaChat(q,base){
-      if(!base.length||sinExtras||conRestricciones||opcionPendiente()||marcados.size)return null;
+      if(!base.length||sinExtras||preparandoCierre||restringida||familiaMenor||conRestricciones&&!perfil.limite||opcionPendiente()||marcados.size)return null;
       var comida=comidasEnSeleccion().size||base.some(it=>!esPaquete(it)&&!esTerapia(it)&&!esBebida(it));
       function esBebida(it){return /bebida/.test(normal(it.categoria||it.catMostrar));}
       var bebida=base.some(esBebida), ultima=porClave(Array.from(vistasChat.values()).pop());
@@ -2924,7 +3097,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       else if(/\b(comida|comer|pic(ar|oteo)|pasapalos?|aperitivo|bocado)\b/.test(q))orden=[bocados];
       else if(/\b(spa|servicios?|relajarme|relajacion)\b/.test(q))orden=[spa];
       var usados=new Set(base.map(grupoIdea));
-      var opciones=validos(todos().map(x=>x.k),base).filter(it=>!esPaquete(it)&&!vistasChat.has(grupoIdea(it))&&!usados.has(grupoIdea(it))&&
+      var opciones=validos(todos().map(x=>x.k),base).filter(it=>opcionPermitida(it)&&!esPaquete(it)&&!vistasChat.has(grupoIdea(it))&&!usados.has(grupoIdea(it))&&
         !/infantil|nino|pediatr/.test(normal(it.categoria||it.catMostrar))&&!base.some(p=>enPaquete(it,p)));
       for(var grupo of orden){
         for(var clave of grupo){
@@ -2938,7 +3111,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       return null;
     }
     function responderChat(r,t){
-      var texto=String(typeof r==='string'?r:r.texto).trim(),q=normal(t),base=activos();
+      var texto=String(typeof r==='string'?r:r.texto).replace(/\*\*([^*\n]+)\*\*/g,'$1').trim(),q=normal(t),base=activos();
       var solicitados=buscar(t), peticion=new Set(solicitados);
       var pideIdea=otraIdea(q), especifica=peticion.size>0;
       if(!pideIdea&&!especifica){
@@ -2950,15 +3123,25 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       var repite=it=>!peticion.has(it.k)&&!retomar&&(vistasChat.has(grupoIdea(it))||usados.has(grupoIdea(it))||yaElegido(it,base));
       var claves=buscar(texto), detectados=claves.map(porClave).filter(Boolean);
       var insistencia=detectados.some(it=>repite(it)&&!yaElegido(it,base));
-      var opciones=validos(claves,base).filter(it=>!repite(it));
+      var opciones=validos(claves,base).filter(it=>!repite(it)&&opcionPermitida(it));
       var referencia=/\b(resum\w*|total|cuanto suma|que llevo|que tengo|seleccion activa|incluye)\b/.test(q);
       var venta=/\b(sugiero|recomiendo|podrias|te ofrezco|te gustaria|puedes (sumar|agregar|anadir|complementar)|opcional|como extra)\b/;
       // No confundir la descripción de un producto solicitado o del paquete activo con otra oferta.
-      var soloOtra=pideIdea&&!especifica&&!referencia&&(base.length||vistasChat.size);
+      var soloOtra=!sinExtras&&!preparandoCierre&&pideIdea&&!especifica&&!referencia&&(base.length||vistasChat.size);
       var traeElegidos=detectados.some(it=>yaElegido(it,base));
       var ofertaDuplicada=traeElegidos&&venta.test(normal(texto))&&!/\b(incluye|ya tienes)\b/.test(normal(texto));
       var preguntaAbierta=/\b(que mas|otra opcion|otra idea|algo mas|otra bebida|otro servicio|otra alternativa|algo diferente)\b/.test(q);
       var sinProducto=!detectados.length&&preguntaAbierta&&vistasChat.size&&!conRestricciones&&!/\b(no hay|no tenemos|no disponemos|prefieres|presupuesto)\b/.test(normal(texto));
+      var candidatas=validos(claves,base);
+      if(perfil.limite&&candidatas.length&&!cabe(candidatas)){
+        if(especifica&&/\b(incluye|que es|que trae|cuanto cuesta|que precio|cuanto dura)\b/.test(q)){
+          var detalles=texto.split(/\n{2,}/).filter(parrafo=>!venta.test(normal(parrafo))&&buscar(parrafo).some(k=>peticion.has(k)));
+          if(detalles.length)decir(detalles.join('\n'));
+        }
+        sugeridos=[];decir('Esa combinación superaría tu presupuesto de '+dinero(perfil.limite)+'. Llevas '+saldoActual()+'.');
+        if(!especifica&&!sinExtras&&!restringida&&!preparandoCierre&&base.length)proponerPlan(q);
+        return;
+      }
       if(soloOtra&&(insistencia||sinProducto||(traeElegidos&&!opciones.length)||(ofertaDuplicada&&opciones.length===1))){
         var alternativa=opciones.length?opciones[0]:null;
         var idea=alternativa?{k:alternativa.k,texto:'Otra opción para tu visita es '+nombre(alternativa)+' por '+dinero(alternativa.precio)+'.'}:alternativaChat(q,base);
@@ -2970,13 +3153,14 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
           if(!items.length||items.some(it=>peticion.has(it.k)))return true;
           if(items.every(it=>repite(it)&&!yaElegido(it,base))&&!referencia)return false;
           if(!venta.test(normal(parrafo)))return true;
+          if(preparandoCierre||cierrePendiente)return false;
           if(items.some(it=>yaElegido(it,base))&&/\b(total|incluye|seleccion|subtotal)\b/.test(normal(parrafo)))return true;
           return !sinExtras&&!items.some(repite);
         }).join('\n\n');
-        opciones=validos(buscar(texto),base).filter(it=>!repite(it)&&(!sinExtras||peticion.has(it.k)));
+        opciones=validos(buscar(texto),base).filter(it=>!repite(it)&&opcionPermitida(it)&&(!(sinExtras||preparandoCierre)||peticion.has(it.k)));
       }
       sugeridos=Array.from(new Set(opciones.map(it=>it.k).concat(solicitados))).slice(0,12);
-      nuevasOpciones().forEach(recordarIdea);
+      nuevasOpciones().forEach(it=>{recordarIdea(it);if(!peticion.has(it.k))propuestasChat.add(it.k);});
       if(!texto)texto='Puedes revisar tu selección o preguntarme por una opción concreta del catálogo.';
       decir(texto);
       historial.push({role:'user',text:t},{role:'model',text:texto});historial=historial.slice(-8);
@@ -2986,7 +3170,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     }
     function nuevasOpciones(){
       var base=activos(), elegidos=validos(Array.from(marcados),base);
-      var resto=validos(sugeridos,base.concat(elegidos));
+      var resto=validos(sugeridos,base.concat(elegidos)).filter(it=>opcionPermitida(it)&&cabe(elegidos.concat(it)));
       // Los componentes del paquete ofrecido no son ofertas de pago adicionales.
       return elegidos.concat(resto.filter(it=>!resto.some(p=>enPaquete(it,p))));
     }
@@ -3007,11 +3191,13 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     function aplicar(){
       if(!marcados.size||enviado||enviando)return;
       var agregar=validos(Array.from(marcados),activos());
+      if(!cabe(agregar)){marcados.clear();decir('Los cambios superan tu presupuesto. Conservé tu selección.');pintarOpciones();return;}
       if(firmaChat()!==anteriorMarca||agregar.length!==marcados.size||agregar.some(it=>agregar.some(p=>enPaquete(it,p)))){
         marcados.clear();decir('Tu selección cambió. Revisa las opciones para evitar repetir un servicio.');pintarOpciones();return;
       }
       marcados.clear();editando=false;
       guardarCampos();
+      aceptarIdeas(agregar);
       agregar.forEach(function(it){var l=lineasDe(it.k)[0];l.opciones=[];l.cantidad=1;});
       sugeridos=nuevasOpciones().map(it=>it.k);
       pintar();
@@ -3022,6 +3208,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       propuestas.replaceChildren();
       propuestas.hidden=editando||!!pendiente||!lista.length;
       if(!propuestas.hidden){
+        if(panel.open)medirChat(1,lista.map(it=>it.k).filter(k=>propuestasChat.has(k)));
         var guia=document.createElement('small');
         guia.textContent=total().n?'Opcionales · Marca lo que quieras sumar':'Marca lo que quieres para tu visita';
         propuestas.appendChild(guia);
@@ -3072,7 +3259,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
           var b=document.createElement('button');
           b.type='button';
           b.textContent=v;
-          b.onclick=function(){pendiente.elegir(v);decir(pendiente.plato+' · '+v);pintarOpciones();};
+          b.onclick=function(){pendiente.elegir(v);decir(pendiente.plato+' · '+v);if(cierrePendiente&&!opcionPendiente())cierreChat();else pintarOpciones();};
           elecciones.appendChild(b);
         });
         contornos.scrollTop=0;
@@ -3094,6 +3281,12 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
         [-1,1].forEach(function(delta){
           var b=botonChat(delta>0?'+':'−','',function(){
             if(!fila.isConnected||enviando||enviado)return;
+            if(delta>0&&perfil.limite){
+              var prevision=totalDeLineas(lineas.map(x=>x===l?Object.assign({},x,{cantidad:x.cantidad+1}):x));
+              if(Math.round(importeConMetodo(prevision.t)*100)>Math.round(perfil.limite*100)){
+                decir('Otra unidad superaría tu tope de '+dinero(perfil.limite)+'. Puedes indicar un presupuesto nuevo si quieres ampliarlo.');mirarFinal();return;
+              }
+            }
             var antes=firmaChat();
             cambiar(l.lid,delta);
             if(firmaChat()===antes)return;
@@ -3132,6 +3325,8 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     // Al editar en el catálogo también se actualiza el chat abierto.
     alCambiarCatalogo=function(){
       if(ultimaFirma!==firmaChat()){
+        marcadasChat.forEach(k=>{if(!lineas.some(l=>l.k===k&&l.cantidad>0))marcadasChat.delete(k);});
+        if(!total().n){preparandoCierre=false;cierrePendiente=false;}
         if(!panel.open){marcados.clear();return;}
         if(WZ&&wzPasos()[wzPaso]==='resumen'){
           var r=document.getElementById('ag-wz-res');
@@ -3247,6 +3442,8 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
         }
         nuevos.push(it);
       });
+      if(!cabe(nuevos)){decir('Con ese cambio serían '+dinero(proyectar(nuevos))+'. Tu tope es '+dinero(perfil.limite)+'. Mantengo tu selección actual.');return true;}
+      aceptarIdeas(nuevos);
       nuevos.forEach(function(it){var l=lineasDe(it.k)[0];if(!l.cantidad && l.opciones.length){l.opciones=[];pintar();}cambiar(l.lid,1);});
       editando=false;sugeridos=[];
       if(opcionPendiente())campo.blur();
@@ -3256,7 +3453,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       cambiosAplicados(nuevos.length?'Tu selección está al día.':'Conservé las cantidades.');
       return true;
     }
-    decir('¡Hola! Soy el asistente virtual de Aguamiel. ¿Qué te gustaría disfrutar? Si ya elegiste algo, puedes preguntarme «¿Qué llevo?».');
+    decir('¡Hola! Soy el asistente de Aguamiel. ¿Te apetece descansar, celebrar o compartir en pareja o en familia? Si me dices cuántos vienen y tu presupuesto, te ayudo a elegir.');
     panel.addEventListener('toggle',function(){if(panel.open){editando=false;pintarOpciones();mirarFinal();}else campo.blur();});
     function ajustar(){var v=window.visualViewport;if(!v)return;panel.classList.toggle('cp-corto',v.height<470);if(panel.open&&log.scrollHeight-log.clientHeight-log.scrollTop<25)mirarFinal();panel.style.setProperty('--cp-alto',Math.max(105,v.height-(v.height<470?60:74))+'px');panel.style.setProperty('--cp-base',Math.max(8,window.innerHeight-v.height-v.offsetTop+8)+'px');}
     ajustar();if(window.visualViewport){visualViewport.addEventListener('resize',ajustar);visualViewport.addEventListener('scroll',ajustar);}
@@ -3273,25 +3470,35 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       if(/\b(?:musica|dj)\b/.test(intencion) && /\b(?:evento|fiesta|boda)\b/.test(intencion)){
         consultaEvento=true;var dudas=document.getElementById('ag-dudas');if(dudas)dudas.onclick=function(){window.open(enlaceVentas(datos.waDudas,consultaMusicaEvento),'_blank','noopener');};decir('Ventas puede cotizar la música para todo el evento. Puedes abrir el mensaje en WhatsApp y revisarlo antes de enviarlo.');pintarCierre();return;
       }
-      if(/^(?:si[, ]+)?(?:quiero reservar|deseo reservar|como reservo|confirmo(?: mi seleccion)?|quiero concretar|continuar con mi reserva)[.!?]*$/.test(intencion)){
-        sugeridos=[];pintarOpciones();
-        if(!total().n || opcionPendiente()){decir('Completa tu selección y las opciones pendientes para preparar tu reserva.');return;}
-        preparandoCierre=true;decir('¿Cómo prefieres pagar? Puedes abonar el 50 % por adelantado y pagar el resto el día del disfrute, o pagar el 100 %.');pintarCierre();var banda=panel.querySelector('.cp-bandeja');banda.scrollTop=banda.scrollHeight;mirarFinal();return;
+      var finaliza=/^(?:si[, ]+)?(?:(?:ya )?(?:quiero|deseo|vamos a|me gustaria) (?:reservar|concretar|pagar|abonar|cerrar|finalizar|confirmar)(?: (?:ya|mi reserva|mi compra|mi pedido|el pago|el (?:50|100)\s*%))?|como (?:reservo|pago|te pago)|confirmo(?: mi seleccion)?|me quedo con (?:eso|esto|esa opcion)|list[oa](?:,? (?:para reservar|quiero reservar))?|continuar con mi reserva|reservemos|cerramos|voy a (?:pagar|abonar)(?: el (?:50|100)\s*%)?)[.!? ]*$/.test(intencion.replace(/^[¿¡]+/,''));
+      if(finaliza){
+        if(marcados.size){decir('Antes de elegir el pago, aplica tus cambios o descártalos con la ×.');pintarOpciones();return;}
+        var porcentaje=intencion.match(/\b(50|100)\s*%/);if(porcentaje)porcentajePago=porcentaje[1];
+        cierreChat();return;
       }
       if(/^[¡¿ ]*(?:no[, ]*gracias|no (?:quiero|deseo) (?:nada mas|extras|mas sugerencias)|sin extras|asi esta bien|nada mas)[.!? ]*$/.test(intencion)){
-        sinExtras=true;sugeridos=[];marcados.clear();decir('De acuerdo. Conservo tu selección tal como está.');pintarOpciones();return;
+        rechazarIdeas();decir('De acuerdo. Conservo tu selección tal como está.');pintarOpciones();return;
       }
-      if(otraIdea(intencion))sinExtras=false;
+      if(otraIdea(intencion)&&!preparandoCierre&&!cierrePendiente)sinExtras=false;
       if(/\b(alerg\w*|intoler\w*|vegano|vegana|vegetarian\w*|sin (?:azucar|lactosa|gluten|carne|alcohol|cafeina)|evitar|restric\w*|presupuesto|limite|hasta \d+|menos de|maximo|no quiero|no deseo|no me gusta)\b|\$/.test(intencion))conRestricciones=true;
       sugeridos=[];
-      if(consultaRapida(intencion)||pedidoDirecto(t)){pintarOpciones();mirarFinal();return;}
+      if(consultaRapida(intencion)){pintarOpciones();mirarFinal();return;}
+      if(/\b(?:\d[\s.-]*){8,}|[\w.+-]+@[\w.-]+\.[a-z]{2,}|\b(?:cedula|mi clave|mi diagnostico|historia clinica|mi tarjeta)\b/.test(intencion)){
+        decir('Para cuidar tu privacidad, deja los datos de contacto para el formulario final. Si necesitas atención personal, usa el botón Dudas.');pintarOpciones();return;
+      }
+      if(pedidoDirecto(t)){if(cierrePendiente&&!opcionPendiente())cierreChat();else pintarOpciones();mirarFinal();return;}
+      if(entenderPerfil(intencion)){pintarOpciones();mirarFinal();return;}
+      if((preparandoCierre||cierrePendiente||sinExtras)&&otraIdea(intencion)&&!buscar(t).length){
+        decir('Tu selección sigue en '+saldoActual()+'. Si quieres cambiarla, dime qué producto te interesa o abre «Ver mi selección».');pintarOpciones();return;
+      }
+      if(diaAgotado&&diaAgotado===diaChat()){resolverFallo('límite diario',t);return;}
       var seleccionChat=datosSeleccion(), firmaPregunta=firmaChat();
       var espera=document.createElement('p');espera.className='cp-espera';espera.textContent='Aguamiel está escribiendo…';log.appendChild(espera);mirarFinal();
       pintarOpciones();boton.disabled=true;boton.textContent='…';
       function terminar(){espera.remove();boton.disabled=false;mirarFinal();boton.textContent='Enviar';}
-      AG.srv('conversarCatalogoPrueba',{historial:historial.slice(-8),texto:t,publico:true,seleccion:seleccionChat,sugerenciasPrevias:clavesVistas()}).then(function(r){terminar();if(firmaChat()!==firmaPregunta){decir('Tu selección cambió mientras respondía. El total actualizado es '+saldoActual()+'.');pintarOpciones();return;}
+      AG.srv('conversarCatalogoPrueba',{historial:historial.slice(-8),texto:t,publico:true,seleccion:seleccionChat,sugerenciasPrevias:clavesVistas(),preferencias:perfilActual()}).then(function(r){terminar();if(firmaChat()!==firmaPregunta){decir('Tu selección cambió mientras respondía. El total actualizado es '+saldoActual()+'.');pintarOpciones();return;}
         responderChat(r,t);
-        pintarOpciones();panel.querySelector('.cp-bandeja').scrollTop=0;},function(){terminar();decir('No logré conectarme. Tu selección sigue aquí. Prueba otra vez o escribe «qué llevo» para revisar el total.');if(!campo.value)campo.value=t;});
+        pintarOpciones();panel.querySelector('.cp-bandeja').scrollTop=0;},function(error){terminar();if(firmaChat()===firmaPregunta)resolverFallo(error,t);});
     };
   }
   function cargar(){
