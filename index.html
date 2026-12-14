@@ -1108,6 +1108,12 @@ setTimeout(function(){
   // Datos del médico de turno que se imprimen en todos los documentos (ficha e informe).
   const MEDICO_TURNO_HTML = '<strong>Dr. César Zamora</strong><br><span style="font-size:10px">Médico especialista en salud ocupacional</span><br><span style="font-size:10px">C.I. 13.475.931 · MPPS 100.500 · CMM 3686</span>';
 
+  // El fragmento identifica el presupuesto. La vista previa pertenece a la consulta de la URL.
+  function enlaceVistaPrevia(url){
+    var u = new URL(url);
+    u.searchParams.set('previa', '1');
+    return u.href;
+  }
   function esc(s){ return (s==null?'':String(s)).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   // 🗂️ v362: piezas de los menús de tarjetas. it = { at:'atributos del botón', e:'emoji', t:'nombre', sb:'ayuda', c:[colorFuerte, colorSuave], n:globito }.
   function mnHero(tit, sub, stats){ return `<div class="mn-hero"><div class="mn-ht">${tit}</div>${sub ? `<div class="mn-hs">${sub}</div>` : ''}${stats && stats.length ? `<div class="mn-sts">${stats.map(s=>`<div class="mn-st" style="color:${s[2][0]};background:${s[2][1]}"><b>${s[0]}</b>${s[1]}</div>`).join('')}</div>` : ''}</div>`; }
@@ -1838,7 +1844,7 @@ setTimeout(function(){
   // ---------- Registro silencioso de fallos ----------
   // Cuando algo falla, se congela la pantalla o el servidor tarda mucho, se anota (sin molestar) en la hoja
   // "ErroresApp" con el teléfono y la pantalla donde ocurrió. Sirve para encontrar y corregir el origen.
-  const FALLAS = { enviadas:0, ultimas:{}, version: 'v459' };
+  const FALLAS = { enviadas:0, ultimas:{}, version: 'v460' };
   function reportarFalla(tipo, err, extra){
     try{
       if(!state || !state.user || state.prueba || FALLAS.enviadas >= 12) return;
@@ -7300,7 +7306,7 @@ setTimeout(function(){
           <h3>✅ Enlace listo</h3>
           <p style="font-size:13.5px">Envíaselo a <strong>${esc(E.nombre)}</strong>. Cuando elija y envíe su pedido, te llegará el aviso y la orden aparecerá en <strong>En curso</strong> para que la revises.</p>
           <div id="en-wa"></div>
-          <p class="ag-muted" style="font-size:12px;margin-top:8px">Vence el ${esc(isoToDMY(String(r.vence).slice(0,10)))}. <a href="${esc(r.url)}&previa=1" target="_blank" rel="noopener">👁️ Ver cómo lo verá el cliente (sin avisar)</a></p>
+          <p class="ag-muted" style="font-size:12px;margin-top:8px">Vence el ${esc(isoToDMY(String(r.vence).slice(0,10)))}. <a href="${esc(enlaceVistaPrevia(r.url))}" target="_blank" rel="noopener">👁️ Ver cómo lo verá el cliente (sin avisar)</a></p>
         </div>`;
       waEnvioEditable(body.querySelector('#en-wa'), E.telefono, texto);
       body.querySelector('#en-volver').onclick = ()=>{ R.vista='lista'; R.enlace = null; render(); };
@@ -11585,6 +11591,7 @@ setTimeout(function(){
       'Aguamiel avisa cuando un pago coincide con otro ya registrado. Los abonos del paquete se registran en Pagos del programa.',
       'En Enlace público puedes ver las visitas y las solicitudes del día. Las visitas se cuentan sin pedir datos de contacto.' ] },
     { v:402, fecha:'26 nov', titulo:'Asistente de catálogo de prueba', puntos:['Ensaya desde Admin → Presupuestos → Enlace público.'] },
+    { v:460, fecha:'14 dic', titulo:'Bienvenida en enlaces anteriores', puntos:['Los enlaces antiguos de Google muestran <strong>Abrir mi catálogo</strong>. Los presupuestos conservan su código. Si hay una selección guardada en el navegador, aparece la opción de retomarla.'] },
     { v:459, fecha:'13 dic', titulo:'Respuestas centradas en la consulta', puntos:['El asistente omite detalles de ambientación cuando el cliente no los pide. Las solicitudes de música para eventos completos se atienden con ventas.'] },
     { v:458, fecha:'13 dic', titulo:'Mantenimiento y protección de respaldos', puntos:['La app reutiliza la pantalla de entrada al abrir distintos enlaces y conserva las cachés de otras aplicaciones.','El asistente distingue mejor las opciones de exfoliación. Mejoramos la comprobación de las copias de respaldo.'] },
     { v:457, fecha:'13 dic', titulo:'Un asistente más claro para elegir', puntos:['El chat calcula precios con el catálogo, distingue el tiempo disponible y permite elegir una propuesta o cambiar la duración de un masaje.','En el chat se leen mejor los datos de pago y se puede pedir hablar con ventas sin completar una reserva.'] },
@@ -14904,7 +14911,7 @@ setTimeout(function(){
         <div class="ag-card" style="margin-top:10px">
           ${E.regaloPag ? `<p style="font-size:13.5px">Envíaselo a <strong>${esc(E.nombre)}</strong>. Verá su regalo (lo que incluye, sin precios; solo «regalo 100% pagado») y elegirá el día y la hora entre los que le diste. Al tocar «Reservar mi lugar» le aparece que su lugar quedó reservado, con día, hora y duración. A ti te llega el aviso y la fecha queda anotada en el presupuesto <strong>${esc(base ? base.numero : '')}</strong>: conviértelo en reserva y asigna a los profesionales para bloquear ese horario.</p>` : `<p style="font-size:13.5px">Envíaselo a <strong>${esc(E.nombre)}</strong>. Cuando elija y lo envíe, te llega el aviso y ${base ? 'lo que elija se suma al presupuesto <strong>' + esc(base.numero) + '</strong>' : 'queda un <strong>presupuesto nuevo</strong> en 🧾 Presupuestos'} para que lo revises, se lo mandes y lo conviertas en reserva cuando abone.</p>`}
           <div id="ce-wa"></div>
-          <p class="ag-muted" style="font-size:12px;margin-top:8px">Vence el ${esc(isoToDMY(String(r.vence).slice(0,10)))}. <a href="${esc(r.url)}&previa=1" target="_blank" rel="noopener">👁️ Ver cómo lo verá el cliente (sin avisar)</a></p>
+          <p class="ag-muted" style="font-size:12px;margin-top:8px">Vence el ${esc(isoToDMY(String(r.vence).slice(0,10)))}. <a href="${esc(enlaceVistaPrevia(r.url))}" target="_blank" rel="noopener">👁️ Ver cómo lo verá el cliente (sin avisar)</a></p>
         </div>`;
       waEnvioEditable(body.querySelector('#ce-wa'), E.telefono, texto);
       body.querySelector('#ce-volver').onclick = volver;
@@ -19097,7 +19104,7 @@ setTimeout(function(){
       ${D.esperando.length ? D.esperando.map(x=>`<div class="ag-card" style="margin-top:10px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap"><div><strong>${esc(x.clienteNombre)}</strong>${x.evento ? ' · ' + esc(x.evento) : ''}</div>${badge(x.tipo)}</div>
         <div style="font-size:13px;margin-top:4px">${x.vecesAbierto ? '👀 Ya lo abrió' + (x.vecesAbierto > 1 ? ' (' + x.vecesAbierto + ' veces)' : '') + ', pero aún no envía nada' : '⚪ Todavía no lo ha abierto'}</div>
         <div class="ag-muted" style="font-size:12px">Enviado el ${esc(isoToDMY(String(x.creado).slice(0, 10)))} · vence el ${esc(isoToDMY(String(x.vence).slice(0, 10)))}</div>
-        <div class="ag-row" style="margin-top:8px;gap:6px;flex-wrap:wrap"><button class="ag-btn sm ghost" data-sl-copiar="${esc(x.url)}">📋 Copiar enlace</button><a class="ag-btn sm ghost" href="${esc(x.url)}&previa=1" target="_blank" rel="noopener" style="text-decoration:none">👁️ Ver como cliente (sin avisar)</a></div></div>`).join('') : '<p class="ag-empty">No hay enlaces esperando respuesta.</p>'}
+        <div class="ag-row" style="margin-top:8px;gap:6px;flex-wrap:wrap"><button class="ag-btn sm ghost" data-sl-copiar="${esc(x.url)}">📋 Copiar enlace</button><a class="ag-btn sm ghost" href="${esc(enlaceVistaPrevia(x.url))}" target="_blank" rel="noopener" style="text-decoration:none">👁️ Ver como cliente (sin avisar)</a></div></div>`).join('') : '<p class="ag-empty">No hay enlaces esperando respuesta.</p>'}
       ${D.atendidas.length ? `<div class="ag-sec-h" style="margin-top:16px">✅ Ya convertidas en reserva (últimas ${D.atendidas.length})</div>${D.atendidas.map(x=>tarjeta(x, true)).join('')}` : ''}`;
     cont.querySelector('#sl-recargar').onclick = ()=>{ S.datos = null; render(); };
     cont.querySelectorAll('[data-sl-abrir]').forEach(b=>b.onclick = ()=>{
