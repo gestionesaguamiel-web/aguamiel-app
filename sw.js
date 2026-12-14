@@ -1,26 +1,54 @@
-// Generado para la v457. Pantallas guardadas en el teléfono para abrir sin señal.
+// Generado para la v458. Pantallas guardadas en el teléfono para abrir sin señal.
 // v342: con señal débil la app ya no espera a la red para abrir: a los 3 s usa lo guardado (y lo nuevo queda listo para la próxima vez).
 // v344: al instalar una versión nueva y al pedir las pantallas se salta la copia del navegador (antes podía guardar la versión anterior hasta 10 min).
 // Las letras de Google se guardan también, para que sin señal la app se vea igual.
-const CACHE = 'aguamiel-v457', BASE = ['./', 'index.html', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png'];
+const CACHE = 'aguamiel-v458', BASE = ['./', 'index.html', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png'];
 const FUENTES = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
+const VERSION_AGUAMIEL = /^aguamiel-v\d+$/;
+const RAIZ = new URL(self.registration.scope).pathname;
 self.addEventListener('install', e=>{ e.waitUntil(caches.open(CACHE).then(c=>c.addAll(BASE.map(u=>new Request(u, { cache:'reload' })))).then(()=>self.skipWaiting())); });
-self.addEventListener('activate', e=>{ e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k !== CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())); });
+// Cache Storage es común a todas las aplicaciones del dominio, incluso con ámbitos distintos.
+self.addEventListener('activate', e=>{
+  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE && VERSION_AGUAMIEL.test(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
+});
+function recuperar(clave, nav){
+  return caches.open(CACHE).then(async c=>{
+    const r = await c.match(clave, {ignoreSearch:nav});
+    return r || (nav ? c.match('index.html') : null);
+  }).catch(()=>null);
+}
+function conservar(clave, r){
+  if(!r || (!r.ok && r.type!=='opaque') || r.status===206) return;
+  const copia = r.clone();
+  return caches.open(CACHE).then(c=>c.put(clave,copia));
+}
 self.addEventListener('fetch', e=>{
-  const u = new URL(e.request.url);
   if(e.request.method !== 'GET') return;
+  const u = new URL(e.request.url);
   if(FUENTES.test(e.request.url)){
-    e.respondWith(caches.match(e.request).then(r=>r || fetch(e.request).then(x=>{ if(x && (x.ok || x.type === 'opaque')){ const c = x.clone(); caches.open(CACHE).then(k=>k.put(e.request, c)); } return x; })));
+    const fuente = recuperar(e.request, false).then(async anterior=>{
+      if(anterior) return {respuesta:anterior};
+      const respuesta = await fetch(e.request);
+      return {respuesta, escritura:conservar(e.request,respuesta)};
+    });
+    e.respondWith(fuente.then(x=>x.respuesta));
+    e.waitUntil(fuente.then(x=>x.escritura).catch(()=>{}));
     return;
   }
-  if(u.origin !== self.location.origin) return;
+  if(u.origin !== self.location.origin || !u.pathname.startsWith(RAIZ)) return;
   const nav = e.request.mode === 'navigate';
+  // La URL y sus parámetros siguen llegando al navegador y a la red. Solo se normaliza la clave de la pantalla de entrada.
+  const entrada = nav && (u.pathname===RAIZ || u.pathname===RAIZ+'index.html');
+  const clave = entrada ? u.origin+u.pathname : e.request;
+  const red = fetch(nav ? new Request(e.request.url, { cache:'no-cache', credentials:'same-origin' }) : e.request);
+  // Incluso si ya se respondió desde la copia local, dejar terminar la actualización en segundo plano.
+  e.waitUntil(red.then(r=>conservar(clave,r)).catch(()=>{}));
   e.respondWith(new Promise(listo=>{
     let hecho = false;
     const dar = r=>{ if(!hecho && r){ hecho = true; listo(r); return true; } return false; };
-    const guardado = ()=>caches.match(e.request, { ignoreSearch:nav }).then(r=>r || (nav ? caches.match('index.html') : null));
+    const guardado = ()=>recuperar(clave, nav);
     const t = setTimeout(()=>{ guardado().then(dar); }, 3000);
-    fetch(nav ? new Request(e.request.url, { cache:'no-cache', credentials:'same-origin' }) : e.request).then(r=>{ if(r && r.ok){ const c = r.clone(); caches.open(CACHE).then(k=>k.put(e.request, c)); } clearTimeout(t); if(!dar(r)) return; })
+    red.then(r=>{ clearTimeout(t); dar(r); })
       .catch(()=>{ clearTimeout(t); guardado().then(r=>{ if(!dar(r)) dar(Response.error()); }); });
   }));
 });

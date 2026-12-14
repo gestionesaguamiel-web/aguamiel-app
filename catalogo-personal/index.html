@@ -3513,6 +3513,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       var ok=frase.match(/^(?:si )?(?:(?:agrega(?:me|lo|los|la|las)?|anade(?:me|lo|los|la|las)?|incluye(?:me|lo|los|la|las)?|quiero) )?(todo|todo el plan|las dos|los dos|ambas|ambos|(?:solo )?(?:la |el )?(primera?|primer[oa]|segund[ao]|tercer[ao]))(?: por favor)?$/);
       var una=/^(?:si )?(?:agregalo|agregala|anadelo|anadela|agregalas|agregalos|incluyelo|incluyela|si quiero esa)(?: por favor)?$/.test(frase);
       if(!ok&&!una)return false;
+      if(/^(?:solo )?(?:el |la )?(?:primera?|primer[oa]|segund[ao]|tercer[ao])$/.test(frase)&&!vigente)return false;
       if(marcados.size){decir('Revisa lo marcado y toca «Aplicar cambios a mi reserva».');return true;}
       if(!lista.length){decir('No tengo una propuesta pendiente. ¿Qué quieres agregar a tu selección?');return true;}
       var indice=ok&&ok[2]?(/prim/.test(ok[2])?0:/seg/.test(ok[2])?1:2):-1;
@@ -3534,6 +3535,21 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       minutos+=lista.filter(esTerapia).reduce((s,it)=>s+minutosServicioChat(it),0);
       var margen=lista.some(it=>/piscina|hidro|jacuzzi|cabina|areas comunes/.test(familia(it)))?40:margenVisita();
       return Math.ceil((minutos+margen)/15)*15<=perfil.minutos;
+    }
+    // Una comparación de tratamientos con nombres parecidos no es un pedido ni una combinación.
+    function compararCocoChat(q){
+      if(!/\bexfoliacion\b/.test(q)||!/\bhidrataci[oó]n\b/.test(q)||!/\b(diferencia\w*|compara\w*|entre|o|cual)\b/.test(q))return false;
+      var spa=(datos.servicios||[]).filter(it=>!it.agotado&&it.disponible!==false&&it.precio>0);
+      var coco=spa.filter(it=>familia(it)==='exfoliacion con coco');
+      var combo=spa.filter(it=>/exfoliacion.*coco.*hidratacion.*chocolate/.test(familia(it)));
+      if(coco.length!==1||combo.length!==1)return false;
+      var alternativas=[coco[0],combo[0]];
+      var texto='La primera opción es una exfoliación con coco. La segunda añade hidratación con chocolate Vichy.\n'+listaPreciosChat(alternativas);
+      if(!spa.some(it=>/^hidratacion\b/.test(familia(it))))texto+='\nNo veo la hidratación sola en la oferta actual.';
+      sugeridos=validos(alternativas.map(it=>it.k),activos()).filter(opcionPermitida).map(it=>it.k);
+      if(sugeridos.length===2)texto+='\n¿Cuál te gustaría elegir?';
+      else if(!sugeridos.length)texto+='\nTu selección sigue igual.';
+      decir(texto);recordarPropuestaChat(false);return true;
     }
     function cotizarConsultaChat(q){
       if(!/\b(cuanto|precio|cuesta|cuestan|costo|vale|valor|tarifa|prefiero)\b/.test(q)||/\b(presupuesto|tope|maximo|dispongo|personas?|diferencia\w*|compara\w*)\b/.test(q))return false;
@@ -3564,6 +3580,12 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       var usados=new Set(base.map(grupoIdea));
       var repite=it=>!peticion.has(it.k)&&!retomar&&(vistasChat.has(grupoIdea(it))||usados.has(grupoIdea(it))||yaElegido(it,base));
       var claves=buscar(texto), detectados=claves.map(porClave).filter(Boolean);
+      // Descartar invitaciones que confundan los productos de cabina con platos.
+      if(detectados.some(esTerapia)&&!detectados.some(it=>(datos.menu||[]).includes(it))&&/\b(?:cocina|plato|pasapalo|comida|bebida|postre|menu)\b/.test(normal(texto))){
+        texto=texto.replace(/([.!?])\s+/g,'$1\n').split(/\n+/).filter(p=>!/\b(?:cocina|plato|pasapalo|comida|bebida|postre|menu)\b/.test(normal(p))).join('\n');
+        if(!texto)texto='Estos son tratamientos del spa. ¿Quieres que revisemos sus opciones?';
+        claves=buscar(texto);detectados=claves.map(porClave).filter(Boolean);
+      }
       var insistencia=detectados.some(it=>repite(it)&&!yaElegido(it,base));
       var opciones=validos(claves,base).filter(it=>!repite(it)&&opcionPermitida(it));
       var referencia=/\b(resum\w*|total|cuanto suma|que llevo|que tengo|seleccion activa|incluye)\b/.test(q);
@@ -3986,7 +4008,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       propuestaActual=null;sugeridos=[];
       if(consultaRapida(intencion)){pintarOpciones();mirarFinal();return;}
       if(pedidoDirecto(t)){if(cierrePendiente&&!opcionPendiente())cierreChat();else pintarOpciones();mirarFinal();return;}
-      if(cotizarConsultaChat(intencion)){pintarOpciones();mirarFinal();return;}
+      if(compararCocoChat(intencion)||cotizarConsultaChat(intencion)){pintarOpciones();mirarFinal();return;}
       if(entenderPerfil(intencion)){if(sugeridos.length)recordarPropuestaChat(true);pintarOpciones();mirarFinal();return;}
       if((preparandoCierre||cierrePendiente||sinExtras)&&otraIdea(intencion)&&!buscar(t).length){
         decir('Tu selección sigue en '+saldoActual()+'. Si quieres cambiarla, dime qué producto te interesa o abre «Ver mi selección».');pintarOpciones();return;

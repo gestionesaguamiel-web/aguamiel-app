@@ -1838,7 +1838,7 @@ setTimeout(function(){
   // ---------- Registro silencioso de fallos ----------
   // Cuando algo falla, se congela la pantalla o el servidor tarda mucho, se anota (sin molestar) en la hoja
   // "ErroresApp" con el teléfono y la pantalla donde ocurrió. Sirve para encontrar y corregir el origen.
-  const FALLAS = { enviadas:0, ultimas:{}, version: 'v457' };
+  const FALLAS = { enviadas:0, ultimas:{}, version: 'v458' };
   function reportarFalla(tipo, err, extra){
     try{
       if(!state || !state.user || state.prueba || FALLAS.enviadas >= 12) return;
@@ -11585,6 +11585,7 @@ setTimeout(function(){
       'Aguamiel avisa cuando un pago coincide con otro ya registrado. Los abonos del paquete se registran en Pagos del programa.',
       'En Enlace público puedes ver las visitas y las solicitudes del día. Las visitas se cuentan sin pedir datos de contacto.' ] },
     { v:402, fecha:'26 nov', titulo:'Asistente de catálogo de prueba', puntos:['Ensaya desde Admin → Presupuestos → Enlace público.'] },
+    { v:458, fecha:'13 dic', titulo:'Mantenimiento y protección de respaldos', puntos:['La app reutiliza la pantalla de entrada al abrir distintos enlaces y conserva las cachés de otras aplicaciones.','El asistente distingue mejor las opciones de exfoliación. Mejoramos la comprobación de las copias de respaldo.'] },
     { v:457, fecha:'13 dic', titulo:'Un asistente más claro para elegir', puntos:['El chat calcula precios con el catálogo, distingue el tiempo disponible y permite elegir una propuesta o cambiar la duración de un masaje.','En el chat se leen mejor los datos de pago y se puede pedir hablar con ventas sin completar una reserva.'] },
     { v:456, fecha:'13 dic', titulo:'Letra grande y pasos más claros', puntos:['Toca A+ para ampliar la letra. La preferencia queda guardada en el dispositivo.','Agenda distingue tu asistencia del estado de la reserva. En Nueva ficha, Revisar muestra la visita y el equipo antes de guardar.','En Admin puedes buscar por tarea. El catálogo tiene botones más grandes y permite revisar la selección desde el total.'] },
     { v:455, fecha:'13 dic', titulo:'Una experiencia a tu medida', puntos:['El asistente propone opciones según la ocasión y el presupuesto. Solo suma los productos que elijas.','Consulta las sugerencias aceptadas y las solicitudes con pago en Presupuestos → Enlace público.'] },
