@@ -37,6 +37,12 @@ self.addEventListener('fetch', e=>{
   }
   if(u.origin !== self.location.origin || !u.pathname.startsWith(RAIZ)) return;
   const nav = e.request.mode === 'navigate';
+  // El enlace de clientes necesita la oferta vigente. No recuperar de una caché
+  // anterior el salto a Google ni sustituirlo por el acceso privado sin conexión.
+  if(nav && ['reservar','reservar/','reservar/index.html'].some(p=>u.pathname===RAIZ+p)){
+    e.respondWith(fetch(e.request,{cache:'no-store'}));
+    return;
+  }
   // La URL y sus parámetros siguen llegando al navegador y a la red. Solo se normaliza la clave de la pantalla de entrada.
   const entrada = nav && (u.pathname===RAIZ || u.pathname===RAIZ+'index.html');
   const clave = entrada ? u.origin+u.pathname : e.request;

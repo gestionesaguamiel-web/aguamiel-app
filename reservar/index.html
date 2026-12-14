@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>Aguamiel · Reserva tu experiencia</title>
-<meta name="description" content="Centro de Bienestar Aguamiel: spa, piscina y el Rincón de Rosita. Arma tu experiencia y reserva.">
+<meta name="description" content="Descubre el spa, la piscina y la cocina de Aguamiel. Arma tu experiencia y reserva.">
 <meta property="og:title" content="🌿 Aguamiel · Reserva tu experiencia">
-<meta property="og:description" content="Spa, piscina y el Rincón de Rosita. Elige lo que quieres vivir y te contactamos.">
+<meta property="og:description" content="Elige spa, piscina y comida. Arma tu experiencia y te contactamos.">
 <meta property="og:image" content="https://gestionesaguamiel-web.github.io/aguamiel-app/icono-512.png">
 <link rel="icon" href="../icono-192.png">
 <style>
@@ -16,13 +16,14 @@
 </style>
 </head>
 <body>
-<!-- Enlace público de reservas (v377): uno solo y fijo para la web, Instagram y WhatsApp. Abre el catálogo de la app de Google en modo «reservar». -->
-<p id="m">🌿 Abriendo Aguamiel…</p>
+<!-- Mantener estable la dirección de los enlaces compartidos, las redes y los QR. -->
+<p>🌿 Abriendo Aguamiel…<br><br><a id="destino" href="https://aguamiel-catalogo.gestionesaguamiel.workers.dev/reservar/">Abrir el catálogo</a></p>
 <script>
 (function(){
-  var url = 'https://script.google.com/macros/s/AKfycbyvzuGSC4rECcef_3-kZkhHm3rZdtuBx52qr-ZfBZwtpoJP1WwJOdFbfKpyV3_gULNB/exec?reservar=1';
-  document.getElementById('m').innerHTML = '🌿 Abriendo Aguamiel… <br><br><a href="' + url + '">Toca aquí si no se abre</a>';
-  location.replace(url);
+  var destino = document.getElementById('destino');
+  var previa = new URLSearchParams(location.search).get('previa');
+  if (previa && previa !== '0') destino.href = 'https://aguamiel-catalogo-prueba.gestionesaguamiel.workers.dev/reservar/';
+  location.replace(destino.href);
 })();
 </script>
 </body>
