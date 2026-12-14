@@ -883,6 +883,37 @@
     #ag-app .ag-nav button:active,#ag-app .ag-btn:active{transform:none!important}
   }
 </style>
+<style id="ag-noche461">
+  /* Conservar el contraste de cada par de fondo y texto en las vistas del equipo. */
+  @media screen{
+    html[data-am-tema=noche]{--danger-l:#502a2b}
+    [data-am-tema=noche] :is(#ag-app,#ag-fullscreen) :is(input,textarea)::placeholder{color:var(--sub);opacity:1}
+    [data-am-tema=noche] :is(#ag-app,#ag-fullscreen) :is(.ag-day,.ag-chip,.ag-antecedente-item,.ag-dur-item){background:var(--card);border-color:var(--line);color:var(--ink)}
+    [data-am-tema=noche] :is(#ag-app,#ag-fullscreen) .ag-chip:has(input:checked){background:var(--teal-l);border-color:var(--teal)}
+    [data-am-tema=noche] :is(#ag-app,#ag-fullscreen) .ag-badge:not([style*="background" i]){color:var(--teal-d)}
+    [data-am-tema=noche] :is(#ag-app,#ag-fullscreen) .rg-caja{background:var(--card);color:var(--ink)}
+    [data-am-tema=noche] .rg-caja.ok .rg-caja-t{color:#96e8b7}
+    [data-am-tema=noche] .rg-caja.no .rg-caja-t{color:#ffd68a}
+    [data-am-tema=noche] :is(#ag-app,#ag-fullscreen) .ag-warn .ag-muted{color:inherit!important}
+    [data-am-tema=noche] #ag-app :is(.cp-chip:not(.on),.cp-lista,.iv-bus,.iv-card,.iv-card.mal,.iv-card.bajo,.iv-mas,.iv-tabs button:not(.on),.iv-chips button:not(.on),.iv-seg button:not(.on),.iv-step .iv-cant,.iv-loc.sin){background:var(--card);color:var(--ink)}
+    [data-am-tema=noche] #ag-app :is(.iv-grp,.iv-mas>summary,.iv-tiles .iv-tile:not(.atn) b){color:var(--teal-d)}
+    [data-am-tema=noche] #ag-app .iv-tile:not(.atn){background:var(--bg);color:var(--ink)}
+    [data-am-tema=noche] #ag-app .iv-tile.on:not(.atn){background:var(--teal-l)}
+    [data-am-tema=noche] #ag-app :is(.iv-act.pri,.iv-chips button.on,.iv-top){background:var(--ivc-d)}
+    [data-am-tema=noche] #ag-app :is(.iv-tabs button.on,.cp-buy){background:#095e56!important;color:#fff}
+    [data-am-tema=noche] #ag-app .iv-top .iv-sem button{background:var(--bg)!important}
+    [data-am-tema=noche] #ag-app .iv-top .iv-sem button b{color:var(--ink)!important}
+    [data-am-tema=noche] #ag-app .iv-ico .iv-n{color:#431719}
+    [data-am-tema=noche] #ag-app .iv-ar .iv-tile.atn{color:#6b4700}
+    [data-am-tema=noche] #ag-app .cp-fila.cp-ok{background:var(--teal-l)}
+    [data-am-tema=noche] #ag-fullscreen .ag-fs-top{background:var(--bg);border-color:var(--line)}
+    [data-am-tema=noche] #ag-fullscreen :is(#ag-fs-close,.tm-cta,.tm-ch.on){background:#095e56;color:#fff}
+    [data-am-tema=noche] #ag-fullscreen .tm-cta small{opacity:1}
+    [data-am-tema=noche] #ag-fullscreen .tm-ch.on{border-color:var(--teal)}
+    [data-am-tema=noche] .ag-franja button{background:var(--card);color:var(--teal-d)}
+    [data-am-tema=noche] .ag-btn.danger{background:#982e35;color:#fff}
+  }
+</style>
 </head>
 <body>
 <div id="ag-app"></div>
@@ -1844,7 +1875,7 @@ setTimeout(function(){
   // ---------- Registro silencioso de fallos ----------
   // Cuando algo falla, se congela la pantalla o el servidor tarda mucho, se anota (sin molestar) en la hoja
   // "ErroresApp" con el teléfono y la pantalla donde ocurrió. Sirve para encontrar y corregir el origen.
-  const FALLAS = { enviadas:0, ultimas:{}, version: 'v460' };
+  const FALLAS = { enviadas:0, ultimas:{}, version: 'v461' };
   function reportarFalla(tipo, err, extra){
     try{
       if(!state || !state.user || state.prueba || FALLAS.enviadas >= 12) return;
@@ -11591,6 +11622,7 @@ setTimeout(function(){
       'Aguamiel avisa cuando un pago coincide con otro ya registrado. Los abonos del paquete se registran en Pagos del programa.',
       'En Enlace público puedes ver las visitas y las solicitudes del día. Las visitas se cuentan sin pedir datos de contacto.' ] },
     { v:402, fecha:'26 nov', titulo:'Asistente de catálogo de prueba', puntos:['Ensaya desde Admin → Presupuestos → Enlace público.'] },
+    { v:461, fecha:'14 dic', titulo:'Lectura en modo oscuro y pruebas desde cero', puntos:['Mejor contraste en el catálogo y en las pantallas del equipo.','Al abrir el catálogo de prueba empiezas sin productos. Puedes usar <strong>Reiniciar prueba</strong> sin cambiar los borradores de clientes.'] },
     { v:460, fecha:'14 dic', titulo:'Bienvenida en enlaces anteriores', puntos:['Los enlaces antiguos de Google muestran <strong>Abrir mi catálogo</strong>. Los presupuestos conservan su código. Si hay una selección guardada en el navegador, aparece la opción de retomarla.'] },
     { v:459, fecha:'13 dic', titulo:'Respuestas centradas en la consulta', puntos:['El asistente omite detalles de ambientación cuando el cliente no los pide. Las solicitudes de música para eventos completos se atienden con ventas.'] },
     { v:458, fecha:'13 dic', titulo:'Mantenimiento y protección de respaldos', puntos:['La app reutiliza la pantalla de entrada al abrir distintos enlaces y conserva las cachés de otras aplicaciones.','El asistente distingue mejor las opciones de exfoliación. Mejoramos la comprobación de las copias de respaldo.'] },

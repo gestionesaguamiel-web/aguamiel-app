@@ -597,6 +597,36 @@
     #ag-mus *,#ag-mus:after,#ag-chat-publico *,#ag-lb *{animation:none!important;transition:none!important}
     #ag-app :is(.ag-btn,.ag-resto-b,.ag-pgx,.ag-pgx-volver):active{transform:none}
   }
+  .ag-card[role=dialog],.ag-card[role=dialog] :is(input,textarea,select,.ag-resto-b,.ag-enviar){box-sizing:border-box;max-width:100%}
+  .ag-card[role=dialog] .ag-enviar{background:#0b6255;color:white}
+  /* Las ventanas de grupo y confirmación se montan en body, fuera de la lista de servicios. */
+  body.am-noche{--am-favorable:#91efb4;--am-alerta:#ffe2a2;--am-fallo:#ffc3bd;--am-secundario:#c8dedb}
+  .am-noche :is(.ag-modal,.ag-card[role=dialog],#am-revision){color-scheme:dark;color:var(--ink)}
+  .am-noche :is(.ag-modal-in,.ag-card[role=dialog],.ag-card[role=dialog] .ag-input,.ag-modal .ag-input){
+    background:var(--card);color:var(--ink);border-color:#83ada7}
+  .am-noche :is(.ag-card[role=dialog],.ag-modal) :is(.ag-resto-b,.ag-m-volver,.ag-pub-op button){
+    background:#234746;color:#f1fbf7;border-color:#83ada7}
+  .am-noche :is(.ag-card[role=dialog],.ag-modal) :is(.ag-resto-b,.ag-m-volver) strong{color:var(--teal-d)}
+  .am-noche :is(.ag-card[role=dialog],.ag-modal) :is(.ag-desc,.ag-rs-d,.ag-lbl){color:#d3e8e5}
+  .am-noche :is(.ag-card[role=dialog],.ag-modal) :is(.ag-resto-b.on,.ag-pub-op button.on,.ag-enviar,.ag-m-ok){
+    background:#0b6255;color:#fff;border-color:#b8eade}
+  .am-noche :is(.ag-card[role=dialog],.ag-modal) :is(.ag-err,.ag-req){color:var(--am-fallo)}
+  .am-noche :is(.ag-card[role=dialog],.ag-modal) input::placeholder{color:var(--sub);opacity:1}
+  .am-noche :is(#ag-app,.ag-modal,#ag-chat-publico,.ag-card[role=dialog]) .ag-pg-todo{background:#096456;color:#fff;border:1px solid #77bbae}
+  .am-noche #ag-app :is(.ag-carr-c,.ag-sellos,.ag-regalo,.ag-pasos,.ag-nav,.ag-gal,.ag-tile,.ag-ir-cats,.ag-pub-op button){
+    background:#1e3b3c;color:var(--ink);border-color:#729894}
+  .am-noche #ag-app :is(.ag-pub-op button.on,.ag-tile-c,button[data-disp]:not([style*="background:#fff" i])){
+    background:#0d6056!important;color:#fff!important;border-color:#a9efe2!important}
+  .am-noche #ag-app :is(.ag-carr-pr s,.ag-mosaico-t){color:var(--sub)}
+  .am-noche #ag-app .ag-carr-cin.of{background:#aa3826}
+  .am-noche #ag-app .ag-btn:not(.mas){color:#ddf9f4;background:#254947;border-color:#8fbbb5}
+  .am-noche #ag-app .ag-btn.mas{border-color:#9ce3d4}
+  .am-noche :is(#ag-app,.ag-modal,.ag-card[role=dialog],#am-revision,#ag-chat-publico) :is(input,textarea,select){color-scheme:dark}
+  .am-noche :is(#ag-app,.ag-modal,.ag-card[role=dialog],#am-revision,#ag-chat-publico) option{background:#183134;color:#effaf8}
+  .am-noche :is(#ag-app,.ag-modal,.ag-card[role=dialog],#am-revision,#ag-chat-publico) a:not([class]){color:#a9efe2}
+  .am-noche #ag-chat-publico .cp-cierre>a:not([hidden]){color:white}
+  .am-noche #ag-chat-publico .cp-contornos .ag-btn:not(.mas){background:#234746;color:#ecfff9}
+  .am-noche :is(#ag-app,#ag-chat-publico,.ag-card[role=dialog],.ag-modal) :is(input,select,textarea,button,a):focus-visible{outline:3px solid #ffd997;outline-offset:2px}
 </style>
 <style>
   @media (max-width: 600px) {
@@ -607,8 +637,12 @@
     #ag-app .ag-carrs { margin-inline: -10px; }
     #ag-chat-publico[open] { width: auto; max-width: none; left: 8px; right: 8px; border-radius: 10px; }
   }
-  .ag-prueba-externa { margin: 0; padding: 6px 12px; background: #e6f4f1; color: #17403c;
-    text-align: center; font: 600 13px/1.4 system-ui, sans-serif; }
+  .ag-prueba-externa{margin:0 auto;background:white;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:6px 14px 0;max-width:550px;font:600 14px/1.3 system-ui,sans-serif;color:#17433e}
+  .ag-prueba-externa small{display:block;font:normal 13px/1.35 system-ui,sans-serif}
+  .ag-prueba-externa a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+    padding:0 8px;border-radius:9px;border:1px solid #678781;color:#085747;text-decoration:none;text-align:center}
+  .am-noche .ag-prueba-externa,.am-noche .ag-prueba-externa a{background:var(--bg);color:#e7fff6;border-color:#8bcec4}
 </style>
 </head>
 <body>
@@ -858,6 +892,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
 <script>
 (function(){
   var demoCatalogo = window.AG_CATALOGO_PRUEBA;
+  var ensayoAislado = !!demoCatalogo || (typeof pruebaExterna !== 'undefined' && pruebaExterna);
   var app = document.getElementById('ag-app');
   var movimientoReducido = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
   function desplazamiento(){ return movimientoReducido && movimientoReducido.matches ? 'auto' : 'smooth'; }
@@ -1187,7 +1222,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
   // Funciones comunes (esc, dinero, valorInfo, plural, srv, parametro): ver Utilidades.html
   var esc = AG.esc, dinero = AG.dinero, valorInfo = AG.valorInfo, plural = AG.plural, maxG = AG.maxG, etiquetaG = AG.etiquetaG;
   // Si cierra la página con cosas elegidas que no envió, el navegador le avisa.
-  window.addEventListener('beforeunload', function(e){ try{ if(!enviado && datos && !datos.error && datos.puedeCambiar && (lineas.some(function(l){ return l.cantidad > 0; }) || (datos.grupal && G && (itemsG().length || G.hidro || G.piscina || Object.keys(G.inst||{}).some(function(k){ return G.inst[k]; }))))){ e.preventDefault(); e.returnValue = ''; } }catch(x){} });
+  window.addEventListener('beforeunload', function(e){ try{ if(!ensayoAislado && !enviado && datos && !datos.error && datos.puedeCambiar && (lineas.some(function(l){ return l.cantidad > 0; }) || (datos.grupal && G && (itemsG().length || G.hidro || G.piscina || Object.keys(G.inst||{}).some(function(k){ return G.inst[k]; }))))){ e.preventDefault(); e.returnValue = ''; } }catch(x){} });
   function todos(){ return [].concat(datos.paquetes||[], datos.servicios||[], datos.menu||[]); }
   // Índice de esta oferta en memoria. Se renueva al sustituir el catálogo o sus listas.
   var indiceOferta;
@@ -1472,10 +1507,10 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
   function radiosG(nombre, lista, sel, titulo, icono, nota, descripcion){
     if(!(lista||[]).length) return '';
     return '<div class="ag-card"><div style="font-weight:700;font-size:15px">' + icono + ' ' + titulo + '</div>' +
-      (descripcion ? '<div style="font-size:12px;line-height:1.4;color:#6b7573;margin:2px 0 4px">' + esc(descripcion) + '</div>' : '') +
+      (descripcion ? '<div style="font-size:12px;line-height:1.4;color:var(--am-secundario,#6b7573);margin:2px 0 4px">' + esc(descripcion) + '</div>' : '') +
       '<div class="ag-desc" style="margin:2px 0 6px">' + nota + '</div>' +
       '<label style="display:flex;gap:10px;align-items:center;padding:6px 0;font-size:14.5px;cursor:pointer"><input type="radio" name="' + nombre + '" value="" style="width:20px;height:20px" ' + (!sel ? 'checked' : '') + '/> No, gracias</label>' +
-      lista.map(function(o){ return '<label style="display:flex;gap:10px;align-items:center;padding:6px 0;font-size:14.5px;cursor:pointer"><input type="radio" name="' + nombre + '" value="' + esc(o.id) + '" style="width:20px;height:20px" ' + (sel===o.id ? 'checked' : '') + '/> <span style="flex:1">' + esc(o.nombre) + '</span> <strong' + (Number(o.precio) === 0 ? ' style="color:#1d6b35"' : '') + '>' + (Number(o.precio) === 0 ? 'Sin costo' : dinero(o.precio)) + '</strong></label>'; }).join('') + '</div>';
+      lista.map(function(o){ return '<label style="display:flex;gap:10px;align-items:center;padding:6px 0;font-size:14.5px;cursor:pointer"><input type="radio" name="' + nombre + '" value="' + esc(o.id) + '" style="width:20px;height:20px" ' + (sel===o.id ? 'checked' : '') + '/> <span style="flex:1">' + esc(o.nombre) + '</span> <strong' + (Number(o.precio) === 0 ? ' style="color:var(--am-favorable,#1d6b35)"' : '') + '>' + (Number(o.precio) === 0 ? 'Sin costo' : dinero(o.precio)) + '</strong></label>'; }).join('') + '</div>';
   }
   function contornosGrupales(d, para){
     var i = /^e\d+$/.test(para) ? Number(para.slice(1)) - 1 : -1;
@@ -1654,12 +1689,12 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     var t0 = ((datos.grupal.tramos||[])[0]) || null, tr = tramoDe(N);
     h += '<div class="ag-card" role="note" style="background:#fff7e6;border-color:#f0d9a8;font-size:14px">ℹ️ <strong>Tarifas grupales según el número de personas</strong> (' + esc(textoTramos()) + ').' +
       (tr ? '<br>Para <strong>' + N + ' persona' + (N===1 ? '' : 's') + '</strong> aplican los precios de abajo.' : '') +
-      (t0 && N < t0.desde ? '<br><span style="color:#8a5a00">Las tarifas grupales empiezan desde ' + t0.desde + ' personas: puedes armar tu selección igual y te confirmamos el precio por WhatsApp.</span>' : '') + '</div>';
+      (t0 && N < t0.desde ? '<br><span style="color:var(--am-alerta,#8a5a00)">Las tarifas grupales empiezan desde ' + t0.desde + ' personas: puedes armar tu selección igual y te confirmamos el precio por WhatsApp.</span>' : '') + '</div>';
     h += PC + (ag ? P('agua') + preguntaG('agua', '¿Desean incluir en su experiencia el disfrute de la piscina, hidromasajes o terapias en el agua?', '💧') : '');
     h += radiosG('ag-hid', opcionesG(datos.grupal.hidro), G.hidro, esc(nombreCatG('hidro')), '💧', 'Un solo precio para todo el grupo. Elige el tiempo:');
     h += radiosG('ag-pis', opcionesG(datos.grupal.piscina), G.piscina, esc(nombreCatG('piscina')), '🏊', (PISC_FACTOR === 1 ? 'Piscina para todo el grupo (precio por cada persona que paga; menores de 4 años gratis). Desde 1 hora incluye ' + dinero(PISC_MIN_PERS) + ' de consumo por persona en el Rincón de Rosita o en servicios. Elige el tiempo:' : 'Tiempo en piscina para todo el grupo (precio según cuántas personas pagan: la 1.ª la tarifa y cada adicional +' + Math.round(PISC_FACTOR * 100) + ' %). Elige el tiempo:'));
     if(((datos.grupal.piscina||{}).opciones||[]).length && nDe('nino')) h += '<div class="ag-desc" style="margin:-4px 2px 10px">👶 Niños <strong>menores de 4 años</strong> (no pagan piscina): ' + stepperG('m4|x', Math.min(G.menores4 || 0, nDe('nino'))) + '</div>';
-    if(G.piscina && nPagaPisc() > 15) h += '<div class="ag-desc" style="color:#a32b2b;margin:-4px 2px 10px">⚠️ La piscina tiene capacidad para 15 personas: escríbenos para organizarlo.</div>';
+    if(G.piscina && nPagaPisc() > 15) h += '<div class="ag-desc" style="color:var(--am-fallo,#a32b2b);margin:-4px 2px 10px">⚠️ La piscina tiene capacidad para 15 personas: escríbenos para organizarlo.</div>';
     if(ag) h += '</div>' + PC;
     if(WZ && (datos.grupal.inst||[]).length) h += P('inst') + preguntaG('inst', '¿Desean usar alguna de nuestras instalaciones?', '🏡');
     if((datos.grupal.inst||[]).length){
@@ -1788,8 +1823,8 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       '<div style="background:var(--teal-l);border-radius:10px;padding:8px"><div class="ag-desc">Total</div><strong>' + dinero(D.grupo && !esDiv ? cu.totalLista : cu.total) + '</strong></div>' +
       '<div style="background:#eef8ef;border-radius:10px;padding:8px"><div class="ag-desc">Abonado</div><strong>' + dinero(cu.pagado) + '</strong></div>' +
       '<div style="background:#fff7e6;border-radius:10px;padding:8px"><div class="ag-desc">Saldo</div><strong>' + dinero(saldo) + '</strong></div></div>' +
-      (cu.porVerificar ? '<div class="ag-desc" style="margin-top:8px;color:#8a5a00">⏳ Ya nos reportaste ' + dinero(cu.porVerificar) + ' que estamos verificando.</div>' : '') +
-      (cu.conDescuento ? '<div class="ag-desc" style="margin-top:8px;color:#1d6b35">✨ Tu cuenta tiene el descuento por pagar en divisas. Lo conservas si todo tu pago es en divisas; si pagas una parte en bolívares, la cuenta queda a precio normal.</div>' : '') +
+      (cu.porVerificar ? '<div class="ag-desc" style="margin-top:8px;color:var(--am-alerta,#8a5a00)">⏳ Ya nos reportaste ' + dinero(cu.porVerificar) + ' que estamos verificando.</div>' : '') +
+      (cu.conDescuento ? '<div class="ag-desc" style="margin-top:8px;color:var(--am-favorable,#1d6b35)">✨ Tu cuenta tiene el descuento por pagar en divisas. Lo conservas si todo tu pago es en divisas; si pagas una parte en bolívares, la cuenta queda a precio normal.</div>' : '') +
       (cu.perdioDescuento ? '<div class="ag-desc" style="margin-top:8px">Como ya hay un pago en bolívares, tu cuenta está a precio normal (sin el descuento de divisas).</div>' : '') + '</div>';
     if(!D.grupo){
       var boton = function(k, ic, tit, sub){ return G0[k].length ? '<button type="button" class="ag-pgx ag-pgx-' + k + '" data-dg="' + k + '"><span class="ag-pgx-ic">' + ic + '</span><span class="ag-pgx-tx"><span class="ag-pgx-t">' + tit + '</span><span class="ag-pgx-s">' + esc(sub) + '</span></span><span class="ag-pgx-fl">›</span></button>' : ''; };
@@ -1825,7 +1860,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       if(D.enviando) return; D.enviando = true; be.disabled = true; be.textContent = 'Enviando…';
       AG.srv('abonarSaldoPublico', token, { metodo:D.metodo, monto:monto, comprobante:{ datos:D.comp } }).then(function(r){
         app.innerHTML = AG.portada({}) + '<div class="ag-fin"><h2>¡Gracias, ' + esc(nombre) + '! 💙</h2>' + (datos.publico ? '<p style="font-size:15.5px">📞 Te responderemos directamente por <strong>' + (datos.contacto === 'llamada' ? 'llamada telefónica' : 'WhatsApp') + '</strong> lo antes posible.</p>' : '') + '<p style="font-size:15.5px">Recibimos tu abono de <strong>' + dinero(r.monto) + '</strong> con ' + esc(D.metodo) + '. Lo verificamos y te confirmamos por WhatsApp.</p>' +
-          (r.queda > 0.009 ? '<p style="font-size:15px">Saldo que queda: <strong>' + dinero(r.queda) + '</strong>. Puedes volver a este mismo enlace para abonarlo cuando quieras.</p>' : '<p style="font-size:15px;color:#1d6b35"><strong>✅ Con esto tu cuenta queda saldada.</strong></p>') +
+          (r.queda > 0.009 ? '<p style="font-size:15px">Saldo que queda: <strong>' + dinero(r.queda) + '</strong>. Puedes volver a este mismo enlace para abonarlo cuando quieras.</p>' : '<p style="font-size:15px;color:var(--am-favorable,#1d6b35)"><strong>✅ Con esto tu cuenta queda saldada.</strong></p>') +
           (r.frase ? '<div class="ag-wz-frase">«' + esc(r.frase) + '»</div>' : '') + '</div>';
         window.scrollTo(0, 0);
       }, function(e){ D.enviando = false; be.disabled = false; be.textContent = '💳 Enviar mi abono'; er.textContent = (e && e.message) ? e.message : 'No se pudo enviar. Intenta de nuevo.'; });
@@ -2186,11 +2221,11 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
         : { titulo:'Arma tu experiencia', sub:'¡Hola ' + esc(nombre) + '! 💙 Elige los servicios de bienestar y lo que te provoque del Rincón de Rosita. Con eso te preparamos tu presupuesto ✨' }))) + '<div class="ag-wrap">';
     if(datos.solicitud && (datos.grupal || datos.grupo)) html += '<div class="ag-card" style="background:#eef8ef;border-color:#cfe8d5;font-size:14px">📝 Esto es una <strong>solicitud de reserva</strong>: elige lo que quieres y el día y la hora. <strong>No queda reservado hasta que te lo confirmemos.</strong></div>';
     if(datos.grupo) html += '<div class="ag-card" style="font-size:14px">👥 Estás eligiendo como <strong>' + esc(quien) + '</strong>. <button type="button" class="ag-otro" id="ag-cambiar-quien" style="margin-top:0">No soy yo / cambiar nombre</button><div class="ag-desc" style="margin-top:4px">Puedes pasarle este mismo enlace a las demás personas del grupo.' + (datos.nParticipantes ? ' Ya eligieron ' + datos.nParticipantes + '.' : '') + '</div></div>';
-    if(datos.puedeCambiar && datos.regaloPagado) html += '<details class="ag-pasos"' + (pasosAbierto ? ' open' : '') + '><summary>📌 Cómo hacerlo, en 2 pasos</summary><ol style="margin:6px 0 0;padding-left:20px"><li>Mira lo que incluye tu regalo y <strong>elige el día y la hora</strong> en que quieres disfrutarlo.</li>' + (datos.extrasRegalo ? '<li>Si quieres, <strong>agrega algo más</strong> (para ti, un acompañante o para regalar). Lo adicional se paga aparte.</li>' : '') + '<li><strong style="color:#1d6b35">¡Importante!</strong> Toca el botón verde <strong style="color:#1d6b35">«Reservar mi lugar»</strong> que está abajo. <strong>Hasta que lo toques, tu lugar no queda reservado.</strong> Tu regalo está 100% pagado. 💝</li></ol></details>';
+    if(datos.puedeCambiar && datos.regaloPagado) html += '<details class="ag-pasos"' + (pasosAbierto ? ' open' : '') + '><summary>📌 Cómo hacerlo, en 2 pasos</summary><ol style="margin:6px 0 0;padding-left:20px"><li>Mira lo que incluye tu regalo y <strong>elige el día y la hora</strong> en que quieres disfrutarlo.</li>' + (datos.extrasRegalo ? '<li>Si quieres, <strong>agrega algo más</strong> (para ti, un acompañante o para regalar). Lo adicional se paga aparte.</li>' : '') + '<li><strong style="color:var(--am-favorable,#1d6b35)">¡Importante!</strong> Toca el botón verde <strong style="color:var(--am-favorable,#1d6b35)">«Reservar mi lugar»</strong> que está abajo. <strong>Hasta que lo toques, tu lugar no queda reservado.</strong> Tu regalo está 100% pagado. 💝</li></ol></details>';
     else if(datos.puedeCambiar && !WZ) html += '<details class="ag-pasos"' + (pasosAbierto ? ' open' : '') + '><summary>📌 Cómo hacerlo, en 3 pasos</summary><ol style="margin:6px 0 0;padding-left:20px">' +
       (datos.grupal ? '<li>Dinos <strong>cuántos son</strong>, elige el tiempo de ' + esc(unicosTxt()) + ' (precio para todo el grupo), el masaje de cada persona y los platos.</li>' : '<li>Elige lo que quieras: toca el <strong>+</strong> en cada servicio o plato.</li>') +
       '<li>' + (datos.solicitud ? '<strong>Indica el día y la hora</strong> en que te gustaría venir' : 'Si quieres, indica el día que te gustaría') + ((datos.metodos||[]).length ? ' y cómo vas a pagar (puedes pagar ahora o después)' : '') + '.</li>' +
-      '<li><strong style="color:#1d6b35">¡Importante!</strong> Al terminar, toca el botón verde <strong style="color:#1d6b35">«' + etiquetaBase() + '»</strong> que está abajo. <strong>Hasta que lo toques, nosotros no recibimos nada.</strong></li></ol></details>';
+      '<li><strong style="color:var(--am-favorable,#1d6b35)">¡Importante!</strong> Al terminar, toca el botón verde <strong style="color:var(--am-favorable,#1d6b35)">«' + etiquetaBase() + '»</strong> que está abajo. <strong>Hasta que lo toques, nosotros no recibimos nada.</strong></li></ol></details>';
     if(WZ) html += '<div class="ag-ini">';   // 🧹 v383: todo esto solo en el primer paso
     if(datos._recuperado) html +='<div class="ag-card" role="status" style="background:#eef8ef;border-color:#cfe8d5;font-size:14px">💙 Recuperamos lo que habías elegido la última vez. Revisa y, cuando quieras, envía tu selección.</div>';
     html += galeriaHTML();   // 🎬 v369: lo primero que se ve al abrir (en el paso a paso, solo en el primer paso)
@@ -2206,9 +2241,9 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     if(el && el.recibido && datos.regaloPagado) html += '<div class="ag-card" style="background:#eef8ef;border-color:#cfe8d5">✅ <strong>Tu lugar está reservado' + (el.fecha ? ' para el ' + esc(fechaLarga(el.fecha)) + (el.hora ? ' a las ' + esc(horaTxt(el.hora)) : '') : '') + '.</strong>' + (datos.puedeCambiar ? ' Si quieres, puedes elegir otro día u hora y volver a reservar.' : ' Si necesitas cambiar algo, escríbenos por WhatsApp. 🌿') + '</div>';
     else if(el && el.recibido) html += '<div class="ag-card" style="background:#eef8ef;border-color:#cfe8d5">✅ Ya recibimos tu selección' + (el.numero ? ' (presupuesto ' + esc(el.numero) + ')' : '') + '.' + (datos.puedeCambiar ? ' Si quieres, puedes cambiarla y volver a enviarla.' : ' Ya fue confirmada: si necesitas cambiar algo, escríbenos por WhatsApp. 🌿') + '</div>';
     if(WZ) html += '</div>';
-    if(datos.regaloPagado && el && (el.fijos||[]).length) html += '<div class="ag-card" style="border-color:#f1c6d8;background:#fdf8fa"><div style="font-weight:700;font-size:15px">🎁 Tu regalo incluye</div>' + el.fijos.map(function(f){ return '<div style="margin-top:8px;font-size:14.5px">• ' + (f.cantidad > 1 ? f.cantidad + ' × ' : '') + '<strong>' + esc(f.descripcion) + '</strong>' + (f.detalle && f.detalle !== f.descripcion ? '<div class="ag-desc" style="margin-left:12px">' + esc(f.detalle) + '</div>' : '') + '</div>'; }).join('') + '<div class="ag-desc" style="margin-top:8px;color:#1d6b35;font-weight:600">✅ Regalo 100% pagado 💝</div></div>';
+    if(datos.regaloPagado && el && (el.fijos||[]).length) html += '<div class="ag-card" style="border-color:#f1c6d8;background:#fdf8fa"><div style="font-weight:700;font-size:15px">🎁 Tu regalo incluye</div>' + el.fijos.map(function(f){ return '<div style="margin-top:8px;font-size:14.5px">• ' + (f.cantidad > 1 ? f.cantidad + ' × ' : '') + '<strong>' + esc(f.descripcion) + '</strong>' + (f.detalle && f.detalle !== f.descripcion ? '<div class="ag-desc" style="margin-left:12px">' + esc(f.detalle) + '</div>' : '') + '</div>'; }).join('') + '<div class="ag-desc" style="margin-top:8px;color:var(--am-favorable,#1d6b35);font-weight:600">✅ Regalo 100% pagado 💝</div></div>';
     else if(el && (el.fijos||[]).length) html += '<div class="ag-card"><div style="font-weight:700;font-size:14.5px">✅ Ya incluido en tu presupuesto</div>' + el.fijos.map(function(f){ return '<div class="ag-desc" style="font-size:13.5px;color:var(--ink);margin-top:4px">• ' + (f.cantidad > 1 ? f.cantidad + ' × ' : '') + esc(f.descripcion) + ' <span style="color:var(--sub)">' + dinero(f.precio * f.cantidad) + '</span></div>'; }).join('') + '<div class="ag-desc" style="margin-top:6px">Aquí abajo puedes agregar más.</div></div>';
-    if(hayExtras()) html += '<div class="ag-card" style="background:#f3f8ff;border-color:#d6e6fb"><div style="font-weight:700;font-size:15px">➕ ¿Quieres agregar algo más?</div><div class="ag-desc" style="margin-top:2px">Es <strong>opcional</strong>. Puedes pedir más servicios o comida para ti, para un acompañante o para regalarle a otra persona. Lo adicional <strong>se paga aparte</strong>; tu regalo sigue 100% pagado. 💝</div>' + (datos.elegido && datos.elegido.extrasNumero ? '<div class="ag-desc" style="margin-top:4px;color:#1d6b35">✅ Ya pediste adicionales (presupuesto ' + esc(datos.elegido.extrasNumero) + '). Puedes cambiarlos y volver a enviar.</div>' : '') + '</div>';
+    if(hayExtras()) html += '<div class="ag-card" style="background:#f3f8ff;border-color:#d6e6fb"><div style="font-weight:700;font-size:15px">➕ ¿Quieres agregar algo más?</div><div class="ag-desc" style="margin-top:2px">Es <strong>opcional</strong>. Puedes pedir más servicios o comida para ti, para un acompañante o para regalarle a otra persona. Lo adicional <strong>se paga aparte</strong>; tu regalo sigue 100% pagado. 💝</div>' + (datos.elegido && datos.elegido.extrasNumero ? '<div class="ag-desc" style="margin-top:4px;color:var(--am-favorable,#1d6b35)">✅ Ya pediste adicionales (presupuesto ' + esc(datos.elegido.extrasNumero) + '). Puedes cambiarlos y volver a enviar.</div>' : '') + '</div>';
     var n = 0, ab = function(def){ var v = abiertas[n] !== undefined ? abiertas[n] : def; n++; return v; };
     var gr = !!datos.grupal;
     // Paso a paso: cada bloque va en su propia pantalla (data-paso); fuera del paso a paso todo queda en una sola página, como antes.
@@ -2418,7 +2453,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     }
     var tit = { divisas:'💵 Pago en divisas', bs:'🇻🇪 Pago en bolívares', otros:'✨ Otras formas de pago' }[pagoGrupo];
     var sub = pagoGrupo==='divisas' ? (pDiv ? 'Tu total baja un ' + pDiv + '% desde ' + dinero(DESC_DIVISAS_MIN) + '.' : 'Pagas en dólares u otra divisa.') : (pagoGrupo==='bs' ? 'Precio normal (sin descuento), calculado a la tasa BCV del día.' : 'Se indica el descuento junto a cada una, si lo tiene.');
-    var radio = function(m){ return '<label class="ag-pgx-op"><input type="radio" name="ag-pago" value="' + esc(m.nombre) + '" ' + (metodo===m.nombre ? 'checked' : '') + '/> <span>' + esc(m.nombre) + (m.descuento ? ' <span style="color:#1d6b35;font-size:12.5px;font-weight:600">−' + m.descuento + '%</span> <span class="ag-pp" data-pp="' + esc(m.nombre) + '" style="color:#1d6b35;font-size:12.5px"></span>' : '') + '</span></label>'; };
+    var radio = function(m){ return '<label class="ag-pgx-op"><input type="radio" name="ag-pago" value="' + esc(m.nombre) + '" ' + (metodo===m.nombre ? 'checked' : '') + '/> <span>' + esc(m.nombre) + (m.descuento ? ' <span style="color:var(--am-favorable,#1d6b35);font-size:12.5px;font-weight:600">−' + m.descuento + '%</span> <span class="ag-pp" data-pp="' + esc(m.nombre) + '" style="color:var(--am-favorable,#1d6b35);font-size:12.5px"></span>' : '') + '</span></label>'; };
     return '<button type="button" class="ag-pgx-volver" data-pgx-volver>‹ Ver otras formas de pago</button>' +
       '<div class="ag-pgx-panel ag-pgx-' + pagoGrupo + '"><div class="ag-pgx-h">' + tit + '</div><div class="ag-desc" style="margin:2px 0 6px">' + sub + '</div>' + G[pagoGrupo].map(radio).join('') + '</div>' +
       pagoOpcionesHTML() +
@@ -2432,10 +2467,10 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
   }
   function pagoOpcionesHTML(){
     if(!datos.puedeCambiar) return '';
-    var op = function(v, t, sub){ return '<label style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14.5px;cursor:pointer"><input type="radio" name="ag-pagoop" value="' + v + '" style="width:20px;height:20px;margin-top:2px" ' + (pagoOp===v ? 'checked' : '') + '/> <span><strong>' + t + '</strong>' + (v==='50' || v==='100' ? ' <span data-pm="' + v + '" style="color:#1d6b35;font-weight:700"></span>' : '') + '<br/><span class="ag-desc">' + sub + '</span></span></label>'; };
+    var op = function(v, t, sub){ return '<label style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14.5px;cursor:pointer"><input type="radio" name="ag-pagoop" value="' + v + '" style="width:20px;height:20px;margin-top:2px" ' + (pagoOp===v ? 'checked' : '') + '/> <span><strong>' + t + '</strong>' + (v==='50' || v==='100' ? ' <span data-pm="' + v + '" style="color:var(--am-favorable,#1d6b35);font-weight:700"></span>' : '') + '<br/><span class="ag-desc">' + sub + '</span></span></label>'; };
     var rp = datos.elegido && datos.elegido.pagoReportado;
     return '<div id="ag-pago-op" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><div style="font-weight:600;font-size:14px">💰 ¿Cuánto vas a pagar?</div>' +
-      (rp && (rp.comprobante || rp.pct) ? '<div class="ag-desc" style="color:#1d6b35;margin:2px 0 4px">✅ Ya nos avisaste de tu pago' + (rp.comprobante ? ' y recibimos tu capture' : '') + '. Si quieres, puedes cambiarlo aquí.</div>' : '<div class="ag-desc" style="margin:2px 0 4px">Es opcional: puedes pagar ahora o enviar tu solicitud y pagar después.</div>') +
+      (rp && (rp.comprobante || rp.pct) ? '<div class="ag-desc" style="color:var(--am-favorable,#1d6b35);margin:2px 0 4px">✅ Ya nos avisaste de tu pago' + (rp.comprobante ? ' y recibimos tu capture' : '') + '. Si quieres, puedes cambiarlo aquí.</div>' : '<div class="ag-desc" style="margin:2px 0 4px">Es opcional: puedes pagar ahora o enviar tu solicitud y pagar después.</div>') +
       op('50', 'Abono del 50% para reservar', 'Separas tu cupo con la mitad; el resto lo pagas el día de tu cita.') +
       '<div id="ag-resto" class="ag-resto" style="display:' + (pagoOp==='50' ? 'block' : 'none') + '"><div style="font-weight:600;font-size:13.5px">¿Cómo pagarás el resto el día de tu cita?</div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="ag-resto-b' + (restoModo==='divisas' ? ' on' : '') + '" data-resto="divisas">💵 En divisas</button><button type="button" class="ag-resto-b' + (restoModo==='bs' ? ' on' : '') + '" data-resto="bs">🇻🇪 En bolívares</button></div>' +
@@ -2496,7 +2531,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     if(r && r.pagoReportado && r.pagoReportado.capture) return '<div class="ag-card" style="background:#eef8ef;border-color:#cfe8d5;text-align:left;font-size:14px">✅ <strong>Recibimos tu capture de pago' + (r.pagoReportado.monto ? ' (' + dinero(r.pagoReportado.monto) + ')' : '') + '.</strong> Lo verificamos y te confirmamos tu reserva.</div>';
     if(!(datos.metodos||[]).length) return '';
     var t = Number(r && r.total) || 0;
-    var op = function(v, tx){ return '<label style="display:flex;gap:10px;align-items:center;padding:6px 0;font-size:14.5px;cursor:pointer"><input type="radio" name="ag-pp-op" value="' + v + '" style="width:20px;height:20px"/> <span>' + tx + (t ? ' <strong style="color:#1d6b35">(' + dinero(Math.round(t * Number(v)) / 100) + ')</strong>' : '') + '</span></label>'; };
+    var op = function(v, tx){ return '<label style="display:flex;gap:10px;align-items:center;padding:6px 0;font-size:14.5px;cursor:pointer"><input type="radio" name="ag-pp-op" value="' + v + '" style="width:20px;height:20px"/> <span>' + tx + (t ? ' <strong style="color:var(--am-favorable,#1d6b35)">(' + dinero(Math.round(t * Number(v)) / 100) + ')</strong>' : '') + '</span></label>'; };
     return '<div class="ag-card" id="ag-pp" style="text-align:left"><div style="font-weight:700;font-size:15px">💳 ¿Ya pagaste?</div>' +
       '<div class="ag-desc" style="margin:2px 0 6px">Adjunta aquí tu capture. Si pagas después no te preocupes: este mismo enlace sigue abierto y también te enviamos el presupuesto con los datos de pago.</div>' +
       op('50', 'Pagué el 50% (para reservar)') + op('100', 'Pagué el 100%') +
@@ -2506,10 +2541,10 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
   function conectarPostPago(r){
     var f = document.getElementById('ag-pp-file'), bt = document.getElementById('ag-pp-enviar'); if(!f || !bt) return;
     var cap = null, msg = document.getElementById('ag-pp-msg');
-    f.onchange = function(){ msg.textContent = ''; cap = null; leerCapture(f.files && f.files[0], function(d){ cap = d; document.getElementById('ag-pp-prev').innerHTML = '<img src="' + d + '" alt="Capture de pago" style="max-width:100%;max-height:160px;border-radius:8px;border:1px solid var(--line)"/>'; }, function(m){ msg.style.color = '#b3261e'; msg.textContent = m; f.value = ''; }); };
+    f.onchange = function(){ msg.textContent = ''; cap = null; leerCapture(f.files && f.files[0], function(d){ cap = d; document.getElementById('ag-pp-prev').innerHTML = '<img src="' + d + '" alt="Capture de pago" style="max-width:100%;max-height:160px;border-radius:8px;border:1px solid var(--line)"/>'; }, function(m){ msg.style.color = 'var(--am-fallo,#b3261e)'; msg.textContent = m; f.value = ''; }); };
     bt.onclick = function(){
       var rr = document.querySelector('input[name="ag-pp-op"]:checked');
-      msg.style.color = '#b3261e';
+      msg.style.color = 'var(--am-fallo,#b3261e)';
       if(!cap){ msg.textContent = 'Primero elige la imagen de tu capture.'; return; }
       if(!rr){ msg.textContent = 'Indica si pagaste el 50% o el 100%.'; return; }
       bt.disabled = true; bt.textContent = 'Enviando…';
@@ -2569,10 +2604,10 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     app.querySelectorAll('[data-pm]').forEach(function(s){ s.textContent = r.n ? '(' + dinero(Math.round(tot * Number(s.dataset.pm)) / 100) + (m && m.tipo==='bs' && datos.tasaBcv > 0 ? ' ≈ ' + bs(tot * Number(s.dataset.pm) / 100 * datos.tasaBcv) : '') + ')' : ''; });
     if(btnEnv && !enviando) btnEnv.textContent = etiquetaEnviar();
     var nX = datos.regaloPagado ? nAdicionales() : 0;
-    if(el && datos.regaloPagado && nX) el.innerHTML = '🎁 Regalo pagado + ' + nX + ' adicional' + (nX===1 ? '' : 'es') + '<strong>' + dinero(tot) + '</strong>' + (pc ? '<span style="font-size:11.5px;color:#1d6b35"> precio especial con ' + esc(metodo) + '</span>' : '') + (bsTxt ? '<span style="font-size:12px;color:var(--sub)"> ≈ ' + bsTxt + '</span>' : '');
+    if(el && datos.regaloPagado && nX) el.innerHTML = '🎁 Regalo pagado + ' + nX + ' adicional' + (nX===1 ? '' : 'es') + '<strong>' + dinero(tot) + '</strong>' + (pc ? '<span style="font-size:11.5px;color:var(--am-favorable,#1d6b35)"> precio especial con ' + esc(metodo) + '</span>' : '') + (bsTxt ? '<span style="font-size:12px;color:var(--sub)"> ≈ ' + bsTxt + '</span>' : '');
     else if(el && datos.regaloPagado) el.innerHTML = '🎁 <strong>Regalo 100% pagado</strong>' + (datos._fecha ? '<span style="font-size:12px;color:var(--sub)"> · ' + esc(fechaLarga(datos._fecha)) + (datos._hora ? ' ' + esc(horaTxt(datos._hora)) : '') + '</span>' : '');
     else if(el) el.innerHTML = r.n + ' elegido' + (r.n===1 ? '' : 's') + '<strong>' + dinero(tot) + '</strong>' +
-      (pc ? '<span style="font-size:11.5px;color:#1d6b35"> precio especial con ' + esc(metodo) + '</span>' : '') + (bsTxt ? '<span style="font-size:12px;color:var(--sub)"> ≈ ' + bsTxt + '</span>' : '');
+      (pc ? '<span style="font-size:11.5px;color:var(--am-favorable,#1d6b35)"> precio especial con ' + esc(metodo) + '</span>' : '') + (bsTxt ? '<span style="font-size:12px;color:var(--sub)"> ≈ ' + bsTxt + '</span>' : '');
     if(el && r.n && WZ && explorandoReserva() && wzPaso===0 && document.getElementById('am-explora') && window.HTMLDialogElement && HTMLDialogElement.prototype.showModal){
       el.innerHTML='<button type="button" id="am-ver" aria-haspopup="dialog">Ver '+el.innerHTML+'</button>';
     }
@@ -2851,7 +2886,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     if(regalo && regalo.nombre) h += '<div class="ag-rs-h">Regalo</div><div class="ag-rs-l">🎁 Para <strong>' + esc(regalo.nombre) + '</strong></div>';
     if((datos._notas || '').trim()) h += '<div class="ag-rs-h">Notas</div><div class="ag-rs-l">' + esc((datos._notas || '').trim()) + '</div>';
     if(metodo && (comp || pagoOp==='50' || pagoOp==='100')) h += '<div class="ag-rs-h">Pago</div><div class="ag-rs-l">💳 ' + esc(metodo) + ' · ' + (pagoOp==='100' ? 'pago total' : 'abono del 50 %') + '</div>';
-    if(pc) h += '<div class="ag-rs-l" style="color:#1d6b35">✨ Precio especial con ' + esc(metodo) + ': de ' + dinero(r.t) + ' a ' + dinero(tot) + '</div>';
+    if(pc) h += '<div class="ag-rs-l" style="color:var(--am-favorable,#1d6b35)">✨ Precio especial con ' + esc(metodo) + ': de ' + dinero(r.t) + ' a ' + dinero(tot) + '</div>';
     if(datos.regaloPagado && nAdicionales()){
       var paraTxt = extrasPara.tipo === 'acomp' ? '👥 Para tu acompañante ' + esc(extrasPara.nombre) : (extrasPara.tipo === 'regalo' ? '🎁 Regalo para ' + esc(extrasPara.nombre) : '🙋 Para ti');
       return h + '<div class="ag-rs-l">' + paraTxt + '</div><div class="ag-rs-tot"><span>🎁 Regalo 100% pagado · Adicional a pagar</span><strong>' + dinero(tot) + '</strong></div>';
@@ -2902,7 +2937,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
         app.innerHTML = AG.portada({}) + '<div class="ag-fin"><h2>¡Tu lugar está reservado, ' + esc(nombre) + '! 🎁💙</h2><p style="font-size:15.5px">Reservamos tu lugar para el <strong style="text-transform:capitalize">' + esc(fechaLarga(datos._fecha)) + '</strong> a las <strong>' + esc(horaTxt(datos._hora)) + '</strong>.</p>' +
           (datos._hora && datos._dur ? '<p style="font-size:15px">🕒 Tu visita: <strong>' + esc(horaTxt(datos._hora)) + ' a ' + esc(horaTxt(hhmm(minDe(datos._hora) + datos._dur))) + '</strong> (aprox. ' + esc(durTxt(datos._dur)) + ', incluye tu llegada, cambio de ropa y salida).</p>' : '') +
           (lista ? '<div class="ag-card" style="text-align:left;font-size:14.5px"><div style="font-weight:700">🎁 Tu regalo incluye</div>' + lista + '</div>' : '') +
-          '<p style="font-size:15px;color:#1d6b35"><strong>✅ Tu regalo está 100% pagado.</strong> Te escribiremos por WhatsApp con los últimos detalles. ✨</p>' +
+          '<p style="font-size:15px;color:var(--am-favorable,#1d6b35)"><strong>✅ Tu regalo está 100% pagado.</strong> Te escribiremos por WhatsApp con los últimos detalles. ✨</p>' +
           (r && r.extras ? '<div class="ag-card" style="text-align:left;font-size:14.5px;background:#f3f8ff;border-color:#d6e6fb"><div style="font-weight:700">➕ Lo adicional que pediste (' + esc(r.extras.para) + ')</div>' +
             r.extras.items.map(function(it){ return '<div style="margin-top:4px">• ' + (it.cantidad > 1 ? it.cantidad + ' × ' : '') + esc(it.descripcion) + '</div>'; }).join('') +
             '<div style="margin-top:6px">Total a pagar: <strong>' + dinero(r.extras.total) + '</strong>' + (r.extras.totalBs ? ' · 🇻🇪 <strong>' + bs(r.extras.totalBs) + '</strong>' : '') + '</div>' +
@@ -4037,7 +4072,8 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
         });
       }
       // Los borradores de este equipo se guardan por persona cuando el enlace es de grupo.
-      borr = AG.borrador(explorandoReserva() ? 'catalogo_reserva_borrador_v400' : 'catalogo_' + token + (datos.grupo && quien ? '_' + slug(quien) : ''));
+      // Los ensayos solo mantienen las líneas de esta página mientras se navega entre los pasos.
+      borr = ensayoAislado ? null : AG.borrador(explorandoReserva() ? 'catalogo_reserva_borrador_v400' : 'catalogo_' + token + (datos.grupo && quien ? '_' + slug(quien) : ''));
       var el = datos.elegido;
       if(el){
         (el.items||[]).forEach(function(x){ if(!x.k || !porClave(x.k)) return; var libre = lineas.filter(function(l){ return l.k===x.k && !l.cantidad; })[0]; var l = libre || nuevaLinea(x.k); l.cantidad = Number(x.cantidad)||0; l.opciones = (x.opciones||[]).slice(); });
