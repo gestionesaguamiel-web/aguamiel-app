@@ -411,6 +411,7 @@
 #ag-chat-publico .cp-productos{font-size:14px}
 #ag-chat-publico .cp-productos div{margin:0 0 5px;gap:6px}
 #ag-chat-publico .cp-productos button{flex:none}
+#ag-chat-publico .cp-productos button.cp-otra-racion{width:100%;height:auto;min-height:44px;padding:6px;font-size:1rem;line-height:1.25;margin-bottom:8px;white-space:normal}
 .cp-productos small{font-size:12px;line-height:1.35;display:block}
 .cp-bandeja .cp-cierre:empty,.cp-bandeja:has(>.cp-cierre:empty):has(>.cp-propuestas[hidden]):has(>.cp-productos[hidden]):has(>.cp-contornos[hidden]){display:none}
 #ag-chat-publico.cp-corto[open] .cp-bandeja{max-height:30%}
@@ -422,15 +423,45 @@
 #ag-chat-publico .cp-bandeja button,#ag-chat-publico form button{border-radius:9px;font-weight:650;min-height:44px;min-width:44px;font-size:15px}
 #ag-chat-publico button:disabled{opacity:.55}
 #ag-chat-publico .cp-productos button{background:#deefe9;color:#0e514c;font-size:18px}
-.cp-cierre :is(select,button,a){width:100%;box-sizing:border-box;min-height:44px}
-.cp-cierre a[hidden]{display:none}
-.cp-cierre a:not([hidden]){display:flex;align-items:center;justify-content:center;text-align:center;padding:6px}
+/* El ancho del botón principal no se hereda en los datos de cada banco. */
+.cp-cierre>:is(select,button,a){width:100%;box-sizing:border-box;min-height:44px}
+.cp-cierre>a[hidden]{display:none}
+#ag-chat-publico .cp-cierre>a:not([hidden]){display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;background:#0a625d;color:#fff;border-radius:9px;font-size:1rem;line-height:1.25;text-decoration:none}
+#ag-chat-publico .cp-cierre select{font:inherit;font-size:1rem;border-radius:8px;padding:7px 6px;background:var(--card,#fff);color:var(--ink,#153f39);border:1px solid #75958d}
+#ag-chat-publico .cp-cierre .ag-pg{background:var(--card,#fff);padding:3px 10px 10px}
+#ag-chat-publico .cp-cierre .ag-pg-f{flex-wrap:wrap;gap:4px;padding:7px 0}
+#ag-chat-publico .cp-cierre .ag-pg-t{flex:1 1 7rem;min-width:0;overflow-wrap:anywhere}
+#ag-chat-publico .cp-cierre .ag-pg-e{font-size:.9375rem;color:var(--sub,#465f5c)}
+#ag-chat-publico .cp-cierre .ag-pg-v{font-size:1rem;line-height:1.35}
+#ag-chat-publico .cp-cierre .ag-pg-b{width:auto;padding:6px 9px;font-size:.9375rem}
+#ag-chat-publico .cp-datos-pago,#ag-chat-publico .cp-saldo{font-size:1rem;line-height:1.4;min-width:0}
+#ag-chat-publico .cp-saldo{margin:2px 0;padding:8px 10px;background:#e7f4ef;color:#194944;border-radius:8px;width:100%;box-sizing:border-box}
+#ag-chat-publico .cp-saldo:empty{display:none}
+#ag-chat-publico .cp-saldo strong{white-space:nowrap}
+#ag-chat-publico .cp-saldo small{display:block;font-size:.9375rem;line-height:1.35;margin-top:4px}
+#ag-chat-publico .cp-cierre :is(.ag-pg-todo,button:not(.ag-pg-b)),#ag-chat-publico form button{font-size:1rem}
+.am-noche #ag-chat-publico .cp-cierre select{color-scheme:dark}
+.am-noche #ag-chat-publico .cp-saldo{background:#254643;color:#edfcf7}
+#ag-chat-publico[open] .cp-bandeja:has(.cp-cierre>a[href]){max-height:clamp(58px,calc(100% - 178px),64%)}
 .cp-interior form{flex:none;margin:0}
 .cp-interior form input{width:0;border-radius:9px;border:1px solid #4e938a;min-height:46px;box-sizing:border-box}
 .am-noche #ag-chat-publico .cp-contornos{color:#e5fcf3;background:#214347}
 .am-noche #ag-chat-publico input::placeholder{color:#b4cac7}
-#ag-chat-publico.cp-corto .cp-bandeja{max-height:35%}
+#ag-chat-publico .cp-contornos h3{font-size:.9375rem;line-height:1.25}
+#ag-chat-publico .cp-contornos .cp-elecciones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#ag-chat-publico .cp-elecciones button{padding:6px 4px;line-height:1.18;overflow-wrap:anywhere}
+#ag-chat-publico.cp-corto[open] .cp-bandeja:has(.cp-contornos:not([hidden])){max-height:clamp(80px,calc(100% - 126px),58%)}
+#ag-chat-publico.cp-corto .cp-contornos{padding:2px 0;margin:0}
+#ag-chat-publico.cp-corto .cp-contornos h3{margin:0 4px 3px}
+#ag-chat-publico.cp-corto[open] .cp-acciones .cp-ver{font-size:.9375rem}
+#ag-chat-publico.cp-corto[open] .cp-contornos .cp-elecciones button{font-size:.9375rem;line-height:1.1;padding:2px}
 #ag-chat-publico.cp-corto[open] .cp-interior{gap:4px;padding:4px}
+#ag-chat-publico.cp-corto[open] .cp-log{padding:4px}
+#ag-chat-publico.cp-corto[open] .cp-log p{padding:6px 8px;margin-bottom:3px}
+/* Al elegir un acompañante con teclado, conservar el total y el acceso al carrito en la cabecera. */
+#ag-chat-publico.cp-corto[open]:has(.cp-contornos:not([hidden])):has(.cp-ver) summary{font-size:0;min-height:46px;padding-inline:12px}
+#ag-chat-publico.cp-corto[open]:has(.cp-contornos:not([hidden])) .cp-acciones:has(.cp-ver){position:absolute;top:1px;left:44px;right:44px}
+#ag-chat-publico.cp-corto[open]:has(.cp-contornos:not([hidden])) .cp-acciones .cp-ver{padding:4px 8px;min-width:0}
 @media(prefers-reduced-motion:no-preference){
  .cp-log p{animation:cp-mensaje .19s ease-out}
  .cp-log .cp-espera{animation:cp-latido 1.5s ease-in-out infinite alternate}
@@ -1158,7 +1189,17 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
   // Si cierra la página con cosas elegidas que no envió, el navegador le avisa.
   window.addEventListener('beforeunload', function(e){ try{ if(!enviado && datos && !datos.error && datos.puedeCambiar && (lineas.some(function(l){ return l.cantidad > 0; }) || (datos.grupal && G && (itemsG().length || G.hidro || G.piscina || Object.keys(G.inst||{}).some(function(k){ return G.inst[k]; }))))){ e.preventDefault(); e.returnValue = ''; } }catch(x){} });
   function todos(){ return [].concat(datos.paquetes||[], datos.servicios||[], datos.menu||[]); }
-  function porClave(k){ var l = todos(); for(var i=0;i<l.length;i++){ if(l[i].k===k) return l[i]; } return null; }
+  // Índice de esta oferta en memoria. Se renueva al sustituir el catálogo o sus listas.
+  var indiceOferta;
+  function porClave(k){
+    var p=datos.paquetes,s=datos.servicios,m=datos.menu,n=(p||[]).length+(s||[]).length+(m||[]).length;
+    if(!indiceOferta||indiceOferta.p!==p||indiceOferta.s!==s||indiceOferta.m!==m||indiceOferta.n!==n){
+      var claves=new Map();
+      todos().forEach(it=>{if(!claves.has(it.k))claves.set(it.k,it);});
+      indiceOferta={p:p,s:s,m:m,n:n,claves:claves};
+    }
+    return indiceOferta.claves.get(k)||null;
+  }
   function nuevaLinea(k){ sec++; var l = { lid:'l' + sec, k:k, cantidad:0, opciones:[] }; lineas.push(l); return l; }
   function lineasDe(k){ var ls = lineas.filter(function(l){ return l.k===k; }); if(!ls.length) ls = [nuevaLinea(k)]; return ls; }
   function lineaPorId(lid){ for(var i=0;i<lineas.length;i++){ if(lineas[i].lid===lid) return lineas[i]; } return null; }
@@ -2915,14 +2956,28 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     document.body.appendChild(panel);
     var log=panel.querySelector('.cp-log'), opciones=panel.querySelector('.cp-productos'), form=panel.querySelector('form'), campo=form.querySelector('input'), boton=form.querySelector('button');
     var historial=[], sugeridos=[], preparandoCierre=false, formaPago='', porcentajePago='', consultaEvento=false;
+    var consultaVentas=null;
+    function bienvenidaChat(){
+      if(log.childElementCount)return;
+      decir(total().n ? '¡Hola! Veo tu selección. Puedo ayudarte a cambiarla o revisar el total.' : '¡Hola! Soy el asistente de Aguamiel. ¿Qué te gustaría disfrutar?');
+    }
     function normal(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
     function nombre(it){return (it.mostrar||it.nombre||it.servicio)+(it.varianteNombre?' · '+it.varianteNombre+(esTerapia(it)&&/^\d+$/.test(it.varianteNombre)?' min':''):'');}
     function decir(texto,cliente){
+      if(cliente && consultaEvento){
+        consultaEvento=false;
+        botonDudas(datos.waDudas,datos.cliente);
+        var musica=panel.querySelector('.cp-evento');if(musica)musica.remove();
+      }
+      if(cliente && consultaVentas!==null){
+        consultaVentas=null;
+        var contacto=panel.querySelector('.cp-ventas');if(contacto)contacto.remove();
+      }
       var m=document.createElement('p');m.className=cliente?'cp-yo':'cp-ag';m.textContent=texto;log.appendChild(m);log.scrollTop=log.scrollHeight;
     }
     function datosDelCierre(){
       var metodoChat=(datos.metodos||[]).find(m=>m.nombre===formaPago);
-      if(!metodoChat || !porcentajePago)return null;
+      if(!metodoChat || !['50','100'].includes(porcentajePago))return null;
       var subtotal=total().t;
       var centavos=Math.round(subtotal*(100-pctDe(metodoChat,subtotal)));
       var hoy=porcentajePago==='50'?Math.round(centavos/2):centavos;
@@ -2934,8 +2989,12 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
         modalidad:porcentajePago==='50'?'Abono del 50 % por adelantado y saldo el día del disfrute':'Pago total del 100 % por adelantado'
       };
     }
-    function mensajeVentas(pago){
-      var texto=['Hola, equipo de Aguamiel. Quisiera confirmar disponibilidad y reservar esta experiencia:'];
+    function mensajeVentas(pago,consulta){
+      var texto=[consulta?'Hola, equipo de Aguamiel. Me gustaría hablar con ventas.':'Hola, equipo de Aguamiel. Quisiera confirmar disponibilidad y reservar esta experiencia:'];
+      if(consulta){
+        if(!total().n)return texto[0];
+        texto.push('Esta es mi selección hasta ahora.');
+      }
       lineas.filter(l=>l.cantidad>0 && porClave(l.k)).forEach(function(l){
         var it=porClave(l.k);
         var detalles=(it.comidasIncluidas||[]).length ? detalleOpcionesPaquete(it,l) : l.opciones.map(function(op){var p=op.split('::');return p[0]+': '+valorInfo(p.slice(1).join('::')).nombre;});
@@ -2943,20 +3002,56 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       });
       var piscina=consumoPiscina();
       if(piscina&&piscina.falta)texto.push('Saldo de consumo para la visita · '+dinero(piscina.falta));
-      texto.push('Total estimado: '+dinero(pago.total));
+      texto.push('Total estimado: '+(pago?dinero(pago.total):saldoActual()));
       if(datos._fecha)texto.push('Fecha preferida: '+datos._fecha+(datos._hora?' a las '+datos._hora:''));
+      if(consulta){
+        var pendiente=opcionPendiente();
+        if(formaPago&&porcentajePago&&importeConMetodo(total().t)!==total().t)texto.push('Precio calculado con '+formaPago+'.');
+        if(pendiente)texto.push('Falta elegir '+pendiente.grupo+' para '+pendiente.plato+'.');
+        return texto.join('\n');
+      }
       texto.push('Forma de pago preferida: '+formaPago+'.');
       texto.push('Modalidad: '+pago.modalidad+'.');
       texto.push('Importe a pagar ahora: '+dinero(pago.hoy)+'. Saldo el día del disfrute: '+dinero(pago.saldo)+'.');
       if(pago.metodo.tipo==='bs' && datos.tasaBcv>0)texto.push('Equivalente a la tasa BCV actual: '+bs(pago.hoy*datos.tasaBcv)+'.');
       return texto.join('\n');
     }
+    function mostrarVentasChat(){
+      if(enviando||enviado)return;
+      campo.blur();
+      editando=false;consultaEvento=false;
+      if(!marcados.size)sugeridos=[];
+      if(!enlaceVentas(datos.waDudas,'')){
+        decir('El contacto de ventas por WhatsApp no está disponible en este momento.');
+        pintarOpciones();mirarFinal();return;
+      }
+      consultaVentas=firmaChat();
+      decir((marcados.size?'El borrador solo incluye lo que ya agregaste. ':'')+'Puedes revisar y editar el mensaje en WhatsApp antes de enviarlo.');
+      pintarOpciones();
+      var zona=panel.querySelector('.cp-bandeja');
+      zona.scrollTop=zona.scrollHeight;mirarFinal();
+    }
     function pintarCierre(){
       var cierre=panel.querySelector('.cp-cierre');cierre.replaceChildren();
-      if(marcados.size||editando||enviado||enviando)return;
-      if(consultaEvento){
-        var evento=document.createElement('a');evento.href=enlaceVentas(datos.waDudas,consultaMusicaEvento);evento.target='_blank';evento.rel='noopener noreferrer';evento.textContent='Cotizar música para mi evento';if(evento.getAttribute('href'))cierre.appendChild(evento);
+      if(consultaVentas!==null){
+        if(!editando&&!enviado&&!enviando&&!consultaEvento&&consultaVentas===firmaChat()){
+          var ventas=document.createElement('a');
+          ventas.className='cp-ventas';ventas.target='_blank';ventas.rel='noopener noreferrer';
+          ventas.textContent='Hablar con ventas por WhatsApp';
+          ventas.href=enlaceVentas(datos.waDudas,mensajeVentas(null,true));
+          ventas.onclick=function(e){
+            if(enviando||enviado||consultaVentas!==firmaChat()){e.preventDefault();pintarCierre();return;}
+            guardarCampos();ventas.href=enlaceVentas(datos.waDudas,mensajeVentas(null,true));
+          };
+          cierre.appendChild(ventas);return;
+        }
+        consultaVentas=null;
       }
+      if(enviado||enviando)return;
+      if(consultaEvento){
+        var evento=document.createElement('a');evento.className='cp-evento';evento.href=enlaceVentas(datos.waDudas,consultaMusicaEvento);evento.target='_blank';evento.rel='noopener noreferrer';evento.textContent='Cotizar música para mi evento';if(evento.getAttribute('href'))cierre.appendChild(evento);
+      }
+      if(marcados.size||editando)return;
       if(!total().n || !enlaceVentas(datos.waDudas,'') || opcionPendiente()||vigilarTope())return;
       if(!preparandoCierre){
         var iniciar=document.createElement('button');iniciar.type='button';iniciar.textContent='Continuar con mi reserva';
@@ -2969,28 +3064,35 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       var modalidad=document.createElement('select');modalidad.setAttribute('aria-label','Modalidad de pago');
       [['','Elige cuánto pagar'],['50','Abonar el 50 %'],['100','Pagar el 100 %']].forEach(function(par){modalidad.add(new Option(par[1],par[0]));});
       modalidad.value=porcentajePago;modalidad.onchange=function(){porcentajePago=modalidad.value;actualizarEnlace();};cierre.appendChild(modalidad);
-      var detalle=document.createElement('div');detalle.className='cp-datos-pago';detalle.setAttribute('aria-live','polite');cierre.appendChild(detalle);
-      var continuar=document.createElement('a');continuar.target='_blank';continuar.rel='noopener noreferrer';continuar.textContent='Abrir WhatsApp con mi reserva';cierre.appendChild(continuar);
-      continuar.onclick=function(e){
-        if(opcionPendiente()){e.preventDefault();pintarOpciones();return;}
-        actualizarEnlace();
-      };
+      var monto=document.createElement('p');monto.className='cp-saldo';monto.setAttribute('role','status');cierre.appendChild(monto);
+      var continuar=document.createElement('a');continuar.target='_blank';continuar.rel='noopener noreferrer';continuar.textContent='Revisar borrador en WhatsApp';cierre.appendChild(continuar);
+      var detalle=document.createElement('div');detalle.className='cp-datos-pago';cierre.appendChild(detalle);
       function actualizarEnlace(){
         var elegido=(datos.metodos||[]).find(m=>m.nombre===formaPago);
         var calculo=datosDelCierre();
-        detalle.replaceChildren();
+        detalle.replaceChildren();monto.replaceChildren();
         var cabecera=acciones.querySelector('.cp-ver strong');if(cabecera)cabecera.textContent=saldoActual();
-        if(elegido && elegido.datos)detalle.innerHTML=datosPagoHTML(elegido.datos);
+        if(elegido && elegido.datos){
+          detalle.innerHTML=datosPagoHTML(elegido.datos);
+          detalle.querySelectorAll('.ag-pg-f').forEach(function(f){
+            var etiqueta=f.querySelector('.ag-pg-e'),copiar=f.querySelector('.ag-pg-b');
+            if(copiar&&etiqueta)copiar.setAttribute('aria-label','Copiar '+etiqueta.textContent);
+          });
+        }
         else if(elegido)detalle.textContent='Ventas te indicará cómo completar este pago por WhatsApp.';
         if(calculo){
-          var monto=document.createElement('p');
-          monto.textContent='A pagar ahora: '+dinero(calculo.hoy)+(calculo.metodo.tipo==='bs' && datos.tasaBcv>0?' (≈ '+bs(calculo.hoy*datos.tasaBcv)+')':'')+'. Saldo el día del disfrute: '+dinero(calculo.saldo)+'. La reserva se confirma al verificar el pago.';
-          detalle.prepend(monto);
+          var hoy=document.createElement('strong'),saldo=document.createElement('strong'),aviso=document.createElement('small');
+          hoy.textContent=dinero(calculo.hoy);saldo.textContent=dinero(calculo.saldo);
+          monto.append('A pagar ahora: ',hoy);
+          if(calculo.metodo.tipo==='bs' && datos.tasaBcv>0)monto.append(' (≈ '+bs(calculo.hoy*datos.tasaBcv)+')');
+          aviso.textContent='Administración confirmará el pago y la disponibilidad.';
+          monto.append('. Saldo el día de tu visita: ',saldo,'.',aviso);
         }
-        continuar.hidden=!calculo||!!vigilarTope();
-        if(calculo&&!vigilarTope())continuar.href=enlaceVentas(datos.waDudas,mensajeVentas(calculo));else continuar.removeAttribute('href');
+        continuar.hidden=!calculo||!!vigilarTope()||!!opcionPendiente();
+        if(!continuar.hidden)continuar.href=enlaceVentas(datos.waDudas,mensajeVentas(calculo));else continuar.removeAttribute('href');
+        if(calculo)panel.querySelector('.cp-bandeja').scrollTop=0;
       }
-      continuar.onclick=function(e){if(marcados.size||!total().n||opcionPendiente()||!datosDelCierre()){e.preventDefault();pintarCierre();return;}guardarCampos();actualizarEnlace();};
+      continuar.onclick=function(e){if(enviado||enviando||marcados.size||!total().n||opcionPendiente()||!datosDelCierre()||vigilarTope()){e.preventDefault();pintarCierre();return;}guardarCampos();actualizarEnlace();};
       actualizarEnlace();
     }
     function comidasEnSeleccion(){
@@ -3064,25 +3166,96 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     var propuestasChat=new Set(), marcadasChat=new Set(), respuestasChat=new Map(), excluirTipos=new Set();
     var restringida=false, familiaMenor=false;
     function perfilActual(){return {motivo:perfil.motivo,personas:perfil.personas,limite:perfil.limite,sinExtras:sinExtras||preparandoCierre||cierrePendiente};}
+    // El tiempo disponible es distinto de la duración de un producto mencionado o de su precio.
+    function tiempoDisponibleChat(q){
+      if(/\b(?:sin|quita(?:me)? el) (?:limite|tope) de tiempo\b/.test(q)){
+        perfil.minutos=0;perfil.alcanceTiempo='';return 'libre';
+      }
+      var m=q.match(/\b(?:dispongo de|tengo|tenemos|cuento con|contamos con|me quedan?|puedo quedarme|puedo estar|solo hay|tiempo disponible(?: es)?(?: de)?|(?:como )?maximo(?: de)?|hasta)\s+(?:solo\s+|apenas\s+)?(media hora|(?:una|\d{1,2})\s*horas?(?: y media)?|\d{1,3}\s*min(?:uto)?s?)\b/);
+      if(!m&&perfil.alcanceTiempo!=='pendiente')return '';
+      if(m){
+        var min=m[1]==='media hora'?30:minTexto(m[1].replace(/^una/,'1'))+(/y media$/.test(m[1])?30:0);
+        if(!min)return '';
+        perfil.minutos=min;perfil.alcanceTiempo='pendiente';
+      }
+      if(/\b(?:visita(?: completa)?|en total|todo el tiempo|todo el recorrido|incluyendo la llegada|estadia|quedarme|puedo estar)\b/.test(q))perfil.alcanceTiempo='visita';
+      else if(/\b(?:para (?:el |la )?|solo (?:el |la )?|de )(?:masaje|tratamiento|terapia|sesion)\b/.test(q)||/^(?:el |la )?(?:masaje|tratamiento|terapia|sesion)(?: solo| solamente)?[.! ]*$/.test(q))perfil.alcanceTiempo='tratamiento';
+      return perfil.alcanceTiempo;
+    }
+    function minutosServicioChat(it){
+      return duracion(it)||minTexto([it.varianteNombre,it.variante,it.mostrar,it.servicio,it.nombre].join(' '));
+    }
+    function respetaTiempoChat(it,retirar){
+      if(!perfil.minutos)return true;
+      if(perfil.alcanceTiempo==='pendiente'||esPaquete(it))return false;
+      if(!esTerapia(it))return perfil.alcanceTiempo!=='visita';
+      var minutos=minutosServicioChat(it);if(!minutos||minutos>perfil.minutos)return false;
+      if(perfil.alcanceTiempo==='tratamiento')return true;
+      // Igual que la estimación del catálogo, con llegada, cambio y salida. No prometer un horario.
+      var base=lineas.filter(l=>l.cantidad>0&&l!==retirar).map(l=>porClave(l.k)).filter(Boolean);
+      if(base.some(x=>esPaquete(x)||esTerapia(x)&&!minutosServicioChat(x)))return false;
+      minutos+=base.filter(esTerapia).reduce((s,x)=>s+minutosServicioChat(x),0);
+      var margen=/piscina|hidro|jacuzzi|parrilla|cabina|areas comunes|áreas comunes/i.test([it.variante,it.mostrar,it.servicio,it.nombre,it.detalle].join(' '))?40:margenVisita();
+      return Math.ceil((minutos+margen)/15)*15<=perfil.minutos;
+    }
+    function cambioDuracionChat(frase){
+      var m=frase.match(/^(?:cambia(?:me)?|pasa(?:me)?)\s+(?:(?:el|la|mi)\s+)?(.*?)(?:\bde\s+(\d{1,3})\s*(?:min(?:uto)?s?)?\s+)?(?:a|por)\s+(?:(?:el|la) de\s+)?(\d{1,3})\s*(min(?:uto)?s?)?(?:,\s*por favor)?$/);
+      if(!m)return false;
+      var cual=m[1].trim(),antes=Number(m[2])||0,despues=Number(m[3]);
+      if(!m[4]&&!antes||cual&&!/\b(?:masaje|terapia|hidroterapia|sesion)\b/.test(cual)&&!(datos.servicios||[]).some(it=>familia(it)===cual))return false;
+      if(marcados.size){decir('Aplica o descarta lo marcado antes de cambiar la duración.');return true;}
+      var candidatas=lineas.filter(function(l){
+        var it=l.cantidad>0&&porClave(l.k);
+        return it&&esTerapia(it)&&(!antes||minutosServicioChat(it)===antes)&&(!cual||familia(it)===cual||cual==='masaje'&&/^masaje\b/.test(familia(it)));
+      });
+      if(candidatas.length!==1||candidatas[0].cantidad!==1){
+        decir(candidatas.length?'Hay más de una sesión. En «Ver mi selección» puedes revisar cuál deseas cambiar.':'No encuentro esa sesión individual en tu selección. ¿Qué tratamiento quieres cambiar?');return true;
+      }
+      var origen=candidatas[0], actual=porClave(origen.k);
+      if(minutosServicioChat(actual)===despues){decir('Ya tienes '+nombre(actual)+'. Tu selección sigue en '+saldoActual()+'.');return true;}
+      var variantes=(datos.servicios||[]).filter(it=>familia(it)===familia(actual)&&it.disponible!==false&&it.agotado!==true&&it.precio>0&&isFinite(it.precio)&&minutosServicioChat(it));
+      var posibles=variantes.filter(it=>minutosServicioChat(it)===despues);
+      if(posibles.length!==1){
+        decir('Conservé tu selección. Para '+familia(actual)+' puedo ofrecerte '+Array.from(new Set(variantes.map(minutosServicioChat))).sort((a,b)=>a-b).join(' o ')+' minutos. ¿Qué duración prefieres?');return true;
+      }
+      var nueva=posibles[0],otros=activos().filter(x=>x!==actual);
+      if(!validos([nueva.k],otros).length||(origen.opciones||[]).length||(nueva.grupos||[]).length||esPisc(nueva)){
+        decir('Conservé tu selección. Revisa las opciones de esa sesión en el catálogo antes de cambiarla.');return true;
+      }
+      if(!respetaTiempoChat(nueva,origen)){decir('Conservé tu selección. ¿Quieres ajustar el tiempo disponible de '+perfil.minutos+' minutos?');return true;}
+      var previsto=importeConMetodo(totalDeLineas(lineas.map(l=>l===origen?{k:nueva.k,cantidad:1,opciones:[]}:l)).t);
+      if(perfil.limite&&Math.round(previsto*100)>Math.round(perfil.limite*100)){
+        decir('Con ese cambio serían '+dinero(previsto)+', por encima de tu tope de '+dinero(perfil.limite)+'. Conservé tu selección.');return true;
+      }
+      guardarCampos();
+      var destino=lineasDe(nueva.k)[0];
+      origen.cantidad=0;destino.cantidad=1;destino.opciones=[];sugeridos=[];editando=false;
+      pintar();cambiosAplicados('Cambié la sesión a '+nombre(nueva)+'.');return true;
+    }
     function proyectar(extra){
       return importeConMetodo(totalDeLineas(lineas.concat(extra.map(it=>({k:it.k,cantidad:1,opciones:[]})))).t);
     }
     function cabe(extra){return !perfil.limite||Math.round(proyectar(extra)*100)<=Math.round(perfil.limite*100);}
     function opcionPermitida(it){
-      if(!it||!cabe([it]))return false;
+      if(!it||!cabe([it])||!respetaTiempoChat(it))return false;
       if(excluirTipos.has('bebida')&&/bebida/i.test(it.categoria||it.catMostrar))return false;
       if(excluirTipos.has('comida')&&(datos.menu||[]).includes(it)&&!/bebida/i.test(it.categoria||it.catMostrar))return false;
-      return !(excluirTipos.has('spa')&&esTerapia(it));
+      if(excluirTipos.has('masaje')&&/\bmasajes?\b/.test(normal([familia(it),it.detalle,it.descripcion].join(' '))))return false;
+      return !(excluirTipos.has('spa')&&(esTerapia(it)||esPaquete(it)));
     }
     function vigilarTope(){
       return perfil.limite&&!cabe([])?' La selección actual supera tu tope de '+dinero(perfil.limite)+'. Puedes editarla o cambiar el presupuesto.':'';
     }
     function preguntarLimite(q){
-      var sin=/\b(sin (?:limite|tope|presupuesto)|quita(?:me)? (?:el )?(?:limite|tope|presupuesto))\b/.test(q);
+      var sin=/\b(sin (?:limite|tope|presupuesto)|quita(?:me)? (?:el )?(?:limite|tope|presupuesto))\b(?! de tiempo)/.test(q);
       if(sin){perfil.limite=perfil.porPersona=0;return 'libre';}
-      var m=q.match(/(?:presupuesto(?: total)?(?: (?:es|de|es de|son|a|hasta))?|hasta|dispongo de|tengo|maximo(?: de)?|tope(?: de)?|gastar(?: hasta)?|no (?:pasar|pasarme) de|cuento con|menos de|\$|usd)\s*[:=]?\s*(?:usd\s*|\$\s*)?(\d[\d.,]*\d|\d)(?!\d|[.,]\d|\s*(?:minutos?|horas?|personas?|adultos?|anos|%|cupos?|invitados?)\b)/);
-      if(!m)m=q.match(/(\d[\d.,]*\d|\d)\s*(?:dolares?\b|usd\b|\$)/);
-      if(!m&&consultaPendiente&&!perfil.limite)m=q.match(/^(\d{2,6}(?:[.,]\d{1,2})?)$/);
+      // Una consulta sobre el precio de un servicio no cambia el tope de la visita.
+      if(/\b(?:cuesta\w*|vale\w*|tarifa\w*|precio)\b/.test(q)&&!/\b(?:presupuesto|tope|limite|tengo|tenemos|gastar|dispongo de|cuento con)\b/.test(q))return '';
+      var m=q.match(/\b(?:presupuesto(?: total)?(?: (?:es de|es|de|son|a|hasta))?|hasta|dispon(?:go|emos) de|tengo|tenemos|maximo(?: de)?|(?:limite|tope)(?: (?:es de|es|de|a))?|gastar(?: hasta)?|no (?:pasar|pasarme) de|(?:cuento|contamos) con|menos de)\s*[:=]?\s*(?:usd\s*|\$\s*)?(\d[\d.,]*\d|\d)(?!\d|[.,]\d|\s*(?:%|(?:min(?:uto)?s?|h|hrs?|horas?|dias?|personas?|adultos?|nin[oa]s?|hij[oa]s?|parejas?|anos|cupos?|invitados?|masajes?|sesiones?|paquetes?)\b))/);
+      if(!m&&!/\b(?:precio|cuesta\w*|vale\w*|cuanto|sale\w*|tarifa\w*|costo|cobran|oferta)\b/.test(q)){
+        m=q.match(/(?:^|\bcon\s+)(?:usd\s*|\$\s*)(\d[\d.,]*\d|\d)/)||
+          q.match(/(?:^|\bcon\s+)(\d[\d.,]*\d|\d)\s*(?:dolares?\b|usd\b|\$)/);
+      }
       if(!m||/\b(abon\w*|pag\w*|deposit\w*)\b/.test(q)&&!/\b(presupuesto|tope)\b/.test(q))return '';
       var raw=m[1].replace(/[.,](?=\d{3}(?:[.,]|$))/g,'').replace(',','.');
       var centavos=Math.round(Number(raw)*100)-(/\bmenos de\b/.test(q)?1:0);
@@ -3091,25 +3264,43 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       perfil.limite=perfil.porPersona?centavos*perfil.personas/100:centavos/100;return 'nuevo';
     }
     function entenderPerfil(q){
-      var anterior=perfil.motivo;
+      var anterior=perfil.motivo,personasAntes=perfil.personas;
       var motivo=/\b(familia\w*|hij[ao]s?|ninos?|madre e hija)\b/.test(q)?'familia':
         /\b(pareja|romanti\w*|aniversario|novi[ao]|espos[ao])\b/.test(q)?'pareja':
         /\b(celebr\w*|cumple\w*|festej\w*|fiesta)\b/.test(q)?'celebrar':
         /\b(relajar\w*|relajacion|descans\w*|desconectar\w*|desestres\w*)\b/.test(q)?'relax':'';
       if(motivo)perfil.motivo=motivo;
-      if(/\b(nin[oa]s?|menores?|bebe|pediatr\w*)\b/.test(q))familiaMenor=true;
-      var n=consultaPendiente&&/^[1-9]$/.test(q)?Number(q):q.match(/(?:\b(?:somos|vamos|iremos|para|seremos|venimos)\s+)(\d{1,3}|dos|tres|cuatro|cinco|seis|una|uno)(?!\d|\s*(?:minutos?|horas?|dolares?|usd|personas? adicionales?|anos|masajes?|raciones?|tequenos|jugos?)\b)/)||
-        q.match(/\b(\d{1,3}|dos|tres|cuatro|cinco|seis|una)\s+(?:personas?|adultos?|invitados?)\b/);
-      if(n&&typeof n!=='number')n=({una:1,uno:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6})[n[1]]||Number(n[1]);
-      if(/\b(voy sol[ao]|para mi sol[ao]|yo sol[ao]|una persona|solo para mi)\b/.test(q))n=1;
-      if(!n&&(motivo==='pareja'||/madre e hija|mi (?:hija|mama) y yo/.test(q)))n=2;
+      if(/\b(nin[oa]s?|menor(?:es)?|bebe|pediatr\w*)\b/.test(q))familiaMenor=true;
+      var escritos={un:1,una:1,uno:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12};
+      var numeroChat=s=>escritos[s]||Number(s);
+      var cantidad=q.match(/\b(\d{1,3}|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)\s+(personas?|adultos?|invitados?|parejas?)\b(?! adicionales?)/)||
+        q.match(/\b(?:somos|vamos|iremos|para|seremos|venimos)\s+(\d{1,3}|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|uno)\b(?![.,]\d|\s*(?:\$|%|(?:min(?:uto)?s?|h|hrs?|horas?|dolares?|usd|personas? adicionales?|anos|masajes?|paquetes?|sesiones?|raciones?|tequenos|jugos?)\b))/);
+      var n=cantidad?numeroChat(cantidad[1]):0;
+      if(cantidad&&/^pareja/.test(cantidad[2]||''))n*=2;
+      var familiaMixta=q.match(/\b(\d{1,3}|un|una|dos|tres|cuatro|cinco|seis)\s+adult[oa]s?\s+(?:y|con)\s+(\d{1,3}|un|una|dos|tres|cuatro|cinco|seis)\s+(?:nin[oa]s?|menor(?:es)?)\b/);
+      if(familiaMixta)n=numeroChat(familiaMixta[1])+numeroChat(familiaMixta[2]);
+      if(consultaPendiente&&!personasAntes&&/^(?:[1-9]\d{0,2}|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)[.! ]*$/.test(q)){
+        n=numeroChat(q.replace(/[.! ]+$/,''));
+      }
+      if(/\b(voy sol[ao]|para mi sol[ao]|yo sol[ao]|una persona|solo para mi|soy sol[ao])\b/.test(q))n=1;
+      if(!n&&(motivo==='pareja'&&!perfil.personas||/en pareja|mi pareja y yo|madre e hija|mi (?:hija|mama) y yo/.test(q)))n=2;
+      if(n>999){decir('Para un grupo de ese tamaño, consulta directamente a ventas desde «Dudas».');return true;}
       if(n)perfil.personas=n;
       if(!perfil.personas&&/^(?:para mi|sol[oa]|yo|yo nada mas|una|uno)[.! ]*$/.test(q)){perfil.personas=1;n=1;}
       if(perfil.porPersona)perfil.limite=Math.round(perfil.porPersona*perfil.personas*100)/100;
       if(/\b(alerg\w*|intoler\w*|vegan\w*|vegetarian\w*|sin (?:azucar|lactosa|gluten|carne|alcohol|cafeina)|embaraz\w*)\b/.test(q))restringida=true;
       var evita=q.match(/\b(?:no (?:deseo|quiero|me gust\w*)|sin|evita)\s+(?:mas )?(bebidas?|comida|spa|masajes?)\b/);
-      if(evita)excluirTipos.add(evita[1].startsWith('bebida')?'bebida':evita[1]==='comida'?'comida':'spa');
+      if(evita)excluirTipos.add(evita[1].startsWith('bebida')?'bebida':evita[1].startsWith('masaje')?'masaje':evita[1]);
+      if(/\b(?:ahora si|si quiero|cambie de idea|mejor quiero)\b.*\bmasajes?\b/.test(q))excluirTipos.delete('masaje');
       var cambio=preguntarLimite(q);
+      var tiempo=tiempoDisponibleChat(q);
+      if(tiempo==='libre'){decir('Listo, quité el límite de tiempo. Tu selección sigue igual.');return true;}
+      if(tiempo==='pendiente'){
+        decir('¿Tienes '+perfil.minutos+' minutos para toda la visita o solo para el tratamiento?');return true;
+      }
+      if(tiempo==='visita'&&perfil.minutos<=margenVisita()){
+        decir('Para la llegada, el cambio y la salida calculamos unos '+margenVisita()+' minutos, además del tratamiento. ¿Te sería posible disponer de más tiempo para la visita?');return true;
+      }
       if(cambio==='libre'){decir('Listo, quité el límite de gasto. Tu selección sigue igual.');return true;}
       if(cambio==='invalido'){decir('¿Cuál es tu presupuesto en dólares? Puedes indicar el total o el monto por persona.');return true;}
       if(marcados.size||opcionPendiente()){
@@ -3118,27 +3309,32 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       }
       if(perfil.porPersona&&!perfil.personas){consultaPendiente=true;decir('Tengo en cuenta '+dinero(perfil.porPersona)+' por persona. ¿Cuántos vienen?');return true;}
       if(cambio&&perfil.limite)conRestricciones=restringida;
-      var guia=/^(?:hola[!. ]*|buen[oa]s? (?:dias|tardes|noches)|ayudame a elegir|quiero una experiencia|que me ofrecen|no se que elegir)[?!. ]*$/.test(q);
-      var especifico=buscar(q).length||/\b(?:piscina|masajes?|comer|comida|exfoliacion|hidromasajes?|almuerzo|parrilla|jugos?|bebidas?|cena|eventos?|grupal|grupo|regalo)\b/.test(q);
+      var guia=/^[¿¡ ]*(?:hola[!. ]*|buen[oa]s? (?:dias|tardes|noches)|ayudame a elegir|quiero una experiencia|que me ofrecen|no se que elegir)[?!. ]*$/.test(q);
+      var especifico=buscar(q).length||/\b(?:piscina|masajes?|comer|comida|exfoliacion|hidromasajes?|almuerzo|parrilla|jugos?|bebidas?|cena|eventos?|grupal|grupo|regalo)\b/.test(q.replace(/\bno (?:quiero|deseo) (?:masajes?|comida|bebidas?)\b/g,''));
+      if(tiempo&&/^(?:solo )?(?:para )?(?:el )?masaje(?: solo| solamente)?[.! ]*$/.test(q))especifico=false;
       if(cambio&&vigilarTope()){decir('Llevas '+saldoActual()+'.'+vigilarTope());return true;}
-      if(!baseActual()&&(guia||motivo&&!perfil.personas&&!especifico&&!cambio||n&&!perfil.motivo&&!especifico&&!cambio&&!perfil.limite)){
+      if(!baseActual()&&!especifico&&(guia||(motivo||tiempo)&&!perfil.personas&&!cambio||n&&!perfil.motivo&&!cambio&&!perfil.limite&&!perfil.minutos)){
         consultaPendiente=true;
-        decir(perfil.motivo&&!perfil.personas?'¿Para cuántas personas sería? Si tienes un presupuesto total, dime el monto en dólares.':'¿Buscas descansar, celebrar, compartir en pareja o disfrutar en familia? Cuéntame cuántos vienen y, si quieres, cuánto te gustaría gastar en total.');return true;
+        decir(!perfil.personas?'¿Para cuántas personas sería la visita?':perfil.personas===1?'¿Te gustaría descansar, celebrar o probar algún tratamiento?':'¿Qué les gustaría compartir en Aguamiel?');return true;
       }
       if(cambio&&!perfil.personas&&!baseActual()&&!especifico){
-        consultaPendiente=true;decir('Tomo como tope '+dinero(perfil.limite)+'. ¿Es para ti o vienen varias personas? ¿Qué te gustaría disfrutar?');return true;
+        consultaPendiente=true;decir('Tomo como tope '+dinero(perfil.limite)+'. ¿Para cuántas personas sería la visita?');return true;
       }
-      var pide=!!cambio||motivo&&(!anterior||consultaPendiente)||n&&consultaPendiente||perfil.limite&&otraIdea(q);
+      var pide=!!cambio||!!tiempo||motivo&&(!anterior||consultaPendiente)||n&&(consultaPendiente||n!==personasAntes)||perfil.limite&&otraIdea(q);
       if(!pide||!perfil.personas&&!baseActual()||especifico||restringida||sinExtras||preparandoCierre)return false;
       consultaPendiente=false;
       return proponerPlan(q);
     }
     function baseActual(){return total().n>0;}
     function proponerPlan(q){
-      var base=activos(), lista=validos(todos().map(x=>x.k),base).filter(it=>opcionPermitida(it)&&!vistasChat.has(grupoIdea(it))&&!/infantil|nino|pediatr/.test(normal(it.categoria||it.catMostrar)));
+      var base=activos(), lista=validos(todos().map(x=>x.k),base).filter(function(it){
+        var vista=porClave(vistasChat.get(grupoIdea(it)));
+        if(vista&&(!perfil.minutos||minutosServicioChat(vista)<=perfil.minutos))return false;
+        return opcionPermitida(it)&&!/infantil|nino|pediatr/.test(normal(it.categoria||it.catMostrar));
+      });
       var plan=[], n=perfil.personas||1;
       var titulo=({pareja:'Una pausa en pareja',familia:'Tiempo en familia',celebrar:'Un día para celebrar',relax:'Un respiro para ti'})[perfil.motivo]||'Tu momento en Aguamiel';
-      var tope=perfil.limite?' Tu límite total es '+dinero(perfil.limite)+'.':'';
+      var tope=perfil.limite?' Tu presupuesto total es de hasta '+dinero(perfil.limite)+'.':'';
       function buscarUno(re,min){
         var a=lista.filter(it=>re.test(familia(it))&&(!min||duracion(it)===min)&&cabe(plan.concat(it))&&!plan.some(x=>grupoIdea(x)===grupoIdea(it)));
         return a.length===1?a[0]:null;
@@ -3151,29 +3347,33 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
           decir(idea.texto+' Con esa opción quedarías en '+dinero(proyectar([extra]))+'.'+tope);return true;
         }
       }else if(n>1||familiaMenor){
+        var madreHija=familiaMenor||/madre e hija|mi (hija|mama)/.test(q);
         var grupo=lista.filter(it=>esPaquete(it)&&(
-          n===2&&(perfil.motivo==='familia'||familiaMenor)?/madre e hija/.test(familia(it))&&/madre e hija|mi (hija|mama)/.test(q):
-          n===2&&perfil.motivo!=='familia'&&!familiaMenor?(it.paraDos||normal(it.categoria)==='pareja'&&/2\s*[×x]/.test(it.detalle||''))&&/pareja|dia de dos|momentos para 2|aniversario/.test(familia(it)):
+          n===2&&madreHija?/madre e hija/.test(familia(it))&&/madre e hija|mi (hija|mama)/.test(q):
+          n===2&&!familiaMenor?(it.paraDos||normal(it.categoria)==='pareja'&&/2\s*[×x]/.test(it.detalle||''))&&/pareja|dia de dos|momentos para 2|aniversario/.test(familia(it)):
           n===4&&!familiaMenor&&/para 4\b/.test(familia(it))));
         grupo.sort((a,b)=>Number(familia(b)==='dia de dos')-Number(familia(a)==='dia de dos')||a.precio-b.precio);
         if(grupo.length)plan=[grupo[0]];
         else{
-          decir('Para '+n+' personas prefiero confirmar una propuesta adecuada para todo el grupo.'+tope+' ¿Qué edades tienen los invitados y qué actividades les gustaría compartir? En «¿Vienen en grupo?» puedes consultar opciones grupales.');return true;
+          var paso=familiaMenor?'¿Qué edades tienen los menores?':n>2?'En «¿Vienen en grupo?» puedes pedir una cotización grupal. ¿Qué actividad les gustaría compartir?':'¿Qué actividad les gustaría compartir?';
+          decir((n===1?'Es una persona.':'Son '+n+' personas.')+tope+' '+paso);return true;
         }
       }else{
         var cumple=perfil.motivo==='celebrar'&&buscarUno(/^serenity birthday$/);
-        var principal=cumple||buscarUno(/^masaje relajante$/,60)||buscarUno(/^masaje relajante$/,45)||buscarUno(/^masaje antiestres$/,20)||buscarUno(/^hidroterapia con hidromasajes$/,15);
+        var principal=cumple||buscarUno(/^masaje relajante$/,60)||buscarUno(/^masaje relajante$/,45)||perfil.minutos&&buscarUno(/^masaje relajante$/,30)||buscarUno(/^masaje antiestres$/,20)||buscarUno(/^hidroterapia con hidromasajes$/,15);
         if(principal)plan.push(principal);
-        if(principal&&!esPaquete(principal)){
+        if(principal&&!perfil.minutos&&!esPaquete(principal)){
           var piel=buscarUno(/^exfoliacion con coco$/);
           if(piel)plan.push(piel);
           var bebida=buscarUno(/^coco frio$/)||buscarUno(/^jamaica longe fria$/);
           if(bebida)plan.push(bebida);
         }
       }
+      if(!plan.length&&perfil.minutos){decir('No puedo asegurar otra opción en '+perfil.minutos+' minutos.'+tope+' ¿Quieres revisar el tiempo disponible?');return true;}
       if(!plan.length){decir('No encuentro otra combinación adecuada con lo que elegiste.'+tope+' ¿Quieres revisar los productos o cambiar el presupuesto?');return true;}
       sugeridos=plan.map(it=>it.k);plan.forEach(it=>{recordarIdea(it);propuestasChat.add(it.k);});
-      decir(titulo+'\n'+plan.map(it=>'• '+nombre(it)+' · '+dinero(it.precio)).join('\n')+'\nSi eliges todo, serían '+dinero(proyectar(plan))+'.'+tope+' Marca lo que te guste y aplica los cambios.');return true;
+      var notaTiempo=perfil.minutos?(perfil.alcanceTiempo==='visita'?' La duración de la visita es estimada y debe confirmarse.':' Aparte del tratamiento, reserva tiempo para la llegada y la salida.'):'';
+      decir(titulo+'\n'+plan.map(it=>'• '+nombre(it)+' · '+dinero(it.precio)).join('\n')+'\n'+(plan.length===1?'Total estimado de la selección · ':'Si eliges todo, serían ')+dinero(proyectar(plan))+'.'+tope+notaTiempo+' Marca lo que te guste y aplica los cambios.');return true;
     }
     var diaAgotado='';
     function diaChat(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Caracas',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
@@ -3190,6 +3390,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       pintarOpciones();
     }
     function cierreChat(){
+      campo.blur();propuestaActual=null;
       sugeridos=[];sinExtras=true;consultaEvento=false;editando=false;
       if(!total().n){decir('Antes de continuar, elige al menos un producto para tu visita.');pintarOpciones();return;}
       if(opcionPendiente()){cierrePendiente=true;decir('Solo falta elegir las opciones de '+opcionPendiente().plato+'. Después podrás elegir el pago.');pintarOpciones();return;}
@@ -3223,6 +3424,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       },550);
     }
     function rechazarIdeas(){
+      propuestaActual=null;
       medirChat(5,nuevasOpciones().map(it=>it.k).filter(k=>propuestasChat.has(k)));
       sinExtras=true;sugeridos=[];marcados.clear();
     }
@@ -3274,6 +3476,82 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       }
       return null;
     }
+    // Una propuesta visible vive solo en este chat. Los importes se derivan de artículos vigentes.
+    var propuestaActual=null;
+    function listaPreciosChat(lista){
+      return lista.map(it=>'• '+nombre(it)+' · '+dinero(it.precio)).join('\n');
+    }
+    function recordarPropuestaChat(local){
+      if(marcados.size||opcionPendiente())return;
+      var lista=nuevasOpciones();
+      if(!lista.length)return;
+      propuestaActual={claves:lista.map(it=>it.k),firma:firmaChat(),plan:local||lista.length===1};
+      if(local){
+        historial.push({role:'user',text:'Quisiera una propuesta del catálogo.'},{role:'model',text:'Propuesta pendiente de aceptación\n'+listaPreciosChat(lista)});
+        historial=historial.slice(-8);
+      }
+    }
+    function seguirPropuestaChat(q){
+      var frase=q.replace(/[¿¡?!.;,]/g,' ').trim().replace(/\s+/g,' ');
+      var vigente=propuestaActual&&propuestaActual.firma===firmaChat();
+      var lista=vigente?propuestaActual.claves.map(porClave).filter(Boolean):[];
+      if(/^(?:(?:eso|el paquete|ese paquete|la propuesta|el plan) )?(?:ya )?(?:incluye(?:n)?|trae|viene con|tiene|tienen) (?:la )?(?:comida|almuerzo|bebidas?|algo (?:de|para) comer)$/.test(frase)){
+        var paquetes=activos().filter(esPaquete);
+        if(!paquetes.length)paquetes=lista.filter(esPaquete);
+        if(paquetes.length>1){decir('¿De cuál de los paquetes quieres conocer el menú?');return true;}
+        if(paquetes.length){
+          var p=paquetes[0],menu=p.comidasIncluidas||[];
+          var detalle=menu.length?'Incluye, sin recargo, '+menu.map(x=>(x.cantidad||1)+' × '+x.nombre).join(', ')+'.':
+            p.conComida?'El paquete incluye comida. Podemos confirmar los detalles con ventas.':'En la ficha no veo un plato especificado. Puedes consultarlo con ventas.';
+          decir(nombre(p)+' · '+dinero(p.precio)+'\n'+detalle);return true;
+        }
+        if(lista.length||activos().length){
+          var platos=(lista.length?lista:activos()).filter(it=>(datos.menu||[]).includes(it));
+          decir(platos.length?'En el menú figura '+platos.map(nombre).join(', ')+'.':'Esta combinación no lleva platos del menú. ¿Quieres ver opciones para comer?');return true;
+        }
+      }
+      var ok=frase.match(/^(?:si )?(?:(?:agrega(?:me|lo|los|la|las)?|anade(?:me|lo|los|la|las)?|incluye(?:me|lo|los|la|las)?|quiero) )?(todo|todo el plan|las dos|los dos|ambas|ambos|(?:solo )?(?:la |el )?(primera?|primer[oa]|segund[ao]|tercer[ao]))(?: por favor)?$/);
+      var una=/^(?:si )?(?:agregalo|agregala|anadelo|anadela|agregalas|agregalos|incluyelo|incluyela|si quiero esa)(?: por favor)?$/.test(frase);
+      if(!ok&&!una)return false;
+      if(marcados.size){decir('Revisa lo marcado y toca «Aplicar cambios a mi reserva».');return true;}
+      if(!lista.length){decir('No tengo una propuesta pendiente. ¿Qué quieres agregar a tu selección?');return true;}
+      var indice=ok&&ok[2]?(/prim/.test(ok[2])?0:/seg/.test(ok[2])?1:2):-1;
+      if(indice>=0&&lista[indice])lista=[lista[indice]];
+      else if(indice>=0||una&&lista.length!==1||ok&&/dos|amb/.test(ok[1])&&lista.length!==2||!propuestaActual.plan||
+        new Set(lista.map(grupoIdea)).size!==lista.length){
+        decir('¿Cuál de estas opciones prefieres? Puedes marcar lo que quieras y aplicar los cambios.');return true;
+      }
+      if(!cabe(lista)||!lista.every(opcionPermitida)||!tiempoConjuntoChat(lista)){
+        decir('Antes de sumar esas opciones, revisemos el presupuesto y el tiempo disponible. Conservé tu selección.');return true;
+      }
+      anteriorMarca=firmaChat();lista.forEach(it=>marcados.add(it.k));sugeridos=[];propuestaActual=null;aplicar();return true;
+    }
+    function tiempoConjuntoChat(lista){
+      if(!perfil.minutos)return true;
+      if(!lista.every(it=>respetaTiempoChat(it)))return false;
+      if(perfil.alcanceTiempo!=='visita')return true;
+      var minutos=lineas.reduce((s,l)=>s+(l.cantidad&&esTerapia(porClave(l.k))?l.cantidad*minutosServicioChat(porClave(l.k)):0),0);
+      minutos+=lista.filter(esTerapia).reduce((s,it)=>s+minutosServicioChat(it),0);
+      var margen=lista.some(it=>/piscina|hidro|jacuzzi|cabina|areas comunes/.test(familia(it)))?40:margenVisita();
+      return Math.ceil((minutos+margen)/15)*15<=perfil.minutos;
+    }
+    function cotizarConsultaChat(q){
+      if(!/\b(cuanto|precio|cuesta|cuestan|costo|vale|valor|tarifa|prefiero)\b/.test(q)||/\b(presupuesto|tope|maximo|dispongo|personas?|diferencia\w*|compara\w*)\b/.test(q))return false;
+      var ls=buscar(q).map(porClave).filter(it=>it&&it.disponible!==false&&!it.agotado&&it.precio>0);
+      if(!ls.length||ls.length>8)return false;
+      var base=activos(),unicas=new Set(ls.map(familia)).size===ls.length;
+      var fuera=ls.some(it=>!respetaTiempoChat(it)), extras=validos(ls.map(it=>it.k),base);
+      var pregunta=perfil.alcanceTiempo==='pendiente'?'¿Es el tiempo para la visita completa o solo para el tratamiento?':'¿Quieres ajustar el tiempo de tu visita?';
+      var texto=listaPreciosChat(ls);
+      if(fuera)texto+='\nAntes de sumarlo, revisemos el tiempo. '+pregunta;
+      else if(!unicas||/\b(?:o|u)\b/.test(q))texto+='\n¿Cuál de las opciones prefieres?';
+      else if(ls.length!==extras.length)texto+='\nTu selección sigue en '+saldoActual()+'. Revisa lo que ya tienes antes de añadir otra opción.';
+      else if(!tiempoConjuntoChat(extras))texto+='\nJuntas, estas opciones superarían el tiempo de tu visita.';
+      else if(!cabe(extras))texto+='\nJuntas superarían tu tope de '+dinero(perfil.limite)+'.';
+      else if(ls.length>1||base.length||proyectar(ls)!==ls[0].precio)texto+='\nSi lo eliges, el total sería '+dinero(proyectar(ls))+'.';
+      sugeridos=extras.filter(opcionPermitida).map(it=>it.k);
+      decir(texto);recordarPropuestaChat(unicas&& !/\bo\b/.test(q));return true;
+    }
     function responderChat(r,t){
       var texto=String(typeof r==='string'?r:r.texto).replace(/\*\*([^*\n]+)\*\*/g,'$1').trim(),q=normal(t),base=activos();
       var solicitados=buscar(t), peticion=new Set(solicitados);
@@ -3297,7 +3575,30 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       var preguntaAbierta=/\b(que mas|otra opcion|otra idea|algo mas|otra bebida|otro servicio|otra alternativa|algo diferente)\b/.test(q);
       var sinProducto=!detectados.length&&preguntaAbierta&&vistasChat.size&&!conRestricciones&&!/\b(no hay|no tenemos|no disponemos|prefieres|presupuesto)\b/.test(normal(texto));
       var candidatas=validos(claves,base);
-      if(perfil.limite&&candidatas.length&&!cabe(candidatas)){
+      // Al comparar alternativas la suma solo se valida al combinar o al marcar la siguiente.
+      var pideJuntas=/\b(?:junt[oa]s|amb[oa]s|combin\w*|a la vez|las dos cosas|agrega\w*|sumar\w*|anade\w*)\b/.test(q);
+      var compara=candidatas.length>1&&(/\b(?:comparar|compara|comparame|comparacion|diferencia\w*|elegir entre)\b/.test(q)||!pideJuntas&&(/\b(?:alternativas|cual|o)\b/.test(q)||/\b(?:o|u|alternativas|elegir entre|por separado)\b/.test(normal(texto))));
+      // El modelo puede orientar, pero nunca fijar precios ni confirmar operaciones.
+      var conImporte=/[$€£]|\b(?:usd|dolares?|importe|cuesta[n]?|total de|valor de|precio de|por ciento|bolivares)\b|\d\s*%|\d+[.,]\d{1,2}\b/.test(normal(texto));
+      var simulaAccion=/\b(?:agregue|anadi|sume|cambie|retire|elimine|quite|reserv[eé]|confirmada|cobrado|pagado|ya (?:esta|quedo) (?:listo|agregado|reservado))\b/.test(normal(texto));
+      var excedeTiempo=detectados.some(it=>!respetaTiempoChat(it)&&!yaElegido(it,base));
+      if(conImporte||simulaAccion||excedeTiempo){
+        var referenciaLocal=Array.from(new Set(especifica?solicitados:claves)).map(porClave).filter(it=>it&&!it.agotado&&it.disponible!==false&&it.precio>0);
+        if(!especifica)referenciaLocal=referenciaLocal.filter(it=>opciones.includes(it)&&!sinExtras&&!preparandoCierre);
+        referenciaLocal=referenciaLocal.filter(it=>respetaTiempoChat(it)||yaElegido(it,base)).slice(0,6);
+        if(!referenciaLocal.length){
+          sugeridos=[];
+          decir(excedeTiempo?'No veo una opción que encaje en ese tiempo. ¿Puedes ampliar la duración de la visita?':'¿De qué servicio o paquete quieres conocer el precio exacto?');
+          return;
+        }
+        texto=(compara?'Precios por separado':'Según el catálogo')+'\n'+listaPreciosChat(referenciaLocal);
+        var cotizables=validos(referenciaLocal.map(it=>it.k),base);
+        if(!compara&&cotizables.length===referenciaLocal.length&&cabe(cotizables)&&tiempoConjuntoChat(cotizables)&&new Set(cotizables.map(familia)).size===cotizables.length)
+          texto+='\nSi lo eliges, el total sería '+dinero(proyectar(cotizables))+'.';
+        if(simulaAccion)texto+='\nTu selección sigue en '+saldoActual()+'.';
+        candidatas=cotizables;opciones=candidatas.filter(opcionPermitida);
+      }
+      if(perfil.limite&&candidatas.length&&!compara&&!cabe(candidatas)){
         if(especifica&&/\b(incluye|que es|que trae|cuanto cuesta|que precio|cuanto dura)\b/.test(q)){
           var detalles=texto.split(/\n{2,}/).filter(parrafo=>!venta.test(normal(parrafo))&&buscar(parrafo).some(k=>peticion.has(k)));
           if(detalles.length)decir(detalles.join('\n'));
@@ -3327,6 +3628,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       nuevasOpciones().forEach(it=>{recordarIdea(it);if(!peticion.has(it.k))propuestasChat.add(it.k);});
       if(!texto)texto='Puedes revisar tu selección o preguntarme por una opción concreta del catálogo.';
       decir(texto);
+      recordarPropuestaChat(false);
       historial.push({role:'user',text:t},{role:'model',text:texto});historial=historial.slice(-8);
     }
     function botonChat(t,clase,accion){
@@ -3355,6 +3657,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     function aplicar(){
       if(!marcados.size||enviado||enviando)return;
       var agregar=validos(Array.from(marcados),activos());
+      if(!tiempoConjuntoChat(agregar)){marcados.clear();decir('Revisemos el tiempo de tu visita antes de sumar esos cambios.');pintarOpciones();return;}
       if(!cabe(agregar)){marcados.clear();decir('Los cambios superan tu presupuesto. Conservé tu selección.');pintarOpciones();return;}
       if(firmaChat()!==anteriorMarca||agregar.length!==marcados.size||agregar.some(it=>agregar.some(p=>enPaquete(it,p)))){
         marcados.clear();decir('Tu selección cambió. Revisa las opciones para evitar repetir un servicio.');pintarOpciones();return;
@@ -3462,6 +3765,16 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
           fila.appendChild(b);
         });
         opciones.appendChild(fila);
+        if((it.grupos||[]).length&&(datos.menu||[]).includes(it)&&!pendiente&&lineas.filter(x=>x.k===it.k&&x.cantidad).pop()===l){
+          var otra=botonChat('Otra ración con otras opciones','cp-otra-racion',function(){
+            if(!otra.isConnected||enviando||enviado)return;
+            if(!cabe([it])){decir('Otra ración superaría tu presupuesto.');mirarFinal();return;}
+            guardarCampos();var nueva=nuevaLinea(it.k);nueva.cantidad=1;
+            lineas.pop();lineas.splice(lineas.indexOf(l)+1,0,nueva);
+            editando=false;pintar();cambiosAplicados('Sumé otra ración de '+nombre(it)+'.');
+          });
+          otra.setAttribute('aria-label','Otra ración de '+nombre(it)+' con otras opciones');opciones.appendChild(otra);
+        }
       });
       if(incluidas.size){
         var nota=document.createElement('p');nota.className='cp-incluidas';
@@ -3565,8 +3878,9 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
         var valor=pendiente.valores.find(v=>normal(v).replace(/[^a-z0-9 ]/g,'').trim()===frase);
         if(valor){pendiente.elegir(valor);decir(pendiente.plato+' · '+valor);return true;}
       }
+      if(cambioDuracionChat(frase))return true;
       var cambio=frase.match(/^(?:cambiame|cambia) (?:la |el |los |las )?(.+?) de (.+?) a (.+)$/);
-      if(cambio){
+      if(cambio&&(datos.menu||[]).some(it=>normal(nombre(it))===cambio[1]&&(it.grupos||[]).length)){
         function sabor(v){return normal(v).replace(/[^a-z0-9 ]/g,'').trim().replace(/^salsa (?:de )?/,'');}
         var coincidencias=[];
         lineas.filter(l=>l.cantidad>0).forEach(function(l){
@@ -3592,6 +3906,21 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
         }
         if(activas.length>1){decir('Hay varias raciones con ese nombre. Elige la ración que quieres quitar en el catálogo.');return true;}
       }
+      var cantidadPaquetes=frase.match(/^(?:quiero|dejame|ponme|agregame) (?:exactamente )?(dos|[1-9]) paquetes? (?:de )?(.+)$/);
+      if(cantidadPaquetes){
+        var paquete=interpretar(cantidadPaquetes[2]),cantidad=cantidadPaquetes[1]==='dos'?2:Number(cantidadPaquetes[1]);
+        if(paquete&&esPaquete(paquete)&&!paquete.agotado&&paquete.disponible!==false&&paquete.precio>0){
+          var actuales=lineasDe(paquete.k).filter(l=>l.cantidad);
+          if(actuales.length>1||actuales.length&&actuales[0].cantidad>cantidad){decir('Revisa las opciones de cada paquete en «Ver mi selección» antes de quitar una unidad.');return true;}
+          var faltan=cantidad-(actuales.length?actuales[0].cantidad:0);
+          if(!faltan){decir('Ya tienes esa cantidad. Tu total sigue en '+saldoActual()+'.');return true;}
+          if(!actuales.length&&!validos([paquete.k],activos()).length){decir('Revisa tu selección para no repetir artículos de ese paquete.');return true;}
+          if(!respetaTiempoChat(paquete)||!cabe(Array(faltan).fill(paquete))){decir('Ese cambio no encaja en el tiempo o presupuesto indicado. Conservé tu selección.');return true;}
+          guardarCampos();var linea=actuales[0]||lineasDe(paquete.k)[0];
+          if(!linea.cantidad)linea.opciones=[];
+          linea.cantidad=cantidad;editando=false;pintar();cambiosAplicados('Ahora tienes '+cantidad+' × '+nombre(paquete)+'.');return true;
+        }
+      }
       var orden=frase.match(/^(?:si[, ]+)?(?:agregame|agrega|anade|quiero|quisiera)\s+(.+)$/);
       if(!orden)return false;
       var productos=desglosar(orden[1].replace(/^(?:otra vez|de nuevo)\s+/, ''));
@@ -3606,6 +3935,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
         }
         nuevos.push(it);
       });
+      if(!tiempoConjuntoChat(nuevos)){decir('Antes de agregarlo, revisemos tus '+perfil.minutos+' minutos. ¿Son para el tratamiento o para toda la visita?');return true;}
       if(!cabe(nuevos)){decir('Con ese cambio serían '+dinero(proyectar(nuevos))+'. Tu tope es '+dinero(perfil.limite)+'. Mantengo tu selección actual.');return true;}
       aceptarIdeas(nuevos);
       nuevos.forEach(function(it){var l=lineasDe(it.k)[0];if(!l.cantidad && l.opciones.length){l.opciones=[];pintar();}cambiar(l.lid,1);});
@@ -3617,13 +3947,20 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       cambiosAplicados(nuevos.length?'Tu selección está al día.':'Conservé las cantidades.');
       return true;
     }
-    decir('¡Hola! Soy el asistente de Aguamiel. ¿Te apetece descansar, celebrar o compartir en pareja o en familia? Si me dices cuántos vienen y tu presupuesto, te ayudo a elegir.');
+    bienvenidaChat();
     panel.addEventListener('toggle',function(){if(panel.open){editando=false;pintarOpciones();mirarFinal();}else campo.blur();});
     function ajustar(){var v=window.visualViewport;if(!v)return;panel.classList.toggle('cp-corto',v.height<470);if(panel.open&&log.scrollHeight-log.clientHeight-log.scrollTop<25)mirarFinal();panel.style.setProperty('--cp-alto',Math.max(105,v.height-(v.height<470?60:74))+'px');panel.style.setProperty('--cp-base',Math.max(8,window.innerHeight-v.height-v.offsetTop+8)+'px');}
     ajustar();if(window.visualViewport){visualViewport.addEventListener('resize',ajustar);visualViewport.addEventListener('scroll',ajustar);}
     form.onsubmit=function(e){e.preventDefault();var t=campo.value.trim();if(!t||boton.disabled||enviado||enviando)return;campo.value='';decir(t,true);
       var intencion=normal(t).trim();
       editando=false;
+      if(/\b(?:\d[\s.-]*){8,}|[\w.+-]+@[\w.-]+\.[a-z]{2,}|\b(?:cedula|mi clave|mi diagnostico|historia clinica|mi tarjeta|mi cuenta bancaria|mi telefono|mi correo)\b/.test(intencion)){
+        decir('Por privacidad, deja tus datos para el formulario final. Si prefieres atención personal, escribe «hablar con ventas».');pintarOpciones();return;
+      }
+      if(!/\b(?:musica|dj)\b/.test(intencion)&&!/\bno (?:quiero|deseo)\b/.test(intencion)&&
+        /\b(?:whats ?app|asesor[a]?|ventas|agente humano|atencion (?:personal|humana)|(?:hablar|conversar|comunicarme|contactar|chatear|comunicar|pasame|comunicame) (?:con |a )?(?:una? |la |el )?(?:alguien|persona|equipo|administradora?|personal|humano))\b/.test(intencion)){
+        propuestaActual=null;mostrarVentasChat();return;
+      }
       if(marcados.size){
         if(/^(?:descartar|cancelar cambios)[.!]*$/.test(intencion)){marcados.clear();decir('Conservé tu selección anterior.');pintarOpciones();return;}
         if(/^(?:aplicar cambios|si,? aplica(?:los)?)[.!]*$/.test(intencion)){aplicar();return;}
@@ -3645,13 +3982,12 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       }
       if(otraIdea(intencion)&&!preparandoCierre&&!cierrePendiente)sinExtras=false;
       if(/\b(alerg\w*|intoler\w*|vegano|vegana|vegetarian\w*|sin (?:azucar|lactosa|gluten|carne|alcohol|cafeina)|evitar|restric\w*|presupuesto|limite|hasta \d+|menos de|maximo|no quiero|no deseo|no me gusta)\b|\$/.test(intencion))conRestricciones=true;
-      sugeridos=[];
+      if(seguirPropuestaChat(intencion)){pintarOpciones();mirarFinal();return;}
+      propuestaActual=null;sugeridos=[];
       if(consultaRapida(intencion)){pintarOpciones();mirarFinal();return;}
-      if(/\b(?:\d[\s.-]*){8,}|[\w.+-]+@[\w.-]+\.[a-z]{2,}|\b(?:cedula|mi clave|mi diagnostico|historia clinica|mi tarjeta)\b/.test(intencion)){
-        decir('Para cuidar tu privacidad, deja los datos de contacto para el formulario final. Si necesitas atención personal, usa el botón Dudas.');pintarOpciones();return;
-      }
       if(pedidoDirecto(t)){if(cierrePendiente&&!opcionPendiente())cierreChat();else pintarOpciones();mirarFinal();return;}
-      if(entenderPerfil(intencion)){pintarOpciones();mirarFinal();return;}
+      if(cotizarConsultaChat(intencion)){pintarOpciones();mirarFinal();return;}
+      if(entenderPerfil(intencion)){if(sugeridos.length)recordarPropuestaChat(true);pintarOpciones();mirarFinal();return;}
       if((preparandoCierre||cierrePendiente||sinExtras)&&otraIdea(intencion)&&!buscar(t).length){
         decir('Tu selección sigue en '+saldoActual()+'. Si quieres cambiarla, dime qué producto te interesa o abre «Ver mi selección».');pintarOpciones();return;
       }
