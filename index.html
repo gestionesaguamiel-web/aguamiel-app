@@ -931,6 +931,30 @@
     #ag-app .ag-nav button:active,#ag-app .ag-btn:active{transform:none!important}
   }
 </style>
+<style id="ag-botones463">
+  @media(max-width:740px){
+    #ag-app .am-cita456 .ag-row{flex-wrap:wrap}
+    #ag-app .am-cita456 .ag-row>.ag-btn:not([data-ag-atender]),
+    #ag-app .am-mas>.ag-row>.ag-btn,
+    #ag-app .ag-row>[data-ro-filtro],
+    #ag-app .ag-row>[id^="pq-of-"].ag-btn{
+      flex:1 1 116px!important;min-width:min-content;max-width:100%;min-height:44px;
+      white-space:normal;overflow-wrap:normal!important;word-break:normal;padding-inline:7px
+    }
+    #ag-app .am-mas{flex-basis:100%}
+    #ag-app .am-mas>[data-ag-borrar]{width:100%}
+    #ag-app .iv-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}
+    #ag-app .iv-tabs button{white-space:normal;padding-inline:4px;min-height:44px}
+    #ag-app .mn-chips{grid-template-columns:repeat(auto-fit,minmax(min(105px,100%),1fr))!important}
+    #ag-app .pagos-tipos{grid-template-columns:repeat(auto-fit,minmax(min(118px,100%),1fr))!important}
+    @media(max-width:435px){#ag-app .pagos-tipos button:last-child{grid-column:1 / -1}}
+    #ag-app .historial-fechas{flex-wrap:wrap}
+    #ag-app .historial-fechas strong{order:-1;flex-basis:100%;text-align:center}
+    #ag-app .historial-fechas button{flex:1;min-height:44px;padding-inline:4px}
+    #ag-app :is(#bl-tg,#bl-print){flex:1 1 176px!important;min-height:44px}
+    #ag-app :is(.mn-chips,.pagos-tipos) button{min-height:44px}
+  }
+</style>
 <style id="ag-noche461">
   /* Conservar el contraste de cada par de fondo y texto en las vistas del equipo. */
   @media screen{
@@ -1923,7 +1947,7 @@ setTimeout(function(){
   // ---------- Registro silencioso de fallos ----------
   // Cuando algo falla, se congela la pantalla o el servidor tarda mucho, se anota (sin molestar) en la hoja
   // "ErroresApp" con el teléfono y la pantalla donde ocurrió. Sirve para encontrar y corregir el origen.
-  const FALLAS = { enviadas:0, ultimas:{}, version: 'v462' };
+  const FALLAS = { enviadas:0, ultimas:{}, version: 'v463' };
   function reportarFalla(tipo, err, extra){
     try{
       if(!state || !state.user || state.prueba || FALLAS.enviadas >= 12) return;
@@ -11670,6 +11694,7 @@ setTimeout(function(){
       'Aguamiel avisa cuando un pago coincide con otro ya registrado. Los abonos del paquete se registran en Pagos del programa.',
       'En Enlace público puedes ver las visitas y las solicitudes del día. Las visitas se cuentan sin pedir datos de contacto.' ] },
     { v:402, fecha:'26 nov', titulo:'Asistente de catálogo de prueba', puntos:['Ensaya desde Admin → Presupuestos → Enlace público.'] },
+    { v:463, fecha:'17 dic', titulo:'Botones más legibles en el celular', puntos:['Las acciones de agenda, pedidos, ventas, inventario y finanzas se distribuyen en varias filas cuando falta espacio.'] },
     { v:462, fecha:'17 dic', titulo:'Presupuestos en el celular', puntos:['Los botones se adaptan al ancho de la pantalla. Cantidad y precio se leen encima de cada campo, incluso con letra ampliada.'] },
     { v:461, fecha:'14 dic', titulo:'Lectura en modo oscuro y pruebas desde cero', puntos:['Mejor contraste en el catálogo y en las pantallas del equipo.','Al abrir el catálogo de prueba empiezas sin productos. Puedes usar <strong>Reiniciar prueba</strong> sin cambiar los borradores de clientes.'] },
     { v:460, fecha:'14 dic', titulo:'Bienvenida en enlaces anteriores', puntos:['Los enlaces antiguos de Google muestran <strong>Abrir mi catálogo</strong>. Los presupuestos conservan su código. Si hay una selección guardada en el navegador, aparece la opción de retomarla.'] },
@@ -12310,7 +12335,7 @@ setTimeout(function(){
     body.innerHTML = `<div class="ag-card">
       <h3>📜 Historial del día</h3>
       <p class="ag-muted" style="font-size:12.5px;margin:0 0 8px">Todo lo que la app les avisó a los administradores (reservas, coberturas, pagos, inventario, Rosita, resumen de las 7 am…), en orden.</p>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><button class="ag-btn sm ghost" id="hs-ant">‹ Día anterior</button><strong>${esc(isoToDMY(D.dia))}${D.dia === D.hoy ? ' (hoy)' : ''}</strong><button class="ag-btn sm ghost" id="hs-sig" ${D.dia >= D.hoy ? 'disabled' : ''}>Día siguiente ›</button></div>
+      <div class="historial-fechas" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><button class="ag-btn sm ghost" id="hs-ant">‹ Día anterior</button><strong>${esc(isoToDMY(D.dia))}${D.dia === D.hoy ? ' (hoy)' : ''}</strong><button class="ag-btn sm ghost" id="hs-sig" ${D.dia >= D.hoy ? 'disabled' : ''}>Día siguiente ›</button></div>
       <button class="ag-btn sm ghost" id="hs-resumen" style="width:100%;margin-top:8px">☀️ Enviar ahora el resumen de pendientes</button>
     </div>
     ${D.items.length ? D.items.map(x=>{ const t = String(x.texto), lin = t.split('\n'), titulo = lin[0], resto = lin.slice(1).join('\n').trim();
@@ -17355,7 +17380,7 @@ setTimeout(function(){
     const R = P.res;
     const TIPOS = [['operativo','🛠️','Personal fijo'],['eventual','⚡','Eventuales'],['honorarios','🩺','Honorarios']];
     const cab = `<div class="ag-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">📊 Resumen por persona</h3><button type="button" class="ag-btn sm ghost" id="pr-volver">← Pagos del mes</button></div>
-        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px">${TIPOS.map(t=>`<button type="button" class="ag-btn sm ${P.tab===t[0]?'':'ghost'}" data-pr-tab="${t[0]}" style="padding:8px 4px;min-width:0"><span style="display:block;font-size:17px">${t[1]}</span>${t[2]}</button>`).join('')}</div>
+        <div class="pagos-tipos" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px">${TIPOS.map(t=>`<button type="button" class="ag-btn sm ${P.tab===t[0]?'':'ghost'}" data-pr-tab="${t[0]}" style="padding:8px 4px;min-width:0"><span style="display:block;font-size:17px">${t[1]}</span>${t[2]}</button>`).join('')}</div>
         <div class="ag-row" style="margin-top:8px"><div><label class="f" style="margin-top:0">Desde</label><input type="date" id="pr-desde" value="${esc(R.desde)}"/></div><div><label class="f" style="margin-top:0">Hasta</label><input type="date" id="pr-hasta" value="${esc(R.hasta)}"/></div></div>
         <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">${[['sem','Esta semana'],['mes','Este mes'],['ant','Mes pasado'],['3m','Últimos 3 meses'],['anio','Este año']].map(x=>`<button type="button" class="ag-btn sm ghost" data-pr-rango="${x[0]}" style="padding:4px 9px;font-size:12px">${x[1]}</button>`).join('')}</div></div>`;
     const conectar = ()=>{
@@ -17524,7 +17549,7 @@ setTimeout(function(){
       honorarios:'Fisioterapeutas y demás profesionales que cobran por honorarios.' }[P.tab];
     cont.innerHTML = `
       <div class="ag-card">${finMesNav(mes, 'pp-prev', 'pp-next', '👥 Pagos')}
-        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px">
+        <div class="pagos-tipos" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px">
           ${[['operativo','🛠️','Personal fijo'],['eventual','⚡','Eventuales'],['honorarios','🩺','Honorarios']].map(t=>`<button type="button" class="ag-btn sm ${P.tab===t[0]?'':'ghost'}" data-pp-tab="${t[0]}" style="padding:8px 4px;line-height:1.25;min-width:0"><span style="display:block;font-size:17px">${t[1]}</span>${t[2]}<span style="display:block;font-size:12px;font-weight:700">${dinero(totTab(t[0]))}</span></button>`).join('')}
         </div>
         <p class="ag-muted" style="font-size:12.5px;margin:8px 0 0">${ayuda}</p>
