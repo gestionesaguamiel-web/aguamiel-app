@@ -583,6 +583,54 @@
     [data-am-tema=noche] .ag-saludo{background:linear-gradient(105deg,#163736 36%,transparent 95%)}
     [data-am-tema=noche] #ag-app .ag-saludo :is(h2,span){color:#f5f7eb}
   }
+  @media screen {
+    #ag-app .presupuesto-acciones .mn-grid,
+    #ag-app .presupuesto-categorias {
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));
+      gap:8px;
+    }
+    #ag-app .presupuesto-acciones .mn-grid {
+      grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))!important;
+    }
+    #ag-app .presupuesto-acciones .mn-t {
+      grid-column:auto;
+      min-height:72px;
+      padding:10px;
+    }
+    #ag-app .presupuesto-acciones :is(.mn-tt,.mn-sb),
+    #ag-app :is(.presupuesto-categorias,.presupuesto-descuentos) button {
+      white-space:normal;
+      word-break:normal;
+      overflow-wrap:normal;
+      line-height:1.3;
+    }
+    #ag-app :is(.presupuesto-categorias,.presupuesto-descuentos) button,
+    #ag-app :is([data-pf-quitar],[data-pfp-quitar],#pf-add-acomp,#pf-guardar,#pf-volver,#pa-ok,#pf-gc-add,#pf-gc-quitar) {
+      min-height:44px;
+    }
+    #ag-app :is([data-pf-quitar],[data-pfp-quitar]) {min-width:44px;flex:none}
+    #ag-app .presupuesto-descuentos {
+      display:flex;
+      gap:6px;
+      flex-wrap:wrap;
+      margin-top:4px;
+    }
+    #ag-app .presupuesto-descuentos button {flex:1 0 auto}
+    #ag-app .presupuesto-concepto-cifras {
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      align-items:end;
+      gap:8px;
+    }
+    #ag-app .presupuesto-concepto-cifras label {min-width:0}
+    #ag-app .presupuesto-concepto-cifras input {margin:0;width:100%}
+    #ag-app .presupuesto-concepto-cifras strong {grid-column:1/-1;justify-self:end}
+    @media(min-width:480px) {
+      #ag-app .presupuesto-concepto-cifras {grid-template-columns:repeat(2,minmax(0,7rem)) 1fr}
+      #ag-app .presupuesto-concepto-cifras strong {grid-column:3;align-self:center}
+    }
+  }
   /* v451 · Aula de trabajo y luz sobre el agua */
   @media screen{
     .ag-top{position:relative;isolation:isolate;background:linear-gradient(113deg,#0a3b40,#0d635f 65%,#166760)}
@@ -1875,7 +1923,7 @@ setTimeout(function(){
   // ---------- Registro silencioso de fallos ----------
   // Cuando algo falla, se congela la pantalla o el servidor tarda mucho, se anota (sin molestar) en la hoja
   // "ErroresApp" con el teléfono y la pantalla donde ocurrió. Sirve para encontrar y corregir el origen.
-  const FALLAS = { enviadas:0, ultimas:{}, version: 'v461' };
+  const FALLAS = { enviadas:0, ultimas:{}, version: 'v462' };
   function reportarFalla(tipo, err, extra){
     try{
       if(!state || !state.user || state.prueba || FALLAS.enviadas >= 12) return;
@@ -11622,6 +11670,7 @@ setTimeout(function(){
       'Aguamiel avisa cuando un pago coincide con otro ya registrado. Los abonos del paquete se registran en Pagos del programa.',
       'En Enlace público puedes ver las visitas y las solicitudes del día. Las visitas se cuentan sin pedir datos de contacto.' ] },
     { v:402, fecha:'26 nov', titulo:'Asistente de catálogo de prueba', puntos:['Ensaya desde Admin → Presupuestos → Enlace público.'] },
+    { v:462, fecha:'17 dic', titulo:'Presupuestos en el celular', puntos:['Los botones se adaptan al ancho de la pantalla. Cantidad y precio se leen encima de cada campo, incluso con letra ampliada.'] },
     { v:461, fecha:'14 dic', titulo:'Lectura en modo oscuro y pruebas desde cero', puntos:['Mejor contraste en el catálogo y en las pantallas del equipo.','Al abrir el catálogo de prueba empiezas sin productos. Puedes usar <strong>Reiniciar prueba</strong> sin cambiar los borradores de clientes.'] },
     { v:460, fecha:'14 dic', titulo:'Bienvenida en enlaces anteriores', puntos:['Los enlaces antiguos de Google muestran <strong>Abrir mi catálogo</strong>. Los presupuestos conservan su código. Si hay una selección guardada en el navegador, aparece la opción de retomarla.'] },
     { v:459, fecha:'13 dic', titulo:'Respuestas centradas en la consulta', puntos:['El asistente omite detalles de ambientación cuando el cliente no los pide. Las solicitudes de música para eventos completos se atienden con ventas.'] },
@@ -15869,13 +15918,13 @@ setTimeout(function(){
         <div id="pf-items"></div>
         <div class="ag-sec-h" style="margin-top:10px">Agregar</div>
         <div id="pf-addpara-wrap"></div>
-        <div class="ag-row" style="gap:6px;flex-wrap:wrap">${[['terapia','💆 Terapia / servicio'],['alquiler','🎉 Evento'],['comida','🍽️ Comida'],['paquete','📦 Paquete'],['programa','📅 Programa por días'],['libre','✍️ Otro']].map(([k,t])=>`<button class="ag-btn sm ${(P.addTipo||'terapia')===k?'':'ghost'}" data-pf-add="${k}" style="flex:1 1 auto">${t}</button>`).join('')}</div>
+        <div class="presupuesto-categorias">${[['terapia','💆 Terapia / servicio'],['alquiler','🎉 Evento'],['comida','🍽️ Comida'],['paquete','📦 Paquete'],['programa','📅 Programa por días'],['libre','✍️ Otro']].map(([k,t])=>`<button class="ag-btn sm ${(P.addTipo||'terapia')===k?'':'ghost'}" type="button" data-pf-add="${k}">${t}</button>`).join('')}</div>
         <div id="pf-add" style="margin-top:8px"></div>
       </div>
       <div class="ag-card" id="pf-gc" style="margin-top:10px;background:#fbf7ef;border-color:#ecdcb8"></div>
       <div class="ag-card" style="margin-top:10px">
         <label class="f" style="margin-top:0">🎯 Descuento personalizado <span class="ag-muted" style="font-weight:400">(lo decide quien vende, según el cliente; se suma al de divisas)</span></label>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${[0,5,10,15,20].map(n=>`<button type="button" class="ag-btn sm ${(prev && prev.descuentoTipo==='porcentaje' && Number(prev.descuento)===n) || (n===0 && !(prev && Number(prev.descuento))) ? '' : 'ghost'}" data-pf-pct="${n}" style="flex:1 1 auto;padding:7px 8px">${n ? n + ' %' : 'Sin descuento'}</button>`).join('')}</div>
+        <div class="presupuesto-descuentos">${[0,5,10,15,20].map(n=>`<button type="button" class="ag-btn sm ${(prev && prev.descuentoTipo==='porcentaje' && Number(prev.descuento)===n) || (n===0 && !(prev && Number(prev.descuento))) ? '' : 'ghost'}" data-pf-pct="${n}">${n ? n + ' %' : 'Sin descuento'}</button>`).join('')}</div>
         <div class="ag-row"><div><label class="f">Descuento</label><input id="pf-desc" inputmode="decimal" value="${esc(prev&&prev.descuento?prev.descuento:'')}" placeholder="0"/></div>
           <div><label class="f">Tipo</label><select id="pf-desctipo"><option value="monto" ${prev&&prev.descuentoTipo==='porcentaje'?'':'selected'}>$ (monto)</option><option value="porcentaje" ${prev&&prev.descuentoTipo==='porcentaje'?'selected':''}>% (porcentaje)</option></select></div></div>
         <label class="f">Descuento por forma de pago (opcional)</label>
@@ -15916,7 +15965,7 @@ setTimeout(function(){
     const opcionesPara = (sel)=> `<option value="" ${!sel?'selected':''}>👥 Para todos / general</option><option value="c" ${sel==='c'?'selected':''}>👤 ${esc(nombreClienteP())}</option>` + P.personas.map((x,i)=>`<option value="${esc(x.key)}" ${sel===x.key?'selected':''}>👤 ${esc(etiquetaP(x,i))}</option>`).join('');
     const dibujarPersonasP = ()=>{
       const el = body.querySelector('#pf-personas');
-      el.innerHTML = P.personas.map((x,i)=>`<div style="display:flex;gap:6px;align-items:center;margin-top:6px"><span>👤</span><input data-pfp-nombre="${i}" value="${esc(x.nombre||'')}" placeholder="Acompañante ${i+1} (nombre opcional)" style="flex:1;min-width:0"/><button type="button" class="ag-btn sm ghost" data-pfp-quitar="${i}" style="padding:2px 9px">✕</button></div>`).join('');
+      el.innerHTML = P.personas.map((x,i)=>`<div style="display:flex;gap:6px;align-items:center;margin-top:6px"><span>👤</span><input data-pfp-nombre="${i}" value="${esc(x.nombre||'')}" placeholder="Acompañante ${i+1} (nombre opcional)" style="flex:1;min-width:0"/><button type="button" class="ag-btn sm ghost" data-pfp-quitar="${i}" aria-label="Quitar acompañante ${i+1}">✕</button></div>`).join('');
       el.querySelectorAll('[data-pfp-nombre]').forEach(inp=>{ inp.oninput = ()=>{ P.personas[+inp.dataset.pfpNombre].nombre = inp.value; }; inp.onchange = ()=>{ dibujarItems(); }; });
       el.querySelectorAll('[data-pfp-quitar]').forEach(b=>b.onclick = ()=>{ const x = P.personas[+b.dataset.pfpQuitar]; P.items.forEach(it=>{ if(it.para===x.key) it.para = ''; }); if(P.addPara===x.key) P.addPara = ''; P.personas.splice(+b.dataset.pfpQuitar, 1); dibujarPersonasP(); dibujarItems(); });
       const w = body.querySelector('#pf-addpara-wrap');
@@ -15942,12 +15991,13 @@ setTimeout(function(){
       itemsEl.innerHTML = P.items.map((it,i)=>`
         <div class="ag-list-item" style="flex-direction:column;align-items:stretch;gap:4px">
           ${P.personas.length ? `<select data-pf-para="${i}" style="font-size:12.5px;padding:5px 8px">${opcionesPara(it.para||'')}</select>` : ''}
-          <div style="display:flex;justify-content:space-between;gap:6px;align-items:center"><input data-pf-descr="${i}" value="${esc(it.descripcion)}" style="flex:1;min-width:0;font-weight:600;font-size:13px;padding:6px 8px" title="Nombre del concepto (editable)"/><button class="ag-btn sm ghost" data-pf-quitar="${i}" style="padding:2px 8px">✕</button></div>
+          <div style="display:flex;justify-content:space-between;gap:6px;align-items:center"><input data-pf-descr="${i}" value="${esc(it.descripcion)}" style="flex:1;min-width:0;font-weight:600;font-size:13px;padding:6px 8px" title="Nombre del concepto (editable)"/><button class="ag-btn sm ghost" type="button" data-pf-quitar="${i}" aria-label="Quitar concepto ${i+1}">✕</button></div>
           <input data-pf-detalle="${i}" value="${esc(it.detalle||'')}" placeholder="Detalle (opcional)" style="font-size:12px;padding:5px 8px;color:var(--sub)"/>
           ${(it.dias||[]).length ? `<div style="font-size:12px;color:var(--teal-d);font-weight:600">📅 Programa de ${it.dias.length} días: se agenda día por día</div>` : ''}
-          <div class="ag-row" style="gap:6px;align-items:center"><span class="ag-muted" style="font-size:12px">Cant.</span><input data-pf-cant="${i}" value="${esc(it.cantidad)}" inputmode="numeric" style="width:60px"/>
-            <span class="ag-muted" style="font-size:12px">Precio $</span><input data-pf-precio="${i}" value="${esc(it.precio)}" inputmode="decimal" style="width:80px"/>
-            <strong style="margin-left:auto">${dinero((Number(it.precio)||0)*(Number(it.cantidad)||0))}</strong></div>
+          <div class="presupuesto-concepto-cifras">
+            <label class="f">Cantidad<input data-pf-cant="${i}" value="${esc(it.cantidad)}" inputmode="numeric"/></label>
+            <label class="f">Precio ($)<input data-pf-precio="${i}" value="${esc(it.precio)}" inputmode="decimal"/></label>
+            <strong>${dinero((Number(it.precio)||0)*(Number(it.cantidad)||0))}</strong></div>
         </div>`).join('') || '<p class="ag-muted" style="font-size:12.5px">Aún no hay conceptos. Agrégalos abajo.</p>';
       itemsEl.querySelectorAll('[data-pf-quitar]').forEach(b=>b.onclick=()=>{ P.items.splice(+b.dataset.pfQuitar,1); dibujarItems(); });
       itemsEl.querySelectorAll('[data-pf-para]').forEach(sl=>sl.onchange=()=>{ P.items[+sl.dataset.pfPara].para = sl.value; });
@@ -16164,7 +16214,7 @@ setTimeout(function(){
     body.innerHTML = `
       ${mnVolver('id="pv-volver"', 'Presupuestos')}
       <div class="ag-card" style="margin-top:10px;padding:0;overflow:hidden">${presupuestoHTML(p)}</div>
-      <div style="margin-top:10px">${mnGrid([
+      <div class="presupuesto-acciones" style="margin-top:10px">${mnGrid([
         { at:'id="pv-wa"', e:'📱', t:'WhatsApp', sb:'Enviar el enlace', c:['#1d6b35','#e2f4e6'] },
         { at:'id="pv-imprimir"', e:'📤', t:'Imagen o PDF', sb:'Enviar como archivo', c:['#0a5a68','#e2f4f6'] },
         p.reservaId ? { at:'id="pv-ir-reserva"', e:'📅', t:'Ver reserva', sb:'Ya está agendada', c:['#5b3f8f','#efe9f8'] } : { at:'id="pv-reserva"', e:'📅', t:'Convertir en reserva', sb:'Agendar la cita', c:['#5b3f8f','#efe9f8'] },
