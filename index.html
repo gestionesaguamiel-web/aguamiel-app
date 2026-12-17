@@ -1947,7 +1947,7 @@ setTimeout(function(){
   // ---------- Registro silencioso de fallos ----------
   // Cuando algo falla, se congela la pantalla o el servidor tarda mucho, se anota (sin molestar) en la hoja
   // "ErroresApp" con el teléfono y la pantalla donde ocurrió. Sirve para encontrar y corregir el origen.
-  const FALLAS = { enviadas:0, ultimas:{}, version: 'v463' };
+  const FALLAS = { enviadas:0, ultimas:{}, version: 'v464' };
   function reportarFalla(tipo, err, extra){
     try{
       if(!state || !state.user || state.prueba || FALLAS.enviadas >= 12) return;
@@ -11694,6 +11694,7 @@ setTimeout(function(){
       'Aguamiel avisa cuando un pago coincide con otro ya registrado. Los abonos del paquete se registran en Pagos del programa.',
       'En Enlace público puedes ver las visitas y las solicitudes del día. Las visitas se cuentan sin pedir datos de contacto.' ] },
     { v:402, fecha:'26 nov', titulo:'Asistente de catálogo de prueba', puntos:['Ensaya desde Admin → Presupuestos → Enlace público.'] },
+    { v:464, fecha:'17 dic', titulo:'Catálogos y menú en el celular', puntos:['Los precios del buscador se leen en una sola línea. Las categorías y los controles del menú se adaptan al espacio disponible.'] },
     { v:463, fecha:'17 dic', titulo:'Botones más legibles en el celular', puntos:['Las acciones de agenda, pedidos, ventas, inventario y finanzas se distribuyen en varias filas cuando falta espacio.'] },
     { v:462, fecha:'17 dic', titulo:'Presupuestos en el celular', puntos:['Los botones se adaptan al ancho de la pantalla. Cantidad y precio se leen encima de cada campo, incluso con letra ampliada.'] },
     { v:461, fecha:'14 dic', titulo:'Lectura en modo oscuro y pruebas desde cero', puntos:['Mejor contraste en el catálogo y en las pantallas del equipo.','Al abrir el catálogo de prueba empiezas sin productos. Puedes usar <strong>Reiniciar prueba</strong> sin cambiar los borradores de clientes.'] },

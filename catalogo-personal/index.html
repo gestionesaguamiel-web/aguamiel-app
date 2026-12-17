@@ -628,6 +628,19 @@
   .am-noche #ag-chat-publico .cp-contornos .ag-btn:not(.mas){background:#234746;color:#ecfff9}
   .am-noche :is(#ag-app,#ag-chat-publico,.ag-card[role=dialog],.ag-modal) :is(input,select,textarea,button,a):focus-visible{outline:3px solid #ffd997;outline-offset:2px}
 </style>
+<style id="ag-clientes464">
+  @media(max-width:520px){
+    #ag-app .ag-mosaico{grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr))}
+    #ag-app .ag-tile{aspect-ratio:auto;min-height:116px;min-width:0;max-width:100%;padding:10px 6px}
+    #ag-app .ag-tile-n{font-size:.9375rem;word-break:normal;overflow-wrap:break-word;max-width:100%}
+    #ag-app .ag-tile-s{font-size:.8125rem}
+    #ag-app .ag-tile-ic.foto{max-height:100px}
+    #ag-app .ag-nombre{overflow-wrap:break-word;word-break:normal}
+  }
+
+  #ag-app #am-coincide button>span{flex:1 1 auto;min-width:0;overflow-wrap:break-word}
+  #ag-app #am-coincide button>b{flex:none;white-space:nowrap;word-break:normal}
+</style>
 <style>
   @media (max-width: 600px) {
     #ag-app { width: 100%; max-width: none; }
