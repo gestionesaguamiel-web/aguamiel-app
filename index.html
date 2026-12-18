@@ -958,6 +958,17 @@
 <style id="ag-noche461">
   /* Conservar el contraste de cada par de fondo y texto en las vistas del equipo. */
   @media screen{
+    [data-am-tema=noche] #ag-app :is(.oz-z,.oz-l,.oz-cl,.oz-p){background:var(--bg);color:var(--ink)}
+    [data-am-tema=noche] #ag-app .oz-cl{background:var(--card)}
+    [data-am-tema=noche] #ag-app .oz-p{background:transparent}
+    [data-am-tema=noche] #ag-app .oz-done{opacity:1}
+    [data-am-tema=noche] #ag-app :is(.oz-z.cero b,.oz-est,.oz-av){color:#96e8b7}
+    [data-am-tema=noche] #ag-app :is(.oz-z.hoy,.oz-av,.oz-est){background:#493718;color:#ffe0a1}
+    [data-am-tema=noche] #ag-app .oz-z.hoy b{color:inherit}
+    [data-am-tema=noche] #ag-app :is(.oz-av.ok,.oz-p.ok .oz-est){background:#164537;color:#96e8b7}
+    [data-am-tema=noche] #ag-app .oz-z.on{background:#205952;color:#fff;box-shadow:inset 0 0 0 2px var(--teal)}
+    [data-am-tema=noche] #ag-app #op-filtros summary{color:var(--teal-d)!important}
+    [data-am-tema=noche] #ag-app .op-vencida{color:#ffb7ae!important}
     html[data-am-tema=noche]{--danger-l:#502a2b}
     [data-am-tema=noche] :is(#ag-app,#ag-fullscreen) :is(input,textarea)::placeholder{color:var(--sub);opacity:1}
     [data-am-tema=noche] :is(#ag-app,#ag-fullscreen) :is(.ag-day,.ag-chip,.ag-antecedente-item,.ag-dur-item){background:var(--card);border-color:var(--line);color:var(--ink)}
@@ -1947,7 +1958,7 @@ setTimeout(function(){
   // ---------- Registro silencioso de fallos ----------
   // Cuando algo falla, se congela la pantalla o el servidor tarda mucho, se anota (sin molestar) en la hoja
   // "ErroresApp" con el teléfono y la pantalla donde ocurrió. Sirve para encontrar y corregir el origen.
-  const FALLAS = { enviadas:0, ultimas:{}, version: 'v464' };
+  const FALLAS = { enviadas:0, ultimas:{}, version: 'v465' };
   function reportarFalla(tipo, err, extra){
     try{
       if(!state || !state.user || state.prueba || FALLAS.enviadas >= 12) return;
@@ -11694,6 +11705,7 @@ setTimeout(function(){
       'Aguamiel avisa cuando un pago coincide con otro ya registrado. Los abonos del paquete se registran en Pagos del programa.',
       'En Enlace público puedes ver las visitas y las solicitudes del día. Las visitas se cuentan sin pedir datos de contacto.' ] },
     { v:402, fecha:'26 nov', titulo:'Asistente de catálogo de prueba', puntos:['Ensaya desde Admin → Presupuestos → Enlace público.'] },
+    { v:465, fecha:'18 dic', titulo:'Operaciones en modo oscuro', puntos:['Lee los nombres de las zonas, sus tareas y los filtros con mayor contraste.'] },
     { v:464, fecha:'17 dic', titulo:'Catálogos y menú en el celular', puntos:['Los precios del buscador se leen en una sola línea. Las categorías y los controles del menú se adaptan al espacio disponible.'] },
     { v:463, fecha:'17 dic', titulo:'Botones más legibles en el celular', puntos:['Las acciones de agenda, pedidos, ventas, inventario y finanzas se distribuyen en varias filas cuando falta espacio.'] },
     { v:462, fecha:'17 dic', titulo:'Presupuestos en el celular', puntos:['Los botones se adaptan al ancho de la pantalla. Cantidad y precio se leen encima de cada campo, incluso con letra ampliada.'] },
@@ -19012,7 +19024,7 @@ setTimeout(function(){
         <select id="op-filtro" style="flex:1 1 150px;min-width:0"><option value="">Cualquier estado</option>${S.estados.map(e=>`<option ${O.filtro===e?'selected':''}>${esc(e)}</option>`).join('')}</select>
         <select id="op-agr" style="flex:1 1 150px;min-width:0">${opcAgr.map(k=>`<option value="${k}" ${agr===k?'selected':''}>Agrupar: ${AGR_TXT[k]}</option>`).join('')}</select></div>
       <div class="ag-row" style="margin-top:8px;gap:6px"><button class="ag-btn sm ghost" id="op-abrir-todo" style="flex:1">▾ Expandir todo</button><button class="ag-btn sm ghost" id="op-cerrar-todo" style="flex:1">▸ Contraer todo</button></div></details>
-      <div class="ag-muted" style="font-size:11.5px;margin-top:8px">Franja de color: <span style="color:#a32b2b">■ vencida</span> · <span style="color:#d08a00">■ pendiente</span> · <span style="color:#2a8a4a">■ hecha / al día</span></div></div>
+      <div class="ag-muted" style="font-size:11.5px;margin-top:8px">Franja de color: <span class="op-vencida" style="color:#a32b2b">■ vencida</span> · <span style="color:#d08a00">■ pendiente</span> · <span style="color:#2a8a4a">■ hecha / al día</span></div></div>
       <div id="op-bulk"></div>
       <div id="op-lista"></div>`;
     conectarSecc();
