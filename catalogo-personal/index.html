@@ -904,6 +904,63 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
 <!-- Asistente del catálogo de prueba -->
 <script>
 (function(){
+// INICIO contacto común · fuente en Codigo.gs · sincronizar con herramientas/sincronizar-contacto.cjs
+// No adivinar dígitos sobrantes. Separar el texto de contacto del número para WhatsApp.
+function _telefonoContacto_(valor){
+  var original = String(valor == null ? '' : valor);
+  var texto = original.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g,'')
+    .replace(/\s+/g,' ').trim().replace(/^(?:tel(?:[eé]fono)?|cel(?:ular)?|m[oó]vil|whatsapp|wa)\.?\s*[:=-]?\s*/i,'')
+    .replace(/[\u2010-\u2015\u2212._/]/g,'-').trim();
+  var d = texto.replace(/\D/g,'');
+  var aviso = 'Escribe un solo teléfono con su código de área. Para otro país usa + y el código de país.';
+  function fallo(m){ return { texto:texto, numero:'', error:m }; }
+  if(!texto || texto.length>64 || !/^\+?[\d() -]+$/.test(texto) || !d) return fallo(aviso);
+  var expreso = texto.charAt(0)==='+';
+  if(!expreso && d.indexOf('00')===0){ d=d.slice(2); texto='+'+d; expreso=true; }
+  var ve = d.indexOf('58')===0;
+  if(ve || (!expreso && (/^[024]/.test(d) || d.length<=10))){
+    var local = ve ? d.slice(2) : d.replace(/^0/,'');
+    if(!/^[24]\d{9}$/.test(local)){
+      var paso = local.length>10 ? 'Tiene dígitos de más. ' : local.length<10 ? 'Faltan dígitos. ' : '';
+      return fallo(paso+'En Venezuela escribe 11 dígitos con el 0, o +58 y 10 dígitos sin el 0. Para otro país usa +.');
+    }
+    d = '58'+local;
+  } else if(!/^[1-9]\d{7,14}$/.test(d) || (d.charAt(0)==='1' && d.length!==11)){
+    return fallo(aviso);
+  }
+  return { texto:texto, numero:d, error:'' };
+}
+// FIN contacto común
+// INICIO pegado de contacto · fuente en Index.html
+// Solo el texto que la persona pega en este campo. No leer el portapapeles en segundo plano.
+function protegerPegadoTelefono(selector){
+  function pegar(e){
+    var campo=e.target;
+    if(!campo || !campo.matches || !campo.matches(selector) || campo.disabled || campo.readOnly || e.defaultPrevented || !e.cancelable) return;
+    // Algunos teclados móviles entregan todo el teléfono como una sola inserción.
+    if(e.type==='beforeinput' && e.inputType!=='insertFromPaste'){
+      if(e.isComposing || !['insertText','insertReplacementText'].includes(e.inputType) || !e.data || e.data.length<8) return;
+    }
+    var datos=e.clipboardData || e.dataTransfer;
+    var texto=datos ? datos.getData('text/plain') : e.data;
+    if(!texto) return;
+    // Una corrección corta conserva el cursor y la selección. Un contacto completo reemplaza todo.
+    var tel=_telefonoContacto_(texto);
+    if(!tel.numero && String(texto).replace(/\D/g,'').length<10) return;
+    e.preventDefault();
+    campo.value=tel.numero ? tel.texto : String(texto).replace(/\s+/g,' ').trim();
+    campo.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  document.addEventListener('paste',pegar,true);
+  document.addEventListener('beforeinput',pegar,true);
+}
+// FIN pegado de contacto
+  protegerPegadoTelefono('#ag-pub-tel,#ag-grp-tel,#ag-qv-reg-t,#ag-reg-tel,#ag-xp-tel');
+  function errorTelRegalo(){
+    if(regalo && String(regalo.telefono||'').trim() && !_telefonoContacto_(regalo.telefono).numero) return 'WhatsApp del regalo. '+_telefonoContacto_(regalo.telefono).error;
+    if(hayExtras() && extrasPara.tipo==='regalo' && String(extrasPara.telefono||'').trim() && !_telefonoContacto_(extrasPara.telefono).numero) return 'WhatsApp del adicional. '+_telefonoContacto_(extrasPara.telefono).error;
+    return '';
+  }
   var demoCatalogo = window.AG_CATALOGO_PRUEBA;
   var ensayoAislado = !!demoCatalogo || (typeof pruebaExterna !== 'undefined' && pruebaExterna);
   var app = document.getElementById('ag-app');
@@ -1030,7 +1087,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       '<button type="button" class="ag-wz-big' + (qv.modo==='regalo' ? ' on' : '') + '" data-qv="regalo"><span class="ic">🎁</span><span>Es un regalo para otra persona</span></button>';
     if(qv.modo==='regalo'){
       h += '<div class="ag-wz-p"><span class="ag-lbl">¿Para quién es el regalo? (nombre y apellido)</span><input class="ag-input" id="ag-qv-reg-n" aria-label="Nombre de quien recibe el regalo" maxlength="60" value="' + esc(regalo ? regalo.nombre : '') + '"/>' +
-        '<span class="ag-lbl">Su WhatsApp (opcional)</span><input class="ag-input" id="ag-qv-reg-t" aria-label="WhatsApp de quien recibe el regalo, opcional" inputmode="tel" maxlength="20" value="' + esc(regalo ? regalo.telefono : '') + '"/>' +
+        '<span class="ag-lbl">Su WhatsApp (opcional)</span><input class="ag-input" id="ag-qv-reg-t" aria-label="WhatsApp de quien recibe el regalo, opcional" inputmode="tel" value="' + esc(regalo ? regalo.telefono : '') + '"/>' +
         '<div class="ag-desc" style="margin-top:6px">Tú eliges y haces el pago; esa persona será quien lo disfrute. 💝</div><details id="am-dedica"><summary>Añadir una dedicatoria</summary><label>Tu mensaje<textarea class="ag-input" rows="2" maxlength="170" placeholder="Escribe unas palabras para esa persona"></textarea></label><output></output><button type="button">Incluir en las notas</button><small role="status"></small></details></div>';
     }
     if(qv.modo==='acomp'){
@@ -1181,6 +1238,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     if(cur==='quien'){
       if(!qv.modo) return 'Elige si vienes sola(o), acompañada(o) o si es un regalo.';
       if(qv.modo==='regalo' && !(regalo && String(regalo.nombre||'').trim())) return 'Escribe el nombre de la persona a quien le regalas.';
+      if(qv.modo==='regalo' && errorTelRegalo()) return errorTelRegalo();
       if(qv.modo==='acomp' && qv.personas.some(function(p){ return !p.sexo; })) return 'Indica si cada acompañante es mujer u hombre.';
       if(explorandoReserva() && qv.modo !== 'regalo' && paqDosElegido() && !(qv.modo==='acomp' && qv.personas[0] && String(qv.personas[0].nombre||'').trim())) return 'Este paquete es para dos. Elige «Voy acompañada(o)» e indica el nombre de quien te acompaña.';
     }
@@ -1188,6 +1246,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     if(cur==='cuando'){
       if(!total().n && !fijosDe().length) return 'Aún no elegiste nada: vuelve atrás y toca el + en un paquete, servicio o plato.';
       if(regalo && !regalo.nombre) return 'Escribe el nombre de la persona a quien le regalas.';
+      if(errorTelRegalo()) return errorTelRegalo();
       if((datos.disponibilidad||[]).length && !datos._otroDia){
         var rs = rangoSel();
         if(!datos._fecha || !rs) return 'Elige el día y el horario disponible.';
@@ -2414,7 +2473,13 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       var b = ov.querySelector('[data-ag-crear-grupo]'), error = ov.querySelector('#ag-grp-err');
       b.onclick = function(){
         var d = { nombre:ov.querySelector('#ag-grp-nombre').value.trim(), telefono:ov.querySelector('#ag-grp-tel').value.trim(), contacto:ov.querySelector('#ag-grp-contacto').value, web:ov.querySelector('#ag-grp-web').value };
-        if(!d.nombre || d.telefono.replace(/\D/g, '').length < 10){ error.textContent = 'Escribe tu nombre y tu teléfono completo.'; return; }
+        if(!d.nombre){
+          error.textContent=d.telefono ? 'Escribe tu nombre y apellido.' : 'Escribe tu nombre y tu teléfono completo.';
+          ov.querySelector('#ag-grp-nombre').focus(); return;
+        }
+        var numeroGrupo=_telefonoContacto_(d.telefono);
+        if(!numeroGrupo.numero){ error.textContent=numeroGrupo.error; ov.querySelector('#ag-grp-tel').focus(); return; }
+        d.telefono=numeroGrupo.texto.replace(/[^\d+]/g,'');
         b.disabled = true; error.textContent = '';
         AG.srv('iniciarReservaPublica', d).then(function(r){
           if(!r || !r.token) throw new Error(r && r.error || 'No se pudo preparar el enlace.');
@@ -2660,7 +2725,7 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     var d = contactoPublico, id = prefijo || 'ag-pub-';
     return '<div class="ag-card"><label class="ag-lbl" for="' + id + 'nombre">Nombre y apellido</label>' +
       '<input class="ag-input" id="' + id + 'nombre" maxlength="60" autocomplete="name" required' + (demoCatalogo ? ' readonly' : '') + ' value="' + esc(d.nombre) + '"/>' +
-      '<label class="ag-lbl" for="' + id + 'tel">Teléfono</label><input class="ag-input" id="' + id + 'tel" maxlength="20" type="tel" autocomplete="tel" required' + (demoCatalogo ? ' readonly' : '') + ' value="' + esc(d.telefono) + '"/>' +
+      '<label class="ag-lbl" for="' + id + 'tel">Teléfono</label><input class="ag-input" id="' + id + 'tel" type="tel" autocomplete="tel" required' + (demoCatalogo ? ' readonly' : '') + ' value="' + esc(d.telefono) + '"/>' +
       '<label class="ag-lbl" for="' + id + 'contacto">¿Cómo prefieres que te contactemos?</label><select class="ag-input" id="' + id + 'contacto"><option value="whatsapp">WhatsApp</option><option value="llamada"' + (d.contacto==='llamada' ? ' selected' : '') + '>Llamada</option></select>' +
       '<input id="' + id + 'web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-5000px;width:1px;height:1px;opacity:0"/>' +
       '<p class="ag-desc">' + (demoCatalogo ? 'La solicitud solo se simulará en este navegador.' : 'Revisaremos tu solicitud y te contactaremos para confirmar la cita.') + '</p></div>';
@@ -2808,6 +2873,8 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
     } else if(!items.length && !fijosDe().length){ err.textContent = 'Elige al menos un servicio o plato con el botón +.'; return; }
     if(datos.solicitud && !(datos.disponibilidad||[]).length && (!datos._fecha || !datos._hora)){ err.textContent = 'Para enviar tu solicitud indica el día y la hora en que te gustaría venir.'; var fq = document.getElementById(datos._fecha ? 'ag-hora' : 'ag-fecha'); if(fq){ fq.scrollIntoView({ block:'center' }); fq.focus(); } return; }
     if(regalo && !regalo.nombre){ err.textContent = 'Escribe el nombre de la persona a quien le regalas.'; document.getElementById('ag-reg-nombre').focus(); return; }
+    var errorRegalo = errorTelRegalo();
+    if(errorRegalo){ err.textContent = errorRegalo; return; }
     if(hayExtras() && items.length && extrasPara.tipo !== 'yo' && !String(extrasPara.nombre||'').trim()){ err.textContent = extrasPara.tipo === 'acomp' ? 'Escribe el nombre de tu acompañante.' : 'Escribe el nombre de la persona a quien le regalas lo adicional.'; var xn0 = document.getElementById('ag-xp-nombre'); if(xn0){ xn0.scrollIntoView({ block:'center' }); xn0.focus(); } return; }
     // El pago es opcional; si va a pagar (50 %, 100 % o adjuntó capture), necesitamos saber con qué método.
     if((datos.metodos||[]).length && !metodo && (comp || pagoOp==='50' || pagoOp==='100')){ err.textContent = 'Elige con qué método pagas (arriba, en «¿Cómo vas a pagar?»).'; var pc0 = document.getElementById('ag-pago-card'); if(pc0) pc0.scrollIntoView({ block:'center' }); return; }
@@ -2914,8 +2981,12 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
       var nombreCampo = document.getElementById('ag-pub-nombre'), telCampo = document.getElementById('ag-pub-tel');
       contacto = { nombre:nombreCampo.value.trim(), telefono:telCampo.value.trim(), contacto:document.getElementById('ag-pub-contacto').value, web:document.getElementById('ag-pub-web').value };
       if(!/[A-Za-zÁÉÍÓÚÑáéíóúñ]{2}/.test(contacto.nombre)){ err.textContent = 'Escribe tu nombre y apellido.'; nombreCampo.focus(); return; }
-      if(contacto.telefono.replace(/\D/g, '').length < 10){ err.textContent = 'Escribe tu teléfono completo.'; telCampo.focus(); return; }
+      var numeroSolicitud=_telefonoContacto_(contacto.telefono);
+      if(!numeroSolicitud.numero){ err.textContent=numeroSolicitud.error; telCampo.focus(); return; }
+      contacto.telefono=numeroSolicitud.texto.replace(/[^\d+]/g,'');
     }
+    var errorTelefono = errorTelRegalo();
+    if(errorTelefono){ err.textContent=errorTelefono; return; }
     var seleccion = { items:items, notas:(datos._notas||'').trim(), fecha:datos._fecha||'', hora:datos._hora||'', duracionMin:duracionVisita(), otroDia:!!datos._otroDia, regalo:regalo, sinRegalo:!regalo, metodoPago:metodo, participante:quien, grupal:gp, pagoOpcion:pagoOp, restoModo:(pagoOp==='50' && restoModo) ? restoModo : undefined, extrasPara: hayExtras() ? extrasPara : undefined, comprobante:(comp ? { datos:comp.datos } : null),
       quienViene: (WZ && qv.modo) ? { modo:qv.modo, personas:qv.modo==='acomp' ? qv.personas : [] } : undefined, abonoFecha: (pagoOp==='despues' && datos._abono) ? datos._abono : '' };
     if(publicoNuevo){
@@ -4134,11 +4205,12 @@ var LOGO_ROSITA_B64URL = '_9j_4AAQSkZJRgABAQEASABIAAD_2wBDAAYEBQYFBAYGBQYHBwYICh
   // 💬 v377: botón «¿Dudas?» en todos los catálogos: abre el WhatsApp de la administración (el número se pone en Admin → Presupuestos → 🌐 Enlace público).
   var consultaMusicaEvento='Hola, equipo de Aguamiel. Quisiera cotizar la contratación de música durante todo mi evento.';
   function enlaceVentas(num, texto){
-    num=String(num||'').replace(/\D/g,'');
+    num=_telefonoContacto_(num).numero;
     return num?'https://wa.me/'+num+'?text='+encodeURIComponent(texto):'';
   }
   function botonDudas(num, cliente){
-    num = String(num || '').replace(/\D/g, ''); var b = document.getElementById('ag-dudas');
+    var b = document.getElementById('ag-dudas');
+    if(!_telefonoContacto_(num).numero) num='';
     if(!num){ if(b) b.remove(); return; }
     if(!b){ b = document.createElement('button'); b.type = 'button'; b.id = 'ag-dudas'; b.innerHTML = '<span>💬</span><span>Dudas</span>'; b.setAttribute('aria-label', 'Escríbenos por WhatsApp si tienes dudas'); document.body.appendChild(b); }
     b.onclick = function(){

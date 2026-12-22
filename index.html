@@ -1495,7 +1495,7 @@ setTimeout(function(){
       const v = limpiar(orig.slice(m.fin, fin));
       if(!v) return;
       if(m.k==='cedula'){ const d = v.replace(/^[vVeE][\s.-]*/,'').replace(/[^\d]/g,''); if(d.length>=5 && d.length<=9) out.cedula = d; }
-      else if(m.k==='telefono'){ const d = v.replace(/[^\d+]/g,''); if(d.replace(/\D/g,'').length>=7) out.telefono = d; }
+      else if(m.k==='telefono'){ const t = _telefonoContacto_(v); if(t.numero) out.telefono = t.texto; else if(/\d/.test(v)) out.telefono = v; }
       else if(m.k==='edad'){ const d = (v.match(/\d{1,2}/)||[])[0]; if(d) out.edad = d; }
       else if(m.k==='fnac'){ const f = leerFecha(v); if(f) out.fnac = f; }
       else if(m.k==='ocupacion'){ const o = v.replace(/[,.;].*$/,'').replace(/\s+(y|e)\s+(es|tiene|sufre|padece|presenta|fue)\b.*$/i,'').replace(/^(es|de|como)\s+/i,'').trim(); if(o) out.ocupacion = o; }
@@ -1504,7 +1504,7 @@ setTimeout(function(){
     });
     // Sin palabras clave (o faltaron): se buscan los datos por su forma.
     let resto = orig;
-    if(!out.telefono){ const tm = orig.match(/(?:\+?58[\s.-]?)?0?4\d{2}[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}/); if(tm){ out.telefono = tm[0].replace(/[^\d+]/g,''); resto = resto.replace(tm[0],' '); } }
+    if(!out.telefono){ const tm = orig.match(/(?:^|[^\d+])((?:\+?58[\s.-]?)?0?4\d{2}[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2})(?!\d)/); if(tm && esTelefonoValido(tm[1])){ out.telefono = tm[1].replace(/[^\d+]/g,''); resto = resto.replace(tm[1],' '); } }
     if(!out.fnac){ const f = leerFecha(resto); if(f){ out.fnac = f; resto = resto.replace(/(^|[^\d])(\d{1,2})\s*[-\/. ]\s*(\d{1,2})\s*[-\/. ]\s*(\d{2,4})(?!\d)/, '$1 '); } }
     if(!out.cedula){ const cm = resto.match(/(?:^|\s)[vVeE]?[\s.-]?(\d{1,2}[.\s]?\d{3}[.\s]?\d{3})(?=\s|[,.;]|$)/); if(cm){ const d = cm[1].replace(/\D/g,''); if(d.length>=6 && d.length<=9) out.cedula = d; } }
     if(!out.edad){ const em = sinAcentos(orig).match(/\b(\d{1,2})\s*anos\b/); if(em) out.edad = em[1]; }
@@ -1766,19 +1766,59 @@ setTimeout(function(){
     try{ const d = new Date(iso); return d.toLocaleDateString('es-VE') + ' ' + d.toLocaleTimeString('es-VE',{hour:'2-digit',minute:'2-digit'}); }
     catch(e){ return iso; }
   }
-  // Convierte un teléfono venezolano guardado como "0414-1234567" (o variantes)
-  // al formato que necesita wa.me: código de país 58 y sin el 0 inicial.
-  function formatTelWhatsApp(tel){
-    const crudo = String(tel||'').trim();
-    let digits = crudo.replace(/\D/g,'');
-    if(!digits) return '';
-    if(crudo.startsWith('+')) return digits;                    // "+1 305…": ya trae su código de país
-    if(digits.startsWith('00')) return digits.slice(2);          // "001 305…": prefijo internacional
-    if(digits.startsWith('0')) return '58' + digits.slice(1);    // "0414…": venezolano
-    if(digits.startsWith('58') && digits.length >= 12) return digits;
-    if(digits.length >= 11) return digits;                       // 11 o más números sin "+": ya incluye el código de país
-    return '58' + digits;                                        // "414 1234567": venezolano sin el 0
+// INICIO contacto común · fuente en Codigo.gs · sincronizar con herramientas/sincronizar-contacto.cjs
+// No adivinar dígitos sobrantes. Separar el texto de contacto del número para WhatsApp.
+function _telefonoContacto_(valor){
+  var original = String(valor == null ? '' : valor);
+  var texto = original.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g,'')
+    .replace(/\s+/g,' ').trim().replace(/^(?:tel(?:[eé]fono)?|cel(?:ular)?|m[oó]vil|whatsapp|wa)\.?\s*[:=-]?\s*/i,'')
+    .replace(/[\u2010-\u2015\u2212._/]/g,'-').trim();
+  var d = texto.replace(/\D/g,'');
+  var aviso = 'Escribe un solo teléfono con su código de área. Para otro país usa + y el código de país.';
+  function fallo(m){ return { texto:texto, numero:'', error:m }; }
+  if(!texto || texto.length>64 || !/^\+?[\d() -]+$/.test(texto) || !d) return fallo(aviso);
+  var expreso = texto.charAt(0)==='+';
+  if(!expreso && d.indexOf('00')===0){ d=d.slice(2); texto='+'+d; expreso=true; }
+  var ve = d.indexOf('58')===0;
+  if(ve || (!expreso && (/^[024]/.test(d) || d.length<=10))){
+    var local = ve ? d.slice(2) : d.replace(/^0/,'');
+    if(!/^[24]\d{9}$/.test(local)){
+      var paso = local.length>10 ? 'Tiene dígitos de más. ' : local.length<10 ? 'Faltan dígitos. ' : '';
+      return fallo(paso+'En Venezuela escribe 11 dígitos con el 0, o +58 y 10 dígitos sin el 0. Para otro país usa +.');
+    }
+    d = '58'+local;
+  } else if(!/^[1-9]\d{7,14}$/.test(d) || (d.charAt(0)==='1' && d.length!==11)){
+    return fallo(aviso);
   }
+  return { texto:texto, numero:d, error:'' };
+}
+// FIN contacto común
+// INICIO pegado de contacto · fuente en Index.html
+// Solo el texto que la persona pega en este campo. No leer el portapapeles en segundo plano.
+function protegerPegadoTelefono(selector){
+  function pegar(e){
+    var campo=e.target;
+    if(!campo || !campo.matches || !campo.matches(selector) || campo.disabled || campo.readOnly || e.defaultPrevented || !e.cancelable) return;
+    // Algunos teclados móviles entregan todo el teléfono como una sola inserción.
+    if(e.type==='beforeinput' && e.inputType!=='insertFromPaste'){
+      if(e.isComposing || !['insertText','insertReplacementText'].includes(e.inputType) || !e.data || e.data.length<8) return;
+    }
+    var datos=e.clipboardData || e.dataTransfer;
+    var texto=datos ? datos.getData('text/plain') : e.data;
+    if(!texto) return;
+    // Una corrección corta conserva el cursor y la selección. Un contacto completo reemplaza todo.
+    var tel=_telefonoContacto_(texto);
+    if(!tel.numero && String(texto).replace(/\D/g,'').length<10) return;
+    e.preventDefault();
+    campo.value=tel.numero ? tel.texto : String(texto).replace(/\s+/g,' ').trim();
+    campo.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  document.addEventListener('paste',pegar,true);
+  document.addEventListener('beforeinput',pegar,true);
+}
+// FIN pegado de contacto
+  protegerPegadoTelefono('#cf-telefono,#cf-telefono-adic,#nfc-telefono,#en-tel,#rg-tel,#rf-nv-tel,#rf-comp-tel,#ep-wa,#ce-tel,#vg-ntel,#vg-btel,#pf-tel,#pf-ben-tel,[data-wa-telefono],#av-tel');
+  function formatTelWhatsApp(tel){ return _telefonoContacto_(tel).numero; }
   // Si el cliente tiene un teléfono adicional/representante registrado, lo
   // usamos por defecto (pensado para niños/as); si no, usamos el principal.
   function pickTelefono(c){
@@ -1793,33 +1833,27 @@ setTimeout(function(){
     if(!c.telefono) return telVisible(c) ? 'sin teléfono' : '•••• (oculto)';
     return telVisible(c) ? c.telefono : '•••• (oculto)';
   }
-  // Solo números, espacios, "+", "-" y paréntesis, con al menos 7 dígitos
-  // en total — evita que se guarde texto sin sentido (o algo que Sheets
-  // pueda confundir con una fórmula) en el campo de teléfono.
-  // Limpia lo que se pega desde WhatsApp o los contactos: caracteres
-  // invisibles, espacios especiales, puntos, barras o guiones bajos.
   function limpiarTelefono(t){
-    return String(t||'').replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g,'').replace(/[\u00A0\u2007\u202F]/g,' ')
-      .replace(/^[^\d+(]+(?=[+\d(])/,'')                       // etiqueta delante: "Tel:", "WhatsApp:", "Cel."
-      .replace(/\s*(ext\.?|extensi[oó]n|x)\s*\d+\s*$/i,'')      // extensión al final
-      .replace(/^00(?=\d)/,'+')                                  // 0057… → +57…
-      .replace(/[._\/]/g,'-').replace(/\s+/g,' ').replace(/-{2,}/g,'-').trim();
+    const r = _telefonoContacto_(t);
+    return r.numero ? r.texto : String(t||'').trim();
   }
-  // Acepta cualquier formato razonable (local o internacional): 0414-1234567,
-  // 04141234567, +58 414 123 4567, +1 (305) 555-0100, 00 34 612 345 678…
-  const TEL_EJEMPLO = 'Ej: 0414-1234567 · o internacional: +1 305 555 0100';
-  function esTelefonoValido(t){
-    t = limpiarTelefono(t);
-    if(!/^[0-9+\-()\s]+$/.test(t)) return false;
-    const n = t.replace(/\D/g,'').length;
-    return n >= 6 && n <= 15;
+  const TEL_EJEMPLO = 'Ej. 0414-1234567 o +1 305 555 0100';
+  function esTelefonoValido(t){ return !!formatTelWhatsApp(t); }
+  function motivoTelefono(t){ return 'no es válido. ' + _telefonoContacto_(t).error; }
+  function revisarTelCampo(id,etiqueta){
+    const campo=document.getElementById(id);
+    if(!campo || !campo.value.trim()) return true;
+    const t=_telefonoContacto_(campo.value);
+    if(!t.numero){ alert(etiqueta+'. '+t.error); campo.focus(); return false; }
+    campo.value=t.texto; return true;
   }
-  function motivoTelefono(t){
-    const n = limpiarTelefono(t).replace(/\D/g,'').length;
-    if(/[a-zA-ZñÑ]/.test(limpiarTelefono(t))) return 'no debe llevar letras (escribe solo el número, ej: 0414-1234567 o +1 305 555 0100)';
-    if(n < 6) return 'tiene muy pocos números (ej: 0414-1234567 o +1 305 555 0100)';
-    if(n > 15) return 'parece que tiene dos números juntos: escribe uno aquí y el otro en "Teléfono adicional"';
-    return 'usa solo números, espacios, "+", "-" o paréntesis (ej: 0414-1234567 o +1 305 555 0100)';
+  function avisoTel(tel){
+    return tel ? 'Revisa el teléfono. '+_telefonoContacto_(tel).error : 'Falta el teléfono del contacto.';
+  }
+  function abrirWaContacto(tel,texto){
+    const link=tel ? waLink(tel,texto) : sgGenerico(texto);
+    if(!link){ alert(avisoTel(tel)); return; }
+    window.open(link,'_blank','noopener');
   }
   // Por defecto, solo un administrador puede enviar cosas por WhatsApp
   // (encuestas, informes). Un admin puede darle ese permiso a un
@@ -1959,7 +1993,7 @@ setTimeout(function(){
   // ---------- Registro silencioso de fallos ----------
   // Cuando algo falla, se congela la pantalla o el servidor tarda mucho, se anota (sin molestar) en la hoja
   // "ErroresApp" con el teléfono y la pantalla donde ocurrió. Sirve para encontrar y corregir el origen.
-  const FALLAS = { enviadas:0, ultimas:{}, version: 'v466' };
+  const FALLAS = { enviadas:0, ultimas:{}, version: 'v467' };
   function reportarFalla(tipo, err, extra){
     try{
       if(!state || !state.user || state.prueba || FALLAS.enviadas >= 12) return;
@@ -3818,7 +3852,7 @@ setTimeout(function(){
     el.addEventListener('click', e=>{ if(e.target===el) cerrarCumple(); });
     el.querySelector('#cp-enviar').onclick = ()=>{
       const link = waLink(pickTelefono(c), txt.value);
-      if(!link){ alert('Este cliente no tiene teléfono registrado. Puedes copiar el mensaje y enviarlo por otro medio.'); return; }
+      if(!link){ alert(avisoTel(pickTelefono(c))); return; }
       window.open(link, '_blank');
       try{ localStorage.setItem(claveEnvioCumple(c), '1'); }catch(e){}
       // Se anota en el servidor para que se desactive también para los demás administradores.
@@ -4706,9 +4740,9 @@ setTimeout(function(){
       ${dictadoHTML('cf')}
       <label class="f">Nombre y apellido <span style="color:var(--danger)">*</span></label><input id="cf-nombre" value="${esc(editing?editing.nombre:(state.registrarIntegrante?state.registrarIntegrante.nombre:(state.registrarPersonaReserva?state.registrarPersonaReserva.nombre:'')))}"/>
       <div class="ag-row"><div><label class="f">Cédula <span class="ag-muted" style="font-weight:400">(opcional)</span></label><input id="cf-cedula" inputmode="numeric" value="${esc(editing?editing.cedula:'')}"/></div>
-      <div><label class="f">Teléfono <span class="ag-muted" style="font-weight:400">(opcional)</span></label><input id="cf-telefono" placeholder="${(editing&&!telVisible())?'Registrar otro número de teléfono':'0414-1234567 o +1 305 555 0100'}" value="${esc((editing&&!telVisible())?'':(editing?editing.telefono:''))}"/></div></div>
+      <div><label class="f">Teléfono <span class="ag-muted" style="font-weight:400">(opcional)</span></label><input id="cf-telefono" inputmode="tel" placeholder="${(editing&&!telVisible())?'Registrar otro número de teléfono':'0414-1234567 o +1 305 555 0100'}" value="${esc((editing&&!telVisible())?'':(editing?editing.telefono:''))}"/></div></div>
       <label class="f">Teléfono adicional / del representante <span class="ag-muted" style="font-weight:400">(opcional — útil si el paciente es un niño/a, para enviarle encuestas e informes a este número)</span></label>
-      <input id="cf-telefono-adic" placeholder="${(editing&&!telVisible())?'Registrar otro número adicional':'0414-1234567 o +1 305 555 0100'}" value="${esc((editing&&!telVisible())?'':(editing?editing.telefonoAdicional:''))}"/>
+      <input id="cf-telefono-adic" inputmode="tel" placeholder="${(editing&&!telVisible())?'Registrar otro número adicional':'0414-1234567 o +1 305 555 0100'}" value="${esc((editing&&!telVisible())?'':(editing?editing.telefonoAdicional:''))}"/>
       <p class="ag-muted" style="font-size:12px;margin:4px 0 0">📞 Escríbelo como quieras: <em>0414-1234567</em>, <em>04141234567</em> o, si es de otro país, con su código: <em>+1 305 555 0100</em> (Estados Unidos), <em>+57 300 123 4567</em> (Colombia), <em>+34 612 345 678</em> (España).</p>
       ${(editing&&!telVisible())?'<p class="ag-muted" style="font-size:12px">Por privacidad, solo un administrador puede ver el número ya registrado. Si necesitas cambiarlo, escribe el nuevo aquí.</p>':''}
       <label class="f">Dirección: solo el sector <span class="ag-muted" style="font-weight:400">(opcional)</span></label><input id="cf-direccion" placeholder="Ej: Tipuro, Juanico, San Miguel…" value="${esc(editing?editing.direccion:'')}"/>
@@ -4756,8 +4790,8 @@ setTimeout(function(){
       const faltan = faltantesCliente({ nombre, tipo: val('cf-tipo'), fnac: fn.iso, edad: fn.iso ? String(fn.edad) : edadMano });
       if(faltan.length){ alert('Para guardar el cliente falta: ' + faltan.join(', ') + '.'); return; }
       const telAdic = limpiarTelefono(val('cf-telefono-adic'));
-      if(telefono && !esTelefonoValido(telefono)){ alert('El teléfono ' + motivoTelefono(telefono) + '.'); return; }
-      if(telAdic && !esTelefonoValido(telAdic)){ alert('El teléfono adicional ' + motivoTelefono(telAdic) + '.'); return; }
+      if(telefono && (!editing || telefono!==editing.telefono) && !esTelefonoValido(telefono)){ alert('El teléfono ' + motivoTelefono(telefono) + '.'); return; }
+      if(telAdic && (!editing || telAdic!==editing.telefonoAdicional) && !esTelefonoValido(telAdic)){ alert('El teléfono adicional ' + motivoTelefono(telAdic) + '.'); return; }
       const ai = collectAntecedentesImportantes(body);
       const data = { id: editing?editing.id:undefined, nombre, cedula:val('cf-cedula').trim(), direccion:val('cf-direccion').trim(),
         edad: fn.edad!==undefined ? String(fn.edad) : edadMano, fnac: fn.iso, tipo:val('cf-tipo'), ocupacion: nino ? '' : val('cf-ocupacion').trim(),
@@ -5023,7 +5057,7 @@ setTimeout(function(){
             ? `📨🌿 ¡Hola! Te compartimos la referencia al especialista de *${c.nombre.split(' ')[0]}* de parte de *Aguamiel · Centro de Bienestar* 💙\n\n👉 ${link}\n\nSeguimos acompañándote en cada paso de tu bienestar ✨`
             : `🩺🌿 ¡Hola! Te compartimos el informe de rehabilitación de *${c.nombre.split(' ')[0]}* de parte de *Aguamiel · Centro de Bienestar* 💙\n\n👉 ${link}\n\nSeguimos acompañándote en cada paso de tu bienestar ✨`;
           const telLimpio = formatTelWhatsApp(pickTelefono(c));
-          if(!telLimpio){ alert('Este cliente no tiene teléfono registrado.'); }
+          if(!telLimpio){ alert(avisoTel(pickTelefono(c))); }
           else window.open('https:' + '/' + '/wa.me/' + telLimpio + '?text=' + encodeURIComponent(msg), '_blank');
         }catch(e){ alert('No se pudo generar el enlace: ' + e); }
         btn.disabled = false; btn.textContent = orig;
@@ -5071,7 +5105,7 @@ setTimeout(function(){
         const link = await gs('getSurveyLink', f.id, auth());
         const msg = `🌸 ¡Hola ${c.nombre.split(' ')[0]}! 💙\n\nEn *Aguamiel* nos encantó recibirte y nos sentimos muy felices de haberte atendido. Fue un gusto compartir contigo este momento de bienestar 🌿✨\n\n⭐ Tu opinión es muy valiosa para nosotros. ¿Nos regalas un minuto para contarnos cómo te sentiste?\n👉 ${link}\n\n¡Gracias por confiar en nosotros! 💆‍♀️🌿`;
         const telLimpio = formatTelWhatsApp(pickTelefono(c));
-        if(!telLimpio){ alert('Este cliente no tiene teléfono registrado.'); btn.disabled=false; btn.textContent='⭐ Enviar encuesta'; return; }
+        if(!telLimpio){ alert(avisoTel(pickTelefono(c))); btn.disabled=false; btn.textContent='⭐ Enviar encuesta'; return; }
         const wa = 'https:' + '/' + '/wa.me/' + telLimpio + '?text=' + encodeURIComponent(msg);
         window.open(wa, '_blank');
       }catch(e){ alert('No se pudo generar el enlace: ' + e); }
@@ -5283,7 +5317,7 @@ setTimeout(function(){
         ${dictadoHTML('nfc')}
         <label class="f">Nombre y apellido <span style="color:var(--danger)">*</span></label><input id="nfc-nombre"/>
         <div class="ag-row"><div><label class="f" id="nfc-cedula-lbl">Cédula <span class="ag-muted" style="font-weight:400">(opcional)</span></label><input id="nfc-cedula" inputmode="numeric"/></div>
-        <div><label class="f">Teléfono <span class="ag-muted" style="font-weight:400">(opcional)</span></label><input id="nfc-telefono"/></div></div>
+        <div><label class="f">Teléfono <span class="ag-muted" style="font-weight:400">(opcional)</span></label><input id="nfc-telefono" inputmode="tel"/></div></div>
         <label class="f">Dirección: solo el sector <span class="ag-muted" style="font-weight:400">(opcional)</span></label><input id="nfc-direccion" placeholder="Ej: Tipuro, Juanico, San Miguel…"/>
         <div id="nfc-ocup-wrap"><label class="f">Ocupación <span class="ag-muted" style="font-weight:400">(opcional)</span></label><input id="nfc-ocupacion" placeholder="Ej: docente, comerciante"/></div>
         ${fnacFieldHTML('nfc-fnac','')}
@@ -5930,6 +5964,11 @@ setTimeout(function(){
       const r = await gsEspera(90000, 'guardarDocumentoCompartido', b64, g.file.type, nombre, auth());
       const texto = mensaje + '\n\n' + (tipo==='pdf' ? '📄 ' : '🖼️ ') + r.url;
       const wa = opts.telefono ? waLink(opts.telefono, texto) : ('https:' + '/' + '/wa.me/?text=' + encodeURIComponent(texto));
+      if(!wa){
+        estado.textContent=avisoTel(opts.telefono)+' Puedes copiar el enlace del documento.';
+        acciones.innerHTML='<input aria-label="Enlace del documento" readonly value="'+esc(r.url)+'"/>';
+        return;
+      }
       estado.style.color = '#1d6b35'; estado.textContent = '✅ Listo. Toca el botón para enviarlo por WhatsApp:';
       acciones.innerHTML = `<a class="ag-btn" href="${esc(wa)}" target="_blank" rel="noopener" style="text-decoration:none;display:block;text-align:center">📱 Abrir WhatsApp y enviar</a>
         <p class="ag-muted" style="font-size:11.5px;margin:6px 0 0">Enlace del ${tipo==='pdf'?'PDF':'documento'}: <a href="${esc(r.url)}" target="_blank" rel="noopener">abrir</a></p>`;
@@ -6677,7 +6716,7 @@ setTimeout(function(){
         openFullscreen('🔗 Enlace para elegir contornos', `<p style="font-size:14px;margin:0 0 8px">Listo. <strong>${esc(p.clienteNombre)}</strong> verá solo ${items.length===1?'su plato incluido':'sus platos incluidos'} (${esc(items.map(i=>i.nombre).join(', '))}) para escoger los contornos, <strong>sin precios</strong>. Lo que elija queda anotado en su orden y te llega un aviso. El enlace dura 7 días.</p>
           <input id="eo-url" readonly value="${esc(r.url)}" style="font-size:12.5px"/>
           <div class="ag-row" style="gap:6px;margin-top:8px"><button class="ag-btn" id="eo-copiar" style="flex:1">📋 Copiar enlace</button>${wa?`<a class="ag-btn ghost" href="${wa}" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none">💬 Enviar por WhatsApp</a>`:''}</div>
-          ${wa?'':'<p class="ag-muted" style="font-size:12px;margin-top:8px">Esta persona no tiene teléfono registrado: copia el enlace y envíaselo por otro medio.</p>'}
+          ${wa?'':'<p class="ag-muted" style="font-size:12px;margin-top:8px">Falta un teléfono válido, copia el enlace y envíaselo por otro medio.</p>'}
           <p class="ag-muted" style="font-size:12px;margin-top:10px">Las opciones con costo extra (+$) se suman a su cuenta al cerrar la orden; lo incluido en el paquete no se cobra.</p>`);
         const cp = document.getElementById('eo-copiar');
         if(cp) cp.onclick = async ()=>{ try{ await navigator.clipboard.writeText(r.url); cp.textContent = '✅ Copiado'; }catch(e){ const u = document.getElementById('eo-url'); u.select(); try{ document.execCommand('copy'); cp.textContent = '✅ Copiado'; }catch(e2){ prompt('Copia el enlace:', r.url); } } };
@@ -7351,11 +7390,32 @@ setTimeout(function(){
     return /\{enlace\}/i.test(t) ? r : r + '\n\n👉 ' + url;
   }
   // Pantalla «enlace listo»: el texto se puede revisar y cambiar antes de enviarlo por WhatsApp.
-  function waEnvioEditable(cont, tel, texto){
+  function waEnvioEditable(cont, tel, texto, presupuesto){
     if(!cont) return;
-    cont.innerHTML = `<label class="f">📱 Mensaje que se enviará (puedes cambiarlo aquí)</label><textarea data-wa-txt rows="7" style="width:100%;font-size:13.5px">${esc(texto)}</textarea>
-      <button type="button" class="ag-btn" data-wa-ir style="width:100%;margin-top:8px">📱 Enviar por WhatsApp</button>`;
-    cont.querySelector('[data-wa-ir]').onclick = ()=>{ const t = cont.querySelector('[data-wa-txt]').value; window.open(tel ? waLink(tel, t) : ('https:' + '/' + '/wa.me/?text=' + encodeURIComponent(t)), '_blank'); };
+    cont.innerHTML = `<label class="f">WhatsApp de destino
+        <input data-wa-telefono type="tel" autocomplete="off" placeholder="0414-1234567" value="${esc(tel||'')}" style="width:100%"/>
+      </label>
+      <p data-wa-aviso class="ag-muted" role="status" aria-live="polite" style="margin:6px 0 10px;overflow-wrap:anywhere"></p>
+      <label class="f">Mensaje para revisar<textarea data-wa-txt rows="7" style="width:100%;font-size:16px">${esc(texto)}</textarea></label>
+      <button type="button" class="ag-btn" data-wa-ir style="width:100%;margin-top:8px">Abrir WhatsApp</button>
+      <button type="button" class="ag-btn ghost" data-wa-copiar style="width:100%;margin-top:8px">Copiar mensaje</button>
+      ${presupuesto ? '<p class="ag-muted">Después de enviarlo, vuelve al presupuesto y elige «Enviado» en Estado.</p>' : ''}`;
+    const campo=cont.querySelector('[data-wa-telefono]'), txt=cont.querySelector('[data-wa-txt]');
+    const aviso=cont.querySelector('[data-wa-aviso]'), abrir=cont.querySelector('[data-wa-ir]');
+    const revisar=()=>{
+      const t=_telefonoContacto_(campo.value);
+      const vacio=!campo.value.trim();
+      campo.setAttribute('aria-invalid',String(!t.numero && !vacio));
+      abrir.disabled=!t.numero && (!vacio || !!tel || !!presupuesto);
+      aviso.textContent=(t.numero ? 'Se abrirá el chat con +'+t.numero+'.' : vacio ? (abrir.disabled ? 'Indica un teléfono o copia el mensaje.' : 'Elige el contacto en WhatsApp.') : t.error)
+        + (campo.value.trim()!==String(tel||'').trim() ? ' Este cambio solo se usa para este mensaje.' : '');
+    };
+    campo.oninput=revisar; revisar();
+    abrir.onclick=()=>{ revisar(); if(!abrir.disabled) abrirWaContacto(campo.value.trim(),txt.value); };
+    cont.querySelector('[data-wa-copiar]').onclick=async()=>{
+      try{ await navigator.clipboard.writeText(txt.value); toast('Mensaje copiado.'); }
+      catch(e){ txt.focus(); txt.select(); aviso.textContent='Texto seleccionado. Usa Copiar en tu dispositivo.'; }
+    };
   }
   const WA_AYUDA = 'Escribe {nombre} donde va el nombre del cliente y {enlace} donde va el enlace. Si lo dejas vacío, se envía el texto de siempre.';
   // Plantillas de enlaces (catálogo o menú): elegir una para rellenar el formulario, o guardar la configuración actual con un nombre.
@@ -7491,6 +7551,7 @@ setTimeout(function(){
     body.querySelector('#en-crear').onclick = async ()=>{
       leer();
       if(!E.nombre){ alert('Elige el cliente o escribe su nombre.'); return; }
+      if(E.telefono && !esTelefonoValido(E.telefono)){ alert(avisoTel(E.telefono)); return; }
       // Administrador: lo que dejó marcado en la lista. Los demás: solo lo que administración dejó disponible.
       const baseItems = esAdmin ? activos.filter(m=>!E.quitar[m.id]) : disponibles;
       const items = baseItems.map(m=>({ id:m.id, nombre:m.nombre, descripcion:m.descripcion||'', categoria:m.categoria, precio:m.precio, unidad:m.unidad||'', piezas:m.piezas||'', personas:m.personas||'',
@@ -7596,7 +7657,7 @@ setTimeout(function(){
       v('rg-motivo').onchange = ()=>{ act(); traerFrase(); }; v('rg-fecha').onchange = act;
       v('rg-otra-frase').onclick = ()=>{ act(); traerFrase(); };
       if(!F.frase) traerFrase();
-      v('rg-wa').onclick = ()=>{ act(); const link = waLink(F.tel, v('rg-texto').value); if(!link){ alert('Escribe el WhatsApp del homenajeado/a.'); return; } window.open(link, '_blank'); };
+      v('rg-wa').onclick = ()=>{ act(); const link = waLink(F.tel, v('rg-texto').value); if(!link){ alert(avisoTel(F.tel)); return; } window.open(link, '_blank'); };
       v('rg-tarjeta').onclick = ()=>{ act(); compartirDocumento(tarjeta(), { titulo:'💌 Tarjeta de regalo', archivo:'Regalo para ' + (F.nombre||'ti'), telefono:F.tel, mensaje: v('rg-texto').value }); };
     };
     if(src.tipo==='presupuesto' && src.p.reservaId && !state.agenda) cargarAgenda().then(()=>mostrarMensajeRegalo(src)); else pintar();
@@ -7701,7 +7762,7 @@ setTimeout(function(){
     const bre = body.querySelector('#rr-editar'); if(bre) bre.onclick = ()=>{ R.vista='form'; render(); };
     const bw = body.querySelector('#rr-wa');
     if(bw) bw.onclick = ()=>{
-      if(!tel){ alert('Este cliente no tiene teléfono registrado (o la orden no está asociada a un cliente registrado).'); return; }
+      if(!tel){ alert('Comprueba que la orden tenga cliente y un teléfono válido.'); return; }
       const msg = '🧾🌿 *Recibo ' + (p.numeroRecibo||'') + '* — El Rincón de Rosita · Aguamiel 💙\n\n' +
         (p.items||[]).map(it=>'🍽️ ' + cantTxt(it.cantidad, it.menuId, it.nombre) + ': ' + dinero(it.precio*it.cantidad)).join('\n') + '\n' +
         (p.descuentoPct ? '\nSubtotal: ' + dinero(p.total) + '\nDescuento ' + p.descuentoPct + '% (' + p.metodoPago + '): -' + dinero(p.descuentoMonto) + '\nTOTAL A PAGAR: ' + dinero(p.totalPagar) : '\nTOTAL: ' + dinero(p.total)) + (p.metodoPago ? '\nForma de pago: ' + p.metodoPago : '') + textoFormas() + '\n\n¡Gracias por tu visita!';
@@ -7893,7 +7954,7 @@ setTimeout(function(){
       fsb.querySelector('#nc-imprimir').onclick = ()=> compartirDocumento(notaConsumoHTML(n, regalo), { titulo:'✨ Tu experiencia en Aguamiel', archivo:'Tu experiencia en Aguamiel ' + (n.c.nombre||''), telefono: n.c.telefono,
         mensaje: msjDoc });
       const bw = fsb.querySelector('#nc-wa');
-      if(bw) bw.onclick = ()=>{ const link = waLink(pickTelefono(n.c), notaConsumoTexto(n, regalo)); if(!link){ alert('Este cliente no tiene teléfono registrado.'); return; } window.open(link, '_blank'); };
+      if(bw) bw.onclick = ()=>{ const link = waLink(pickTelefono(n.c), notaConsumoTexto(n, regalo)); if(!link){ alert(avisoTel(pickTelefono(n.c))); return; } window.open(link, '_blank'); };
     };
     // Las reservas se cargan si hace falta (para incluir el paquete del día).
     if(!state.agenda) cargarAgenda().then(armar); else armar();
@@ -7953,7 +8014,7 @@ setTimeout(function(){
     const wa = document.getElementById('er-wa');
     if(wa) wa.onclick = ()=>{
       const link = waLink(tel, texto);
-      if(!link){ alert('Este cliente no tiene teléfono registrado.'); return; }
+      if(!link){ alert(avisoTel(tel)); return; }
       window.open(link, '_blank');
     };
   }
@@ -10496,7 +10557,7 @@ setTimeout(function(){
       const c = pagaId ? state.clientes.find(x=>x.id===pagaId) : null;
       const tel = (c ? pickTelefono(c) : '') || (r.comprador ? r.comprador.telefono : '');
       const link = tel ? waLink(tel, mensajeSaldo(r.comprador ? r.comprador.nombre : r.clienteNombre, r.montoTotal, sp.pagado, sp.saldo, r.fecha, r.fecha===hoy)) : '';
-      if(!link){ alert((r.comprador ? 'Quien compró el regalo (' + r.comprador.nombre + ')' : 'Este cliente') + ' no tiene teléfono registrado.'); return; }
+      if(!link){ alert(avisoTel(tel)); return; }
       window.open(link, '_blank');
       gs('registrarGestionCobro', 'reserva', r.id, 'Recordatorio de saldo (' + dinero(sp.saldo) + ') enviado por WhatsApp', auth()).then(g=>{ r.gestiones = g; }).catch(()=>{});
     });
@@ -10545,7 +10606,7 @@ setTimeout(function(){
           <textarea id="rc-edit" rows="14" style="width:100%;font-size:13.5px">${esc(d.plantilla)}</textarea>
           <div style="display:flex;gap:6px;margin-top:6px"><button class="ag-btn sm" id="rc-guardar">💾 Guardar texto</button><button class="ag-btn sm ghost" id="rc-def">↺ Volver al texto original</button></div></details>`);
       const fs = document.getElementById('ag-fullscreen') || document;
-      const wa = fs.querySelector('#rc-wa'); if(wa) wa.onclick = ()=>window.open(waLink(tel, saludo + d.texto), '_blank');
+      const wa = fs.querySelector('#rc-wa'); if(wa) wa.onclick = ()=>abrirWaContacto(tel, saludo + d.texto);
       fs.querySelector('#rc-copiar').onclick = async ()=>{ try{ await navigator.clipboard.writeText(saludo + d.texto); toast('Copiado.'); }catch(e){ alert('No se pudo copiar; selecciona el texto y cópialo.'); } };
       const guardar = async (txt)=>{ try{ await gs('saveRecomendaciones', txt, auth()); const d2 = await gs('getRecomendaciones', r.id, auth()); d.texto = d2.texto; d.plantilla = d2.plantilla; fs.querySelector('#rc-txt').textContent = d2.texto; fs.querySelector('#rc-edit').value = d2.plantilla; toast('Texto guardado para todas las reservas.'); }catch(e){ alert('No se pudo guardar: ' + (e && e.message ? e.message : e)); } };
       fs.querySelector('#rc-guardar').onclick = ()=>guardar(fs.querySelector('#rc-edit').value);
@@ -10693,6 +10754,7 @@ setTimeout(function(){
     body.querySelector('#rf-nuevo-btn').onclick = ()=>{ nvBox.style.display = nvBox.style.display === 'none' ? '' : 'none'; if(nvBox.style.display === ''){ const q = val('rf-buscar').trim(); const ni = body.querySelector('#rf-nv-nombre'); if(q && !ni.value && !/^\d+$/.test(q)) ni.value = q; else if(q && /^\d+$/.test(q)) body.querySelector('#rf-nv-ced').value = q; ni.focus(); } };
     if(pre && pre.nombreSinRegistro && !selC.value) nvBox.style.display = '';   // viene de un presupuesto con cliente sin registrar: el registro ya aparece abierto
     body.querySelector('#rf-nv-guardar').onclick = async (ev)=>{
+      if(!revisarTelCampo('rf-nv-tel','Teléfono del cliente')) return;
       const b = ev.target; if(b.disabled) return; b.disabled = true; b.textContent = 'Registrando…';
       try{
         const r = await gs('registrarClienteRapido', { nombre:val('rf-nv-nombre'), cedula:val('rf-nv-ced'), telefono:limpiarTelefono(val('rf-nv-tel')) }, auth());
@@ -11706,6 +11768,7 @@ setTimeout(function(){
       'Aguamiel avisa cuando un pago coincide con otro ya registrado. Los abonos del paquete se registran en Pagos del programa.',
       'En Enlace público puedes ver las visitas y las solicitudes del día. Las visitas se cuentan sin pedir datos de contacto.' ] },
     { v:402, fecha:'26 nov', titulo:'Asistente de catálogo de prueba', puntos:['Ensaya desde Admin → Presupuestos → Enlace público.'] },
+    { v:467, fecha:'21 dic', titulo:'Teléfonos y WhatsApp', puntos:['Al pegar un teléfono completo se reemplaza el anterior. Revisa el destino y el mensaje antes de abrir WhatsApp.','Tras enviar el presupuesto, selecciona <strong>Enviado</strong> en Estado.'] },
     { v:466, fecha:'19 dic', titulo:'Cumpleaños en modo oscuro', puntos:['Lee las fechas próximas y las felicitaciones con mayor contraste.'] },
     { v:465, fecha:'18 dic', titulo:'Operaciones en modo oscuro', puntos:['Lee los nombres de las zonas, sus tareas y los filtros con mayor contraste.'] },
     { v:464, fecha:'17 dic', titulo:'Catálogos y menú en el celular', puntos:['Los precios del buscador se leen en una sola línea. Las categorías y los controles del menú se adaptan al espacio disponible.'] },
@@ -12530,7 +12593,7 @@ setTimeout(function(){
         <button class="ag-btn" id="pp-wa" style="flex:1 1 auto">📱 Enviar por WhatsApp</button>
         <button class="ag-btn ghost" id="pp-copiar" style="flex:1 1 auto">📋 Copiar</button></div>`);
     const fs = document.getElementById('ag-fullscreen');
-    fs.querySelector('#pp-wa').onclick = ()=>window.open(tel ? waLink(tel, d.texto) : 'https:' + '/' + '/wa.me/?text=' + encodeURIComponent(d.texto), '_blank');
+    fs.querySelector('#pp-wa').onclick = ()=>abrirWaContacto(tel, d.texto);
     fs.querySelector('#pp-copiar').onclick = async ()=>{ try{ await navigator.clipboard.writeText(d.texto); toast('Copiado.'); }catch(e){ alert('No se pudo copiar; selecciona el texto y cópialo.'); } };
   }
   function abrirMenuNuevo(citas, ir){
@@ -12837,7 +12900,7 @@ setTimeout(function(){
   function abrirWhatsAppConfirmacion(r){
     const t = telefonoDeReserva(r);
     const link = t.tel ? waLink(t.tel, llenarConfirmacion(r.confMsg.texto, r, r.confMsg.url)) : '';
-    if(!link){ alert('Ni este cliente' + (r.comprador ? ' ni quien compró el regalo (' + r.comprador.nombre + ')' : '') + ' tienen teléfono registrado. Agrégalo en la ficha del cliente.'); return; }
+    if(!link){ alert(avisoTel(t.tel)); return; }
     if(t.quien) toast('Se abre el WhatsApp de ' + t.quien + ' (quien compró), porque ' + r.clienteNombre + ' aún no tiene teléfono.');
     window.open(link, '_blank');
   }
@@ -12951,7 +13014,7 @@ setTimeout(function(){
     body.querySelector('#mc-enviar').onclick = ()=>{
       const t = telefonoDeReserva(r);
       const link = t.tel ? waLink(t.tel, val('mc-texto')) : '';
-      if(!link){ alert('Ni este cliente' + (r.comprador ? ' ni quien compró el regalo (' + r.comprador.nombre + ')' : '') + ' tienen teléfono registrado. Agrégalo en la ficha del cliente.'); return; }
+      if(!link){ alert(avisoTel(t.tel)); return; }
       if(t.quien) toast('Se abre el WhatsApp de ' + t.quien + ' (quien compró), porque ' + r.clienteNombre + ' aún no tiene teléfono.');
       window.open(link, '_blank');
     };
@@ -14738,7 +14801,7 @@ setTimeout(function(){
     fsb.querySelector('#dp-wa').onclick = ()=>{
       if(!S.sel.size){ alert('Elige al menos una forma de pago para enviar.'); return; }
       const link = waLink(o.telefono, txt.value);
-      if(!link){ alert('No hay un teléfono registrado para enviar el mensaje. Usa «Copiar» y pégalo en el chat.'); return; }
+      if(!link){ alert(avisoTel(o.telefono)); return; }
       window.open(link, '_blank');
       if(o.gestion){ gs('registrarGestionCobro', o.gestion.tipo, o.gestion.id, o.gestion.texto, auth()).catch(()=>{}); }
     };
@@ -15236,7 +15299,7 @@ setTimeout(function(){
           ? '🌿✨ ¡Hola ' + n + '! Te compartimos el menú de *El Rincón de Rosita* 🍽️ para que elijas con calma lo que te provoque disfrutar.\n\n👉 ' + x.enviar + '\n\nLo preparamos con mucho cariño para ti 💙'
           : x.regalo ? '🎁✨ ¡Hola ' + n + '! Tienes un regalo en *Aguamiel · Centro de Bienestar* 💙\n\nEn este enlace verás lo que incluye tu regalo y podrás elegir en la agenda el día y la hora que quieras para disfrutarlo:\n\n👉 ' + x.enviar + '\n\n¡Te esperamos con mucho cariño! 🌿'
           : '🌿✨ ¡Hola ' + n + '! Te compartimos nuestro catálogo de *Aguamiel · Centro de Bienestar* 💆‍♀️🍽️\nElige con calma los servicios de bienestar y lo que te provoque del Rincón de Rosita; con eso te preparamos tu presupuesto. Si es un regalo, también puedes indicarlo ahí 🎁\n\n👉 ' + x.enviar + '\n\n¡Te esperamos con mucho cariño! 💙';
-        const cl = x.telefono ? null : state.clientes.find(c=>String(c.nombre || '').trim().toLowerCase() === String(x.clienteNombre || '').trim().toLowerCase());
+        const cl = !x.clienteId ? null : state.clientes.find(c=>String(c.id)===String(x.clienteId));
         ed.dataset.modo = 'wa'; waEnvioEditable(ed, x.telefono || (cl ? pickTelefono(cl) : ''), def);
       });
       // ✏️ Cambiar el mensaje que el cliente ve arriba del catálogo (en el mismo enlace).
@@ -15409,8 +15472,9 @@ setTimeout(function(){
         E.clienteId = cc ? cc.id : ''; E.nombre = cc ? cc.nombre : q('#ce-nombre').value.trim().replace(/\s+/g,' ');
         E.telefono = cc ? (pickTelefono(cc)||'') : limpiarTelefono(q('#ce-tel').value);
         if(!E.nombre){ alert('Elige el cliente o escribe su nombre.'); return; }
-        if(!cc && E.telefono && !esTelefonoValido(E.telefono)){ alert('El WhatsApp ' + motivoTelefono(E.telefono) + '.'); return; }
+
       } else if(base){ const cc = state.clientes.find(x=>x.id===base.clienteId); E.telefono = (cc ? pickTelefono(cc) : '') || base.clienteTelefono || ''; }
+      if(!E.publico && E.telefono && !esTelefonoValido(E.telefono)){ alert(avisoTel(E.telefono)); return; }
       const cfg = { clienteId:E.clienteId, clienteNombre:E.nombre, telefono:E.telefono, dias:E.dias, mensaje:E.mensaje, grupo:!!E.grupo && !E.grupal, evento:(E.grupo || E.grupal) ? E.evento : '', grupal: E.grupal ? { tramos:E.gTramos.map(t=>({ desde:t.desde, hasta:t.hasta, factor:fnum(t.factor) || 1 })),
           hidro:{ nombre:E.gHidro.nombre || 'Hidromasajes de piscina', base:fnum(E.gHidro.base), incluido:glIncl(E.gHidro), opciones:glFactores(E.gHidro.filas).map((f,i)=>({ nombre:E.gHidro.filas[i].nombre, factor:f })) },
           piscina:{ nombre:E.gPisc.nombre || 'Disfrute de piscina', base:fnum(E.gPisc.base), incluido:glIncl(E.gPisc), opciones:glFactores(E.gPisc.filas).map((f,i)=>({ nombre:E.gPisc.filas[i].nombre, factor:f })) },
@@ -15497,9 +15561,9 @@ setTimeout(function(){
     if(!res.length) return '<p class="ag-muted" style="font-size:12.5px;margin:0">No encontré a nadie con eso. Prueba con otro dato o toca «➕ Cliente nuevo».</p>';
     return res.map(c=>vgFila(`data-vg-cli="${c.id}"`, '👤', esc(c.nombre), [c.telefono, c.cedula ? 'C.I. ' + c.cedula : ''].filter(Boolean).map(esc).join(' · ') + (vgCumpleMes(c) ? ' · 🎂 cumple este mes' : ''), false)).join(''); }
   // Cliente nuevo: misma cédula = es la misma persona (no deja seguir); mismo teléfono = avisa (puede ser un familiar).
-  function vgDupCliente(nv){ const dq = String(nv.ced||'').replace(/\D/g, ''), dt = String(nv.tel||'').replace(/\D/g, '').slice(-10);
+  function vgDupCliente(nv){ const dq = String(nv.ced||'').replace(/\D/g, ''), dt = formatTelWhatsApp(nv.tel);
     const ced = dq.length >= 5 ? (state.clientes||[]).find(c=>String(c.cedula||'').replace(/\D/g,'')===dq) : null;
-    const tel = !ced && dt.length >= 10 ? (state.clientes||[]).find(c=>String(c.telefono||'').replace(/\D/g,'').slice(-10)===dt) : null;
+    const tel = !ced && dt ? (state.clientes||[]).find(c=>formatTelWhatsApp(c.telefono)===dt) : null;
     return ced ? { c:ced, ced:true } : (tel ? { c:tel, ced:false } : null); }
   function vgDupHTML(d){ if(!d) return '';
     return `<div class="ag-card" style="margin-top:8px;border:2px solid ${d.ced ? '#c0392b' : '#d4a017'};padding:10px"><b>${d.ced ? '⛔ Esa cédula ya está registrada' : '⚠️ Ese WhatsApp ya es de un cliente'}</b><div style="font-size:13px;margin:4px 0 8px">${esc(d.c.nombre)}${d.c.cedula ? ' · C.I. ' + esc(d.c.cedula) : ''}${d.c.telefono ? ' · ' + esc(d.c.telefono) : ''}</div><button type="button" class="ag-btn" data-vg-cli="${d.c.id}" style="width:100%">✅ Usar este cliente</button>${d.ced ? '' : '<p class="ag-muted" style="font-size:11.5px;margin:6px 0 0">Si es otra persona (por ejemplo un familiar), sigue llenando y toca «Siguiente».</p>'}</div>`; }
@@ -16219,6 +16283,7 @@ setTimeout(function(){
     dibujarPersonasP(); dibujarItems(); dibujarAgregar(); verBen();
     body.querySelector('#pf-volver').onclick = ()=>{ P.vista = prev ? 'ver' : 'lista'; P.items = null; render(); };
     body.querySelector('#pf-guardar').onclick = async ()=>{
+      if(!selC.value && !revisarTelCampo('pf-tel','WhatsApp del presupuesto')) return;
       const cliente = state.clientes.find(c=>c.id===selC.value);
       const pres = { id: prev?prev.id:undefined, clienteId: cliente?cliente.id:'', clienteNombre: cliente?cliente.nombre:val('pf-nombre').trim(),
         clienteTelefono: cliente?'':val('pf-tel').trim(), clienteCedula: cliente?'':val('pf-cedula').trim(), fecha: val('pf-fecha'), validezDias: Number(val('pf-validez'))||0,
@@ -16255,7 +16320,7 @@ setTimeout(function(){
       ${mnVolver('id="pv-volver"', 'Presupuestos')}
       <div class="ag-card" style="margin-top:10px;padding:0;overflow:hidden">${presupuestoHTML(p)}</div>
       <div class="presupuesto-acciones" style="margin-top:10px">${mnGrid([
-        { at:'id="pv-wa"', e:'📱', t:'WhatsApp', sb:'Enviar el enlace', c:['#1d6b35','#e2f4e6'] },
+        { at:'id="pv-wa"', e:'📱', t:'WhatsApp', sb:'Revisar y enviar', c:['#1d6b35','#e2f4e6'] },
         { at:'id="pv-imprimir"', e:'📤', t:'Imagen o PDF', sb:'Enviar como archivo', c:['#0a5a68','#e2f4f6'] },
         p.reservaId ? { at:'id="pv-ir-reserva"', e:'📅', t:'Ver reserva', sb:'Ya está agendada', c:['#5b3f8f','#efe9f8'] } : { at:'id="pv-reserva"', e:'📅', t:'Convertir en reserva', sb:'Agendar la cita', c:['#5b3f8f','#efe9f8'] },
         { at:'id="pv-editar"', e:'✏️', t:'Editar', sb:'Cambiar lo incluido', c:['#8a5a00','#fff3d6'] },
@@ -16311,7 +16376,7 @@ setTimeout(function(){
       if(!(p.pagado > 0) && !p.reservaId && p.estado!=='Aceptado' && !confirm('Este presupuesto aún no tiene abonos ni está aceptado. ¿Preparar el mensaje de regalo de todas formas?')) return;
       mostrarMensajeRegalo({ tipo:'presupuesto', p });
     };
-    body.querySelector('#pv-imprimir').onclick = ()=> compartirDocumento(presupuestoHTML(p), { titulo:'🧾 Presupuesto ' + (p.numero||''), archivo:'Presupuesto ' + (p.numero||'') + ' ' + (p.clienteNombre||''), telefono: p.clienteTelefono,
+    body.querySelector('#pv-imprimir').onclick = ()=> compartirDocumento(presupuestoHTML(p), { titulo:'🧾 Presupuesto ' + (p.numero||''), archivo:'Presupuesto ' + (p.numero||'') + ' ' + (p.clienteNombre||''), telefono: tel,
       mensaje:'🌿✨ ¡Hola ' + String(p.clienteNombre||'').split(' ')[0] + '! Te compartimos tu presupuesto de *Aguamiel · Centro de Bienestar* 💆‍♀️🌸\nCualquier duda, con gusto te ayudamos. ¡Te esperamos! 💙' });
     body.querySelector('#pv-editar').onclick = ()=>{ P.vista='form'; P.items=null; render(); };
     const fpq = body.querySelector('#pv-paqform');
@@ -16329,7 +16394,7 @@ setTimeout(function(){
     };
     const bpq = body.querySelector('#pv-paqquitar'); if(bpq) bpq.onclick = ()=> guardarPaq(null);
     const bcat = body.querySelector('#pv-catalogo'); if(bcat) bcat.onclick = ()=>{ P.vista='catalogo'; P.cat = null; P.catPresu = p.id; render(); };
-    body.querySelector('#pv-wa').onclick = async ()=>{
+    body.querySelector('#pv-wa').onclick = ()=>{
       const msg = `🌿✨ ¡Hola ${p.clienteNombre.split(' ')[0]}! 💙\nTe compartimos tu presupuesto *${p.numero}* de *Aguamiel · Centro de Bienestar* 💆‍♀️\n\n` +
         (p.paquete ? paqueteTexto(p) : gruposPresupuesto(p).map(g=>(g.titulo ? '*' + g.titulo + '*\n' : '') + g.items.map(it=>'▫️ ' + it.cantidad + 'x ' + it.descripcion + ': ' + dinero(it.precio*it.cantidad)).join('\n')).join('\n\n') + '\n') +
         (p.descuento ? '\nDescuento: ' + (p.descuentoTipo==='porcentaje' ? p.descuento + '%' : dinero(p.descuento)) : '') +
@@ -16339,15 +16404,13 @@ setTimeout(function(){
         (pagos.length ? '\nAbonado: ' + dinero(p.pagado) + '\n*Saldo pendiente: ' + dinero(Math.max(p.saldo,0)) + '*' : '') +
         (p.validezDias && !pagos.length ? '\nVálido por ' + p.validezDias + ' días.' : '') + (giftCardOfrecer(p) ? '\n\n' + giftCardTexto() : '') + (p.mostrarPagos && !pagos.length ? formasPagoTexto(p) : (!pagos.length ? '\n_' + NOTA_BS + '_' : '')) + (p.notas ? '\n\n' + p.notas : '') +
         (pagos.length ? '\n\n¡Gracias por tu confianza! 🌸💙' : '\n\n🌸 ¿Te gustaría reservar? Con gusto te ayudamos a regalarte este momento de bienestar 💙');
-      const link = waLink(tel, msg);
-      if(!link){ alert('Este presupuesto no tiene teléfono del cliente. Edítalo para agregarlo.'); return; }
-      window.open(link, '_blank');
-      if(p.estado==='Borrador'){ try{ aplicarPresupuesto(p, await gs('setEstadoPresupuesto', p.id, 'Enviado', null, auth())); render(); }catch(e){} }
+      openFullscreen('WhatsApp · ' + (p.numero||'Presupuesto'), '<div id="pv-wa-revision"></div>');
+      waEnvioEditable(document.getElementById('pv-wa-revision'),tel,msg,p.estado==='Borrador');
     };
     const bc = body.querySelector('#pv-cobrar');
     if(bc) bc.onclick = ()=>{
       const link = waLink(tel, mensajeSaldo(p.clienteNombre, p.montoCobrar, p.pagado, p.saldo, p.reservaFecha||'', p.reservaFecha===hoyISO()));
-      if(!link){ alert('No hay teléfono del cliente.'); return; }
+      if(!link){ alert(avisoTel(tel)); return; }
       window.open(link, '_blank');
     };
     const bdpp = body.querySelector('#pv-datospago');
@@ -16683,7 +16746,7 @@ setTimeout(function(){
     lista.forEach(c=>{ const k = c.clienteId || ('n:' + c.clienteNombre); if(!idx[k]){ idx[k] = { clave:k, clienteId:c.clienteId, nombre:c.clienteNombre, telefono:c.telefono, cuentas:[] }; grupos.push(idx[k]); } idx[k].cuentas.push(c); });
     grupos.forEach(g=>{ const cl = state.clientes.find(x=>x.id===g.clienteId); if(cl) g.telefono = pickTelefono(cl) || g.telefono; g.total = suma(g.cuentas); g.masVieja = g.cuentas.reduce((m,c)=>c.fecha<m?c.fecha:m, g.cuentas[0].fecha); });
     grupos.sort((a,b)=>a.masVieja.localeCompare(b.masVieja));
-    const telDig = t=>String(t||'').replace(/[^\d+]/g,'');
+    const telDig = t=>formatTelWhatsApp(t) ? '+' + formatTelWhatsApp(t) : '';
     body.innerHTML = `
       ${mnHero('💰 Cuentas por cobrar', 'Reservas y consumos de Rosita sin pagar', [[dinero(suma(venc)), venc.length + ' vencida' + (venc.length !== 1 ? 's' : ''), ['#a32b2b','#fcebeb']], [dinero(suma(deHoy)), 'hoy', ['#8a5a00','#fff3d6']], [dinero(suma(prox)), 'próximas', ['#0a5a68','#e2f4f6']]])}
       ${mnChips([['vencidas','Vencidas'],['hoy','Hoy'],['proximas','Próximas'],['todas','Todas']], X.filtro, 'data-cx-filtro')}
@@ -16715,9 +16778,9 @@ setTimeout(function(){
     body.querySelectorAll('[data-cx-wa]').forEach(b=>b.onclick=()=>{
       const g = grupos[+b.dataset.cxWa];
       const link = waLink(g.telefono, mensajeCobranza(g.nombre, g.cuentas));
-      if(!link){ alert('Este cliente no tiene teléfono registrado.'); return; }
+      if(!link){ alert(avisoTel(g.telefono)); return; }
       window.open(link, '_blank');
-      g.cuentas.forEach(c=>anotar(c, 'WhatsApp de cobro enviado'));
+      g.cuentas.forEach(c=>anotar(c, 'WhatsApp de cobro preparado'));
       setTimeout(()=>render(), 1500);
     });
     body.querySelectorAll('[data-cx-tel]').forEach(a=>a.addEventListener('click', ()=>{ const g = grupos[+a.dataset.cxTel]; g.cuentas.forEach(c=>anotar(c, 'Llamada de cobro')); }));
@@ -19749,9 +19812,9 @@ setTimeout(function(){
     cont.querySelector('#iv-print').onclick = ()=>imprimirHTML(`<div class="pf-page" style="font-family:Inter,Arial,sans-serif;color:#222;padding:10px 4px"><h2 style="margin:0 0 4px">📈 Informe de ventas · ${esc(ivEtiqueta(D.modo, D.ref))}</h2><div style="font-size:12px;color:#666;margin-bottom:8px">Aguamiel · Centro de Bienestar${hayB ? ' · comparado con ' + esc(ivEtiqueta(D.modo, D.comparar)) : ''}</div>${Array.from(cont.querySelectorAll('.ag-card')).slice(1, 6).map(c=>c.outerHTML).join('')}</div>`);
     const buscarP = id=>pend.find(x=>x.id===id) || {};
     cont.querySelectorAll('[data-iv-wa]').forEach(b=>b.onclick = ()=>{
-      const p = buscarP(b.dataset.ivWa), c = (state.clientes||[]).find(x=>x.nombre===p.cliente);
+      const p = buscarP(b.dataset.ivWa), c = p.clienteId && (state.clientes||[]).find(x=>x.id===p.clienteId);
       const link = waLink(p.telefono || (c ? pickTelefono(c) : ''), `🌿 ¡Hola ${String(p.cliente||'').split(' ')[0]}! 💙 Te escribimos de *Aguamiel · Centro de Bienestar* para saber si pudiste ver tu presupuesto *${p.numero}* (${dinero(p.total)}).\n\n¿Te ayudamos a reservar tu día o quieres que ajustemos algo? Con gusto te atendemos 🌸`);
-      if(!link){ alert('Este presupuesto no tiene teléfono del cliente.'); return; }
+      if(!link){ alert('Falta el teléfono del presupuesto o el número necesita corrección.'); return; }
       window.open(link, '_blank');
     });
     cont.querySelectorAll('[data-iv-cont]').forEach(b=>b.onclick = async ()=>{
