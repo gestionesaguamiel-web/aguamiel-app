@@ -998,6 +998,32 @@
     [data-am-tema=noche] .ag-btn.danger{background:#982e35;color:#fff}
   }
 </style>
+<style id="ag-presupuesto470">
+  @media screen{
+    #ag-app .ag-pres-vista .pf-page{color:var(--ink);line-height:1.4;overflow-wrap:anywhere;--pr-texto:13px;--pr-nota:12px}
+    [data-ag-letra=grande] #ag-app .ag-pres-vista .pf-page{--pr-texto:15px;--pr-nota:14px}
+    #ag-app .ag-pres-vista .pf-head{flex-wrap:wrap;align-items:center;gap:6px 10px;border-color:var(--teal)}
+    #ag-app .ag-pres-vista .pf-sub{color:var(--teal-d);font-size:var(--pr-texto)}
+    #ag-app .ag-pres-vista .pf-meta{color:#4e6266;font-size:var(--pr-nota)}
+    #ag-app .ag-pres-vista .pf-page :is(table,[style^="font-size:11px"],[style^="font-size:12px"]){font-size:var(--pr-texto)!important}
+    #ag-app .ag-pres-vista .pf-page :is([style^="font-size:10px"],[style^="font-size:10.5px"]){font-size:var(--pr-nota)!important}
+    #ag-app .ag-pres-vista .pf-table :is(td,th){padding:5px 4px;border-color:#afc8c7;vertical-align:middle}
+    #ag-app .ag-pres-vista .pf-table th{width:auto!important;white-space:nowrap;color:var(--teal-d);background:var(--teal-l);font-size:var(--pr-nota)}
+    #ag-app .ag-pres-vista .pf-table td:not(:first-child){white-space:nowrap;font-variant-numeric:tabular-nums}
+    #ag-app .ag-pres-vista .pf-table td:last-child{min-width:4.2em;font-variant-numeric:tabular-nums}
+    [data-am-tema=noche] #ag-app .ag-pres-vista .pf-head img+img{filter:brightness(0) invert(1)}
+    [data-am-tema=noche] #ag-app .ag-pres-vista .pf-meta{color:var(--sub)}
+    [data-am-tema=noche] #ag-app .ag-pres-vista .pf-table :is(th,td){border-color:#4c7778}
+    [data-am-tema=noche] #ag-app .ag-pres-vista .pf-page [style*="color:#1d6b35"]{color:#96e8b7!important}
+    [data-am-tema=noche] #ag-app .ag-pres-vista .pf-page [style*="color:#b3261e"]{color:var(--danger)!important}
+    [data-am-tema=noche] #ag-app .ag-pres-vista .pf-page [style*="color:#0a5a68"]{color:var(--teal-d)!important}
+  }
+  @media screen and (max-width:430px){
+    #ag-app .ag-pres-vista .pf-page{padding:12px 9px!important}
+    #ag-app .ag-pres-vista .pf-page>table:first-of-type :is(tr,td){display:block;text-align:left!important;padding:2px 0!important}
+    #ag-app .ag-pres-vista .pf-table :is(th,td){padding-inline:3px}
+  }
+</style>
 </head>
 <body>
 <div id="ag-app"></div>
@@ -1993,7 +2019,7 @@ function protegerPegadoTelefono(selector){
   // ---------- Registro silencioso de fallos ----------
   // Cuando algo falla, se congela la pantalla o el servidor tarda mucho, se anota (sin molestar) en la hoja
   // "ErroresApp" con el teléfono y la pantalla donde ocurrió. Sirve para encontrar y corregir el origen.
-  const FALLAS = { enviadas:0, ultimas:{}, version: 'v469' };
+  const FALLAS = { enviadas:0, ultimas:{}, version: 'v470' };
   function reportarFalla(tipo, err, extra){
     try{
       if(!state || !state.user || state.prueba || FALLAS.enviadas >= 12) return;
@@ -11768,6 +11794,7 @@ function protegerPegadoTelefono(selector){
       'Aguamiel avisa cuando un pago coincide con otro ya registrado. Los abonos del paquete se registran en Pagos del programa.',
       'En Enlace público puedes ver las visitas y las solicitudes del día. Las visitas se cuentan sin pedir datos de contacto.' ] },
     { v:402, fecha:'26 nov', titulo:'Asistente de catálogo de prueba', puntos:['Ensaya desde Admin → Presupuestos → Enlace público.'] },
+    { v:470, fecha:'27 dic', titulo:'Presupuestos más legibles', puntos:['En modo oscuro, los datos del grupo, conceptos, importes y condiciones aparecen con más contraste. El botón A+ también amplía el detalle.'] },
     { v:469, fecha:'26 dic', titulo:'Costos privados de grupo', puntos:['En Presupuestos, elige planta y personal. Revisa costos y margen en Administración. La propuesta muestra la experiencia, el precio por persona y el total.'] },
     { v:468, fecha:'26 dic', titulo:'Consumo y gastos por grupo', puntos:['En Catálogo para grupos elige consumo regular, reducido o sin mínimo. Puedes agregar los gastos de la jornada una sola vez para el grupo. Las condiciones son exclusivas de ese enlace.'] },
     { v:467, fecha:'21 dic', titulo:'Teléfonos y WhatsApp', puntos:['Al pegar un teléfono completo se reemplaza el anterior. Revisa el destino y el mensaje antes de abrir WhatsApp.','Tras enviar el presupuesto, selecciona <strong>Enviado</strong> en Estado.'] },
@@ -16587,7 +16614,7 @@ function protegerPegadoTelefono(selector){
     const pagos = p.pagos || [];
     body.innerHTML = `
       ${mnVolver('id="pv-volver"', 'Presupuestos')}
-      <div class="ag-card" style="margin-top:10px;padding:0;overflow:hidden">${presupuestoHTML(p)}</div>
+      <div class="ag-card ag-pres-vista" style="margin-top:10px;padding:0;overflow:hidden">${presupuestoHTML(p)}</div>
       ${costosPrivados(p)}
       <div class="presupuesto-acciones" style="margin-top:10px">${mnGrid([
         { at:'id="pv-wa"', e:'📱', t:'WhatsApp', sb:'Revisar y enviar', c:['#1d6b35','#e2f4e6'] },
