@@ -1533,8 +1533,12 @@ function protegerPegadoTelefono(selector){
   function precioOp(c, o, N){
     if(c && datos.grupal && c === datos.grupal.piscina && o.tarifa != null) return Math.round(o.tarifa * (1 + PISC_FACTOR * (nPagaPisc() - 1)) * 100) / 100;
     if(o.precio != null) return o.precio; var t = tramoDe(N); return Math.round((Number(c.base)||0) * (t ? t.factor : 1) * (Number(o.factor)||1) * 100) / 100; }
-  // El servidor entrega la modalidad y el cargo total del enlace. El desglose es privado.
-  function cargoGrupo(){ return Math.max(0,Number(datos.grupal.operacion)||0); }
+  // La selección usa solo la tarifa comercial del enlace. Los costos quedan en Administración.
+  function cargoGrupo(){ return Math.max(0,Number(datos.grupal.tarifaGrupo!=null ? datos.grupal.tarifaGrupo : datos.grupal.operacion)||0); }
+  function porPersonaGrupo(total){
+    var n=G.personas.length;
+    return (Math.round(total*100)%n ? 'Promedio de ' : '')+dinero(Math.round(total*100/n)/100)+' por persona';
+  }
   function montoFijoGrupo(){ return Number(datos.grupal.fijo)||0; }
   function avisoPiscinaG(){
     return PISC_MIN_BASE || PISC_MIN_PERS
@@ -1552,7 +1556,17 @@ function protegerPegadoTelefono(selector){
     var minimo = PISC_MIN_BASE + PISC_MIN_PERS * (np - 1); lleva = Math.round(lleva * 100) / 100;
     return { personas:np, minimo:minimo, lleva:lleva, falta:Math.max(0, Math.round((minimo - lleva) * 100) / 100) };
   }
-  function opcionesG(c){ var N = G.personas.length; return ((c && c.opciones) || []).map(function(o){ return { id:o.id, nombre:o.nombre, precio:precioOp(c, o, N) }; }); }
+  function opcionesG(c){
+    var N=G.personas.length;
+    return ((c && c.opciones)||[]).map(function(o){
+      if(!cargoGrupo()) return {id:o.id,nombre:o.nombre,precio:precioOp(c,o,N)};
+      // Cotizar el conjunto completo para cada alternativa, sin modificar lo elegido.
+      var esInst=!!c.id, obj=esInst?G.inst:G, k=esInst?c.id:(c===datos.grupal.piscina?'piscina':'hidro');
+      var anterior=obj[k], tenia=Object.prototype.hasOwnProperty.call(obj,k);
+      try{obj[k]=o.id;return {id:o.id,nombre:o.nombre,precio:totalG().t,totalGrupo:true};}
+      finally{if(tenia)obj[k]=anterior;else delete obj[k];}
+    });
+  }
   function textoTramos(){ return ((datos.grupal && datos.grupal.tramos) || []).map(function(t){ return t.hasta ? t.desde + ' a ' + t.hasta : t.desde + ' o más'; }).join(' · '); }
   function nDe(tipo){ return G.personas.filter(function(p){ return p.tipo===tipo; }).length; }
   // Mínimo de personas del grupo: donde empieza la primera tarifa (nunca menos de 3).
@@ -1592,7 +1606,7 @@ function protegerPegadoTelefono(selector){
       (descripcion ? '<div style="font-size:12px;line-height:1.4;color:var(--am-secundario,#6b7573);margin:2px 0 4px">' + esc(descripcion) + '</div>' : '') +
       '<div class="ag-desc" style="margin:2px 0 6px">' + nota + '</div>' +
       '<label style="display:flex;gap:10px;align-items:center;padding:6px 0;font-size:14.5px;cursor:pointer"><input type="radio" name="' + nombre + '" value="" style="width:20px;height:20px" ' + (!sel ? 'checked' : '') + '/> No, gracias</label>' +
-      lista.map(function(o){ return '<label style="display:flex;gap:10px;align-items:center;padding:6px 0;font-size:14.5px;cursor:pointer"><input type="radio" name="' + nombre + '" value="' + esc(o.id) + '" style="width:20px;height:20px" ' + (sel===o.id ? 'checked' : '') + '/> <span style="flex:1">' + esc(o.nombre) + '</span> <strong' + (Number(o.precio) === 0 ? ' style="color:var(--am-favorable,#1d6b35)"' : '') + '>' + (Number(o.precio) === 0 ? 'Sin costo' : dinero(o.precio)) + '</strong></label>'; }).join('') + '</div>';
+      lista.map(function(o){ return '<label style="display:flex;gap:10px;align-items:center;padding:6px 0;font-size:14.5px;cursor:pointer"><input type="radio" name="' + nombre + '" value="' + esc(o.id) + '" style="width:20px;height:20px" ' + (sel===o.id ? 'checked' : '') + '/> <span style="flex:1">' + esc(o.nombre) + '</span> <strong' + (Number(o.precio) === 0 ? ' style="color:var(--am-favorable,#1d6b35)"' : '') + '>' + (o.totalGrupo ? 'Total '+dinero(o.precio) : Number(o.precio) === 0 ? 'Sin costo' : dinero(o.precio)) + '</strong></label>'; }).join('') + '</div>';
   }
   function contornosGrupales(d, para){
     var i = /^e\d+$/.test(para) ? Number(para.slice(1)) - 1 : -1;
@@ -1772,7 +1786,7 @@ function protegerPegadoTelefono(selector){
     h += '<div class="ag-card" role="note" style="background:#fff7e6;border-color:#f0d9a8;font-size:14px">ℹ️ <strong>Tarifas grupales según el número de personas</strong> (' + esc(textoTramos()) + ').' +
       (tr ? '<br>Para <strong>' + N + ' persona' + (N===1 ? '' : 's') + '</strong> aplican los precios de abajo.' : '') +
       (t0 && N < t0.desde ? '<br><span style="color:var(--am-alerta,#8a5a00)">Las tarifas grupales empiezan desde ' + t0.desde + ' personas: puedes armar tu selección igual y te confirmamos el precio por WhatsApp.</span>' : '') + '</div>';
-    if(cargoGrupo()) h += '<div class="ag-card" data-op-grupo><strong>Operación de las instalaciones · ' + dinero(cargoGrupo()) + '</strong><div class="ag-desc">Se suma una sola vez para todo el grupo al elegir la primera opción.' + (PISC_MIN_PERS ? ' Es independiente del consumo de piscina.' : '') + '</div></div>';
+    if(cargoGrupo()) h += '<div class="ag-desc" style="padding:10px 0">Cada opción muestra cómo quedaría el total del grupo al elegirla, antes de descuentos. Revisa el precio por persona al final.</div>';
     h += PC + (ag ? P('agua') + preguntaG('agua', '¿Desean incluir en su experiencia el disfrute de la piscina, hidromasajes o terapias en el agua?', '💧') : '');
     h += radiosG('ag-hid', opcionesG(datos.grupal.hidro), G.hidro, esc(nombreCatG('hidro')), '💧', 'Un solo precio para todo el grupo. Elige el tiempo:');
     h += radiosG('ag-pis', opcionesG(datos.grupal.piscina), G.piscina, esc(nombreCatG('piscina')), '🏊', 'El precio indicado corresponde al grupo. Los menores de 4 años no pagan piscina. ' + avisoPiscinaG());
@@ -2944,18 +2958,18 @@ function protegerPegadoTelefono(selector){
       h += '<div class="ag-rs-h">Tu grupo</div><div class="ag-rs-l">👥 ' + N + ' personas (' + na + (na===1 ? ' adulto' : ' adultos') + (nn ? ' y ' + nn + (nn===1 ? ' niño' : ' niños') : '') + ')</div><div class="ag-rs-h">Para todo el grupo</div>';
       [['hidro', nombreCatG('hidro')], ['piscina', nombreCatG('piscina')]].forEach(function(par){
         var c = datos.grupal[par[0]] || {}, o = (c.opciones||[]).filter(function(x){ return x.id===G[par[0]]; })[0];
-        if(o) h += AG.lineaResumen(par[1], 1, precioOp(c, o, N), [esc(o.nombre)]);
+        if(o) h += AG.lineaResumen(par[1], 1, cargoGrupo()?null:precioOp(c, o, N), [esc(o.nombre)]);
       });
-      (datos.grupal.inst||[]).forEach(function(f){ var o = (f.opciones||[]).filter(function(x){ return x.id===(G.inst||{})[f.id]; })[0]; if(o) h += AG.lineaResumen(f.nombre || 'Instalación', 1, precioOp(f, o, N), [esc(o.nombre)]); });
+      (datos.grupal.inst||[]).forEach(function(f){ var o = (f.opciones||[]).filter(function(x){ return x.id===(G.inst||{})[f.id]; })[0]; if(o) h += AG.lineaResumen(f.nombre || 'Instalación', 1, cargoGrupo()?null:precioOp(f, o, N), [esc(o.nombre)]); });
       var its = itemsG();
       if(its.length){
         h += '<div class="ag-rs-h">Masajes y comida</div>';
         its.forEach(function(x){ var it = porClave(x.k), c = x.para==='todas' ? x.cantidad * N : x.cantidad, ix = /^e(\d+)$/.test(x.para) ? Number(x.para.slice(1)) - 1 : -1;
           var quien2 = x.para==='todas' ? '👥 Para todas las personas' : (ix > -1 ? '👤 ' + esc((G.personas[ix] && G.personas[ix].nombre) || ('Persona ' + (ix + 1))) : '👥 Para compartir entre el grupo');
-          h += AG.lineaResumen(nom(it), c, precioLinea(x) * c, [quien2, AG.opcionesResumen(x.opciones).join('<br/>')]); });
+          h += AG.lineaResumen(nom(it), c, cargoGrupo()?null:precioLinea(x) * c, [quien2, AG.opcionesResumen(x.opciones).join('<br/>')]); });
       }
-      if(r.n && montoFijoGrupo()) h += AG.lineaResumen('Conceptos previos del presupuesto', 1, montoFijoGrupo(), []);
-      if(r.n && cargoGrupo()) h += AG.lineaResumen('Operación de las instalaciones', 1, cargoGrupo(), ['Cargo único para todo el grupo']);
+      if(r.n && montoFijoGrupo()) h += AG.lineaResumen('Conceptos previos del presupuesto', 1, cargoGrupo()?null:montoFijoGrupo(), []);
+      if(r.n && N>0) h += '<div class="ag-rs-l" style="margin-top:12px"><strong>'+porPersonaGrupo(tot)+'</strong></div>';
       if(G.piscina && !PISC_MIN_BASE && !PISC_MIN_PERS) h += '<div class="ag-rs-l"><strong>Sin consumo obligatorio</strong></div>';
       var cpG = consumoPiscinaG();
       if(cpG){ h += '<div class="ag-rs-l" style="background:#eef8fb;border-radius:10px;padding:8px 10px;margin-top:6px">🏊 <strong>Consumo mínimo con piscina: ' + dinero(cpG.minimo) + '</strong> (' + cpG.personas + ' personas pagan). Ya cubrieron con instalaciones elegidas, comida y servicios ' + dinero(cpG.lleva) + '.' +
