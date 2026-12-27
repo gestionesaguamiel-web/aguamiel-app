@@ -2019,7 +2019,7 @@ function protegerPegadoTelefono(selector){
   // ---------- Registro silencioso de fallos ----------
   // Cuando algo falla, se congela la pantalla o el servidor tarda mucho, se anota (sin molestar) en la hoja
   // "ErroresApp" con el teléfono y la pantalla donde ocurrió. Sirve para encontrar y corregir el origen.
-  const FALLAS = { enviadas:0, ultimas:{}, version: 'v471' };
+  const FALLAS = { enviadas:0, ultimas:{}, version: 'v472' };
   function reportarFalla(tipo, err, extra){
     try{
       if(!state || !state.user || state.prueba || FALLAS.enviadas >= 12) return;
@@ -11794,6 +11794,7 @@ function protegerPegadoTelefono(selector){
       'Aguamiel avisa cuando un pago coincide con otro ya registrado. Los abonos del paquete se registran en Pagos del programa.',
       'En Enlace público puedes ver las visitas y las solicitudes del día. Las visitas se cuentan sin pedir datos de contacto.' ] },
     { v:402, fecha:'26 nov', titulo:'Asistente de catálogo de prueba', puntos:['Ensaya desde Admin → Presupuestos → Enlace público.'] },
+    { v:472, fecha:'27 dic', titulo:'Presupuesto en el chat', puntos:['El cliente puede elegir las horas de piscina y parrillera en la conversación.','Ve el total, el precio por persona y el consumo disponible. Al revisar, conserva las horas que eligió.'] },
     { v:471, fecha:'27 dic', titulo:'El catálogo en tres pasos', puntos:['Elige para ti, en pareja o en grupo. También puedes regalar, armar paquetes y escoger del menú.','Busca y agrega en un toque. Revisa la selección y cambia cada plato o servicio antes de enviar.','En Grupos puedes estimar precios antes de dar tus datos. El asistente explica el consumo y prepara tus dudas para ventas.'] },
     { v:470, fecha:'27 dic', titulo:'Presupuestos más legibles', puntos:['En modo oscuro, los datos del grupo, conceptos, importes y condiciones aparecen con más contraste. El botón A+ también amplía el detalle.'] },
     { v:469, fecha:'26 dic', titulo:'Costos privados de grupo', puntos:['En Presupuestos, elige planta y personal. Revisa costos y margen en Administración. La propuesta muestra la experiencia, el precio por persona y el total.'] },

@@ -389,6 +389,12 @@
 .cp-log p{font-size:15px;line-height:1.42;max-width:86%;margin:0 0 8px;padding:10px 12px;border-radius:3px 15px 15px 15px;overflow-wrap:anywhere;box-shadow:0 1px 3px #10373515}
 .cp-log .cp-yo{background:#116258;color:white;border-radius:15px 3px 15px 15px}
 .cp-log .cp-espera{width:fit-content;font-size:14px}
+#ag-chat-publico .cp-log .cp-horas{display:grid;grid-template-columns:repeat(auto-fit,minmax(48px,1fr));gap:5px;margin:9px 0}
+#ag-chat-publico .cp-log .cp-hora{font:inherit;font-weight:700;min-height:45px;padding:4px 2px;background:#e4f6f2;color:#084e47;border:1px solid #48847e;border-radius:8px;cursor:pointer}
+#ag-chat-publico .cp-log .cp-cifra{display:block;background:#e0f5ee;color:#084e47;padding:7px 9px;margin:6px 0;border-left:3px solid #147364;border-radius:5px;line-height:1.35}
+.am-noche #ag-chat-publico .cp-log .cp-cifra{background:#224941;color:#ecfffa;border-color:#80dbc3}
+#ag-chat-publico .cp-log .cp-hora:focus-visible{outline:3px solid #b56600;outline-offset:1px}
+.am-noche #ag-chat-publico .cp-log .cp-hora{background:#1b4845;color:#ecfffa;border-color:#74cbbd}
 #ag-chat-publico .cp-log .cp-grupo{display:block;min-height:46px;width:100%;color:white;background:#0c6155;border:1px solid #6aaca0;border-radius:9px;font:inherit;font-weight:700;line-height:1.3;margin:4px 0 8px;padding:10px 12px;white-space:normal;cursor:pointer}
 .cp-bandeja{position:relative;overflow:auto;max-height:46%;overscroll-behavior:contain;font-size:14px;overflow-wrap:anywhere}
 .cp-bandeja .cp-contornos,.cp-bandeja .cp-productos,.cp-bandeja .cp-datos-pago{max-height:none!important;overflow:visible}
@@ -2800,7 +2806,7 @@ function protegerPegadoTelefono(selector){
     var ov = document.createElement('div'), G1 = { n:0 };
     ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(20,40,45,.55);display:flex;align-items:flex-end;justify-content:center;font-family:' + getComputedStyle(app).fontFamily;
     document.body.appendChild(ov);
-    var cerrar = function(){ ov.remove(); if(desdeChat)origen.volver(); };
+    var cerrar = function(){ ov.remove(); if(desdeChat)origen.volver(G1.previa); };
     var op = function(attr, val, ico, tit, desc){ return '<button type="button" class="ag-resto-b" ' + attr + '="' + val + '" style="display:block;width:100%;text-align:left;margin-bottom:10px;padding:12px;font-size:15px">' + ico + ' <strong>' + tit + '</strong>' + (desc ? '<div class="ag-desc">' + desc + '</div>' : '') + '</button>'; };
     var pintar = function(paso, cuerpo, atras){
       ov.innerHTML = '<div class="ag-card" role="dialog" aria-modal="true" style="width:100%;max-width:520px;margin:0;border-radius:18px 18px 0 0;max-height:90vh;overflow:auto;padding:18px 16px 22px">' +
@@ -2865,7 +2871,7 @@ function protegerPegadoTelefono(selector){
       ov.querySelector('[data-gabrir]').onclick = function(){ window.open(url, '_top'); };
       ov.querySelector('[data-gcop]').onclick = function(){ var c = this; try{ navigator.clipboard.writeText(url).then(function(){ c.innerHTML = '✓ Copiado'; }, function(){ prompt('Copia el enlace:', url); }); }catch(eC){ prompt('Copia el enlace:', url); } };
     };
-    if(desdeChat&&origen.personas>=3){G1.n=origen.personas;paso2();}else paso1();
+    if(desdeChat&&origen.personas>=3){G1.n=origen.personas;G1.previa=origen.previa;paso2();}else paso1();
   }
   function conEnlaces(t){ return esc(t).replace(/(https?:\/\/[^\s<]+)/g, function(u){ return '<a href="' + u + '" target="_blank" rel="noopener" style="color:var(--teal-d);font-weight:600;word-break:break-all">' + u + '</a>'; }); }
   // ---------- Pago desde el enlace (opcional): cuánto paga, capture y envío ----------
@@ -3472,7 +3478,7 @@ function protegerPegadoTelefono(selector){
     function normal(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
     function nombre(it){return (it.mostrar||it.nombre||it.servicio)+(it.varianteNombre?' · '+it.varianteNombre+(esTerapia(it)&&/^\d+$/.test(it.varianteNombre)?' min':''):'');}
     function decir(texto,cliente){
-      if(cliente)log.querySelectorAll('.cp-grupo').forEach(function(b){b.remove();});
+      if(cliente)log.querySelectorAll('.cp-grupo,.cp-horas').forEach(function(b){b.remove();});
       if(cliente && consultaEvento){
         consultaEvento=false;
         botonDudas(datos.waDudas,datos.cliente);
@@ -4374,11 +4380,158 @@ function protegerPegadoTelefono(selector){
       decir('Somos Aguamiel Spa, en Maturín.'+intro+' '+(visitaGrupo?'¿Cómo se imaginan ese día juntos?':perfil.personas?'¿Qué les gustaría disfrutar?':'¿Vienes por tu cuenta, en pareja o en grupo?'));
       consultaPendiente=true;return true;
     }
+    // La propuesta usa los identificadores del cotizador público. Solo el formulario puede crear el enlace.
+    function camposHoras(oferta){
+      return {piscina:oferta.campos.find(c=>c.id==='piscina'),parrilla:oferta.campos.find(c=>/parrill/i.test(c.nombre))};
+    }
+    function minutosGrupo(o){
+      if(o.min>0)return Number(o.min);
+      var m=normal(o.nombre).match(/^(\d+)\s*(min|h)/);
+      return m?Number(m[1])*(m[2]==='h'?60:1):0;
+    }
+    function leerHorasGrupo(q,pendiente){
+      // Separar tiempos de asistentes, dinero, edades y horas del reloj.
+      var horas={},numeros={un:1,una:1,uno:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12};
+      var t=q.replace(/\b(un[oa]?|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)\b/g,s=>String(numeros[s]))
+        .replace(/\b(?:la misma (?:cantidad de )?(?:duracion|hora)|el mismo tiempo|igual que (?:la )?piscina)\b/g,'igual')
+        .replace(/\b(?:menos de |menores de )?\d+\s*(?:personas?|adult[oa]s?|invitados?|parejas?|anos|menores|ninos?|dolares?|usd|%)\b/g,' ')
+        .replace(/\b(?:somos|vamos|iremos|seremos|grupo de|venimos|para)\s+\d+\b(?!\s*(?:min|h))/g,' ');
+      var claves=Array.from(t.matchAll(/\b(piscina|parrill(?:era|a))\b/g),m=>({k:m[1]==='piscina'?'piscina':'parrilla',pos:m.index}));
+      var tiempos=[];
+      for(var m of t.matchAll(/\b(\d+(?:[.,]\d+)?)\s*(horas?|hrs?|h|minutos?|mins?)?\b/g)){
+        var antes=t.slice(0,m.index), despues=t.slice(m.index+m[0].length);
+        if(/(?:\$|:|a las?|desde las?|somos|grupo de)\s*$/.test(antes)||/^\s*(?::|am\b|pm\b|%|\$|anos|personas|masajes)/.test(despues))continue;
+        if(!m[2]&&!/^\s*(?:de |en |para )?(?:la |el |el area de )?(?:piscina|parrill)/.test(despues)&&
+           !/(?:piscina|parrilla|parrillera)\s*(?:a |por |de )?$/.test(antes)&&
+           !/^(?:(?:mejor|solo|quiero|serian|por|unas|dejame|ponme) )?\d+(?:\s*(?:y|,)\s*\d+\s*(?:h|horas?)?)?(?: por favor)?$/.test(t.trim()))continue;
+        var valor=Number(m[1].replace(',','.'))*(m[2]&&m[2].startsWith('min')?1:60);
+        if(/^\s*y media\b/.test(despues))valor+=30;
+        tiempos.push({pos:m.index,min:valor});
+      }
+      if(tiempos.length===2&&claves.length===2&&claves[0].k!==claves[1].k){
+        claves.forEach(function(c,i){horas[c.k]=tiempos[i].min;});
+      }else if(tiempos.length===2&&!claves.length&&pendiente==='piscina'){
+        horas.piscina=tiempos[0].min;horas.parrilla=tiempos[1].min;
+      }else if(tiempos.length===1){
+        var d=tiempos[0], k=claves.length===1?claves[0].k:pendiente;
+        if(/\b(ambas|ambos|las 2|los 2|cada un[ao]|cada area)\b/.test(q))horas.piscina=horas.parrilla=d.min;
+        else if(claves.length>1)horas[d.pos<=claves[0].pos?claves[0].k:claves[1].k]=d.min;
+        else if(k)horas[k]=d.min;
+      }else if(pendiente==='parrilla'&&/^(?:igual|lo mismo)$/.test(t))horas.parrilla='igual';
+      return horas;
+    }
+    function opcionGrupo(pre,c){return c&&c.opciones.find(o=>o.id===pre.opciones[c.id]);}
+    function duracionGrupo(g,k){
+      if(!g.previa||!datos.previaGrupo)return '';
+      var o=opcionGrupo(g.previa,camposHoras(datos.previaGrupo)[k]);
+      return o?' ('+o.nombre+')':'';
+    }
+    function botonesHoras(g,c,k){
+      var fila=document.createElement('span');
+      fila.className='cp-horas';fila.setAttribute('role','group');
+      fila.setAttribute('aria-label',k==='piscina'?'Tiempo de piscina':'Tiempo de parrillera');
+      c.opciones.forEach(function(o){
+        var minutos=minutosGrupo(o);if(!minutos)return;
+        var b=botonChat(minutos%60===0?minutos/60+' h':minutos+' min','cp-hora',function(){
+          if(!fila.isConnected||boton.disabled||enviando||enviado)return;
+          var borrador=campo.value;campo.blur();
+          campo.value=o.nombre+' de '+k;
+          form.requestSubmit();campo.value=borrador;
+        });
+        b.dataset.cpHoras=k;b.dataset.cpDuracion=minutos;
+        b.setAttribute('aria-label',o.nombre+' de '+(k==='piscina'?'piscina':'parrillera'));
+        fila.appendChild(b);
+      });
+      log.lastElementChild.appendChild(fila);
+    }
+    function actualizarTiempos(g,horas){
+      var oferta=datos.previaGrupo;
+      if(!oferta||!datos.hayGrupal||!explorandoReserva())return;
+      if(!g.piscina&&!g.parrillera&&!g.previa)return;
+      if(g.pendiente==='piscina'&&!g.piscina||g.pendiente==='parrilla'&&!g.parrillera)g.pendiente='';
+      var pre=g.previa||(g.previa={n:g.n,menores4:0,opciones:{}});
+      pre.n=g.n;var campos=camposHoras(oferta);
+      if(g.n)pre.menores4=Math.min(pre.menores4,g.n-1);
+      for(var k of ['piscina','parrilla']){
+        var c=campos[k];if(!c)continue;
+        var activo=k==='piscina'?g.piscina:g.parrillera;
+        if(!activo){delete pre.opciones[c.id];continue;}
+        if(horas[k]===undefined)continue;
+        var minutos=horas[k], piscina=opcionGrupo(pre,campos.piscina);
+        if(minutos==='igual'&&piscina)minutos=minutosGrupo(piscina);
+        var o=c.opciones.find(x=>minutosGrupo(x)>0&&minutosGrupo(x)===minutos);
+        if(o)pre.opciones[c.id]=o.id;
+        else{delete pre.opciones[c.id];g.invalido=k;}
+      }
+    }
+    function estimarEnChat(g,resp){
+      var pre=g.previa, oferta=datos.previaGrupo;
+      if(!pre||!oferta||!g.n||!explorandoReserva()||!datos.hayGrupal||(!g.piscina&&!g.parrillera))return false;
+      var campos=camposHoras(oferta), requeridos=[];
+      if(g.piscina)requeridos.push('piscina');
+      if(g.parrillera)requeridos.push('parrilla');
+      var areas=g.piscina&&g.parrillera?'piscina y parrillera':g.piscina?'piscina':'parrillera';
+      g.pendiente='';g.cotizado=false;
+      if(g.n<oferta.min||g.n>40||g.piscina&&g.n-pre.menores4>15||requeridos.some(k=>!campos[k]||!campos[k].opciones.some(o=>minutosGrupo(o)>0))){
+        decir('Para '+g.n+' personas, ventas puede revisar contigo el uso de '+areas+' y preparar la cotización.'+(g.piscina&&g.n-pre.menores4>15?' El cálculo en línea admite hasta 15 personas que pagan piscina.':''));
+        if(datos.waDudas)log.lastElementChild.appendChild(botonChat('Consultar con ventas','cp-grupo',function(){this.remove();mostrarVentasChat();}));
+        return true;
+      }
+      var pendiente=requeridos.find(k=>!opcionGrupo(pre,campos[k]));
+      if(pendiente){
+        g.pendiente=pendiente;
+        var nombreArea=pendiente==='piscina'?'piscina':'parrillera';
+        var titulo='Para '+g.n+' personas, '+areas+'.';
+        if(pendiente==='parrilla'&&g.piscina)titulo='Para '+g.n+' personas, piscina'+duracionGrupo(g,'piscina')+'.';
+        if(g.invalido===pendiente)titulo+=' Ese tiempo de '+nombreArea+' no está disponible.';
+        resp.unshift(titulo);
+        resp.push('\n¿Cuántas horas de '+nombreArea+' quieren?');
+        decir(resp.join(' '));botonesHoras(g,campos[pendiente],pendiente);
+      }else{
+        var r=totalPreviaGrupo(oferta,pre,{factor:PISC_FACTOR,minBase:PISC_MIN_BASE,minPers:PISC_MIN_PERS});
+        if(r.excede||!r.elegidos||!Number.isFinite(r.total)||!Number.isFinite(r.promedio))return false;
+        var lineas=['Para '+pre.n+' personas'+(pre.menores4?' ('+pre.menores4+' menores de 4 años)':'')];
+        oferta.campos.forEach(function(c){
+          var o=opcionGrupo(pre,c);
+          if(o)lineas.push((c.id==='piscina'?'Piscina':c===campos.parrilla?'Parrillera':c.nombre)+' · '+o.nombre+' · '+dinero(r.precios[c.id][o.id]));
+        });
+        var cifras='Total estimado · '+dinero(r.total)+'\n'+dinero(r.promedio)+' por persona en promedio';
+        var detalle=lineas.join('\n');lineas=[];
+        if(r.minimo)lineas.push('El mínimo de consumo de '+dinero(r.minimo)+' ya está incluido.'+(r.falta?' Quedan '+dinero(r.falta)+' para comida o servicios.':''));
+        if(g.hidro&&!pre.opciones.hidro||g.masaje||g.agua||g.comer)lineas.push('Este cálculo solo incluye lo detallado arriba.');
+        if(perfil.limite&&r.total>perfil.limite)lineas.push('Supera tu presupuesto de '+dinero(perfil.limite)+'.');
+        if(total().n)lineas.push('Tu selección individual va aparte.');
+        g.cotizado=true;
+        decir(detalle);
+        var mensaje=log.lastElementChild,resumen=document.createElement('strong');
+        resumen.className='cp-cifra';resumen.textContent=cifras;mensaje.appendChild(resumen);
+        if(lineas.length)mensaje.appendChild(document.createTextNode(lineas.join('\n')));
+      }
+      g.invalido='';sugeridos=[];propuestaActual=null;botonGrupoChat();return true;
+    }
+    function volverDeGrupo(g,pre){
+      if(!pre||!datos.previaGrupo||!explorandoReserva()||JSON.stringify(pre)===JSON.stringify(g.previa))return false;
+      var campos=camposHoras(datos.previaGrupo),antes=g.previa;
+      if(antes&&pre.n!==g.n)g.personasMasaje=0;
+      g.n=perfil.personas=pre.n;g.previa=pre;
+      if(perfil.porPersona)perfil.limite=Math.round(perfil.porPersona*g.n*100)/100;
+      for(var k of ['piscina','parrilla']){
+        var c=campos[k];if(!c)continue;
+        if(opcionGrupo(pre,c)||antes&&opcionGrupo(antes,c))g[k==='parrilla'?'parrillera':k]=!!opcionGrupo(pre,c);
+      }
+      g.pendiente='';g.cotizado=false;
+      if(!antes&&!Object.keys(pre.opciones).length)return false;
+      log.querySelectorAll('.cp-grupo,.cp-horas').forEach(b=>b.remove());
+      if(!estimarEnChat(g,[])){
+        decir('Actualicé las opciones del grupo. ¿Qué les gustaría disfrutar?');botonGrupoChat();
+      }
+      return true;
+    }
     function textoGrupoVentas(){
       if(!visitaGrupo)return '';
       var g=visitaGrupo, partes=[];
-      if(g.piscina)partes.push('piscina');
-      if(g.parrillera)partes.push('área de parrillera');
+      if(g.piscina)partes.push('piscina'+duracionGrupo(g,'piscina'));
+      if(g.parrillera)partes.push('área de parrillera'+duracionGrupo(g,'parrilla'));
       if(g.hidro)partes.push('hidromasaje');
       if(g.agua)partes.push('terapias en el agua');
       if(g.masaje)partes.push('masajes'+(g.personasMasaje?' para '+g.personasMasaje+(g.personasMasaje===1?' persona':' personas'):''));
@@ -4390,10 +4543,11 @@ function protegerPegadoTelefono(selector){
     }
     function botonGrupoChat(){
       if(!datos.hayGrupos||!visitaGrupo||!visitaGrupo.n)return;
-      var acceso=botonChat('Ver opciones de grupo','cp-grupo',function(){
+      var acceso=botonChat(visitaGrupo.cotizado?'Revisar mi presupuesto':'Ver opciones de grupo','cp-grupo',function(){
         campo.blur();panel.open=false;
-        pantallasGrupo({desdeChat:true,personas:visitaGrupo.n,volver:function(){
-          panel.open=true;acceso.focus({preventScroll:true});mirarFinal();
+        var previa=visitaGrupo.previa;
+        pantallasGrupo({desdeChat:true,personas:visitaGrupo.n,previa:previa&&{n:previa.n,menores4:previa.menores4,opciones:Object.assign({},previa.opciones)},volver:function(pre){
+          panel.open=true;if(!volverDeGrupo(visitaGrupo,pre))acceso.focus({preventScroll:true});mirarFinal();
         }});
       });
       log.lastElementChild.appendChild(acceso);
@@ -4426,7 +4580,7 @@ function protegerPegadoTelefono(selector){
         if(datos.waDudas)log.lastElementChild.appendChild(botonChat('Consultar con ventas','cp-grupo',function(){this.remove();mostrarVentasChat();}));
         return true;
       }
-      if(/^(?:mi seleccion|mi pedido|mi carrito|resumen|que llevo|que me falta|cual es mi total|cuanto llevo)$/.test(q))return false;
+      if(/^(?:mi seleccion|mi pedido|mi carrito|resumen|que llevo|que me falta|cuanto llevo)$/.test(q)||q==='cual es mi total'&&!(visitaGrupo&&visitaGrupo.previa))return false;
       var explicito=/\b(?:grupo(?:s)?|grupales?|grupal|somos varios|equipo de trabajo|salida de empresa)\b/.test(q);
       var cifra=personasChat(s), n=cifra||(explicito&&perfil.personas<=2?0:perfil.personas);
       var mixto=/\badult[oa]s?\s+(?:y|con)\s+\S+\s+(?:nin[oa]s?|menor)/.test(q);
@@ -4443,7 +4597,9 @@ function protegerPegadoTelefono(selector){
       if(!visitaGrupo&&!explicito&&!(n>2&&(plan||trae||consumo||costo||cifra)))return false;
       if(!visitaGrupo&&!explicito&&!cifra&&!trae&&!consumo&&/^(?:agrega|quita|cambia|elimina|dejame|ponme|anade|suma)/.test(q))return false;
       if((!visitaGrupo&&!explicito&&n===4&&/familia|paquete/.test(q)&&!/\b(piscina|parrillera|hidromasaje)\b/.test(q)&&!consumo&&!trae)||(mixto&&!explicito&&!plan))return false;
-      if(visitaGrupo&&!cifra&&!explicito&&!plan&&!consumo&&!trae&&!costo&&!/\b(?:enlace|comer|almuerzo|cena|masajes?|invitados|juntos|comida|menu|cumpleanos|cada quien|por separado|si|opciones|como hago|que sigue|como funciona)\b/.test(q))return false;
+      var horas=leerHorasGrupo(s.replace(/[¿¡?!]+/g,'').replace(/[.,]+$/,'').trim(),visitaGrupo&&visitaGrupo.pendiente);
+      var conHoras=Object.keys(horas).length>0;
+      if(visitaGrupo&&!conHoras&&!cifra&&!explicito&&!plan&&!consumo&&!trae&&!costo&&!/\b(?:enlace|comer|almuerzo|cena|masajes?|invitados|juntos|comida|menu|cumpleanos|cada quien|por separado|si|opciones|como hago|que sigue|como funciona)\b/.test(q))return false;
       if(!visitaGrupo&&!explicito&&/\b(?:mi seleccion|mi carrito|mi total|mi pedido)\b/.test(q))return false;
       if(n&&n<=2){
         visitaGrupo=null;perfil.personas=n;
@@ -4465,7 +4621,7 @@ function protegerPegadoTelefono(selector){
         else cambios.push(clave);
       }
       anotar('piscina','piscina','piscina');
-      anotar('parrillera','parrillera|area de parrilla','parrillera');
+      anotar('parrillera',trae?'parrillera|area de parrilla':'parrillera|area de parrilla|parrilla','parrillera');
       anotar('hidro','hidromasajes?','hidromasaje');
       anotar('agua','hidroterapia|terapias? en (?:el )?agua','terapia en el agua');
       anotar('masaje','masajes?','masajes');
@@ -4473,6 +4629,8 @@ function protegerPegadoTelefono(selector){
       if(trae)g.traer=!/\bno (?:vamos a |queremos )?(?:traer|llevar|llevamos|traemos)\b/.test(q);
       if(!trae)anotar('comer','comer|almuerzo|cena|comida|menu','comida del spa');
       if(consumo||trae)g.minimo=true;
+      actualizarTiempos(g,horas);
+      if(!g.piscina&&!g.parrillera){g.pendiente='';g.cotizado=false;}
       if(soloResumen)return true;
       consultaPendiente=!g.n;
       var opciones=datos.hayGrupos&&datos.hayGrupal;
@@ -4485,7 +4643,7 @@ function protegerPegadoTelefono(selector){
       }
       if(consumo||g.piscina&&!g.aviso&&!trae){
         var regla=PISC_MIN_PERS>0&&PISC_MIN_PERS===PISC_MIN_BASE?'el mínimo habitual es '+dinero(PISC_MIN_PERS)+' por persona que paga.':'revisa el mínimo de tu enlace.';
-        resp.push('Desde una hora de piscina, '+regla+' Cuentan los platos, servicios y otras áreas. La entrada va aparte.');
+        resp.push('Desde 1 h de piscina, '+regla+' '+(g.parrillera?'La parrillera cuenta para ese mínimo.':'La entrada va aparte.'));
         if(consumo)resp.push('Si tienen un enlace con consumo reducido o sin mínimo, usen ese enlace para conservarlo.');
         g.aviso=true;
       }
@@ -4494,6 +4652,10 @@ function protegerPegadoTelefono(selector){
       else if(/cada (?:quien|uno|persona)|por separado|compartir (?:el |un )?enlace/.test(q))resp.push('Elige «Que cada persona elija lo suyo». Comparte el enlace y entra tú también. Recibiremos las elecciones juntas en un presupuesto.');
       else if(trae||consumo){if(!datos.waDudas)resp.push('Consulta las condiciones con el equipo antes de elegir.');}
       else{
+        var pedirTiempos=costo||conHoras||cifra||cambios.includes('piscina')||cambios.includes('parrillera')||retirados.length||/^(?:si|como hago|que sigue|opciones)$/.test(q);
+        if(pedirTiempos&&g.previa&&(g.piscina||g.parrillera)&&!cambios.some(k=>k==='hidro'||k==='masaje'||k==='agua'||k==='comer')&&(!retirados.length||g.cotizado)){
+          if(estimarEnChat(g,resp))return true;
+        }
         if(costo)resp.push((perfil.limite?'Tengo presente su tope de '+dinero(perfil.limite)+' en total. ':'')+'Para '+g.n+' personas, elige las duraciones en la cotización grupal para ver el total.'+(g.hidro?' El hidromasaje se cotiza una sola vez para el grupo.':''));
         else if(retirados.length&&!cambios.length)resp.push('Puedes revisar las opciones para '+g.n+' personas sin perder tu selección individual.');
         else if(cambios.includes('hidro'))resp.unshift('Para '+g.n+' personas, marca una sola vez la duración del hidromasaje. Verás el precio de todo el grupo.');
@@ -4503,7 +4665,7 @@ function protegerPegadoTelefono(selector){
         }
         else if(cambios.length===1&&cambios[0]==='comer')resp.unshift('Para su grupo de '+g.n+' pueden elegir los platos juntos o compartir el enlace para que cada quien escoja su comida. Recuerden indicar los acompañantes de cada plato.');
         else if(cambios.length===1&&cambios[0]==='agua')resp.unshift('Para su grupo de '+g.n+', revisen las opciones de terapia en el agua en el cotizador. Si buscan una dinámica guiada, ventas les ayuda a prepararla.');
-        else if(g.piscina&&g.parrillera)resp.unshift('Para '+g.n+' personas, toca «Yo elijo para todo el grupo». Elige el tiempo de piscina y busca la parrillera en Instalaciones.');
+        else if(g.piscina&&g.parrillera)resp.unshift('Para '+g.n+' personas, toca «Yo elijo para todo el grupo». Elige los tiempos de piscina y de «Área de parrilla».');
         else if(g.hidro)resp.unshift('Para '+g.n+' personas, marca una sola vez la duración del hidromasaje. Verás el precio de todo el grupo.');
         else if(g.piscina)resp.unshift('Para '+g.n+' personas, entren en «Yo elijo para todo el grupo» y elijan el tiempo de piscina.'+(g.agua||g.comer?' Después pueden revisar '+(g.agua?'las terapias en el agua':'')+(g.agua&&g.comer?' y ':'')+(g.comer?'el menú':'')+'.':''));
         else if(g.masaje||g.comer)resp.unshift('Para '+g.n+' pueden elegir '+(g.masaje?'el masaje de cada persona':'los platos')+' en una sola propuesta. ¿Les gustaría compartir algo más?');
