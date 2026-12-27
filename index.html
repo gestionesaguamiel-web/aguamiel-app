@@ -1993,7 +1993,7 @@ function protegerPegadoTelefono(selector){
   // ---------- Registro silencioso de fallos ----------
   // Cuando algo falla, se congela la pantalla o el servidor tarda mucho, se anota (sin molestar) en la hoja
   // "ErroresApp" con el teléfono y la pantalla donde ocurrió. Sirve para encontrar y corregir el origen.
-  const FALLAS = { enviadas:0, ultimas:{}, version: 'v467' };
+  const FALLAS = { enviadas:0, ultimas:{}, version: 'v468' };
   function reportarFalla(tipo, err, extra){
     try{
       if(!state || !state.user || state.prueba || FALLAS.enviadas >= 12) return;
@@ -11768,6 +11768,7 @@ function protegerPegadoTelefono(selector){
       'Aguamiel avisa cuando un pago coincide con otro ya registrado. Los abonos del paquete se registran en Pagos del programa.',
       'En Enlace público puedes ver las visitas y las solicitudes del día. Las visitas se cuentan sin pedir datos de contacto.' ] },
     { v:402, fecha:'26 nov', titulo:'Asistente de catálogo de prueba', puntos:['Ensaya desde Admin → Presupuestos → Enlace público.'] },
+    { v:468, fecha:'26 dic', titulo:'Consumo y gastos por grupo', puntos:['En Catálogo para grupos elige consumo regular, reducido o sin mínimo. Puedes agregar los gastos de la jornada una sola vez para el grupo. Las condiciones son exclusivas de ese enlace.'] },
     { v:467, fecha:'21 dic', titulo:'Teléfonos y WhatsApp', puntos:['Al pegar un teléfono completo se reemplaza el anterior. Revisa el destino y el mensaje antes de abrir WhatsApp.','Tras enviar el presupuesto, selecciona <strong>Enviado</strong> en Estado.'] },
     { v:466, fecha:'19 dic', titulo:'Cumpleaños en modo oscuro', puntos:['Lee las fechas próximas y las felicitaciones con mayor contraste.'] },
     { v:465, fecha:'18 dic', titulo:'Operaciones en modo oscuro', puntos:['Lee los nombres de las zonas, sus tareas y los filtros con mayor contraste.'] },
@@ -15070,6 +15071,42 @@ function protegerPegadoTelefono(selector){
     };
   }
 
+  // Los importes son por jornada. Esta configuración no se copia a tarifas ni a plantillas de otros clientes.
+  const gastosDeJornada = [
+    ['banos','Atención de baños','Referencia de $15 a $20'],
+    ['limpieza','Limpieza adicional','Solo si se paga por separado'],
+    ['piscina','Mantenimiento de piscina',''],
+    ['personal','Personal de operación','Sin repetir el personal anterior'],
+    ['combustible','Gasolina de la planta','20 litros a $0,50. Pon 0 si no se usará.'],
+    ['traslado','Traslado del combustible',''],
+    ['planta','Mantenimiento y aceite de la planta','']
+  ];
+  const consumoGrupoOpciones = [['regular','Regular','$10'],['reducido','Reducido','$5'],['sin','Sin consumo obligatorio','$0']];
+  function condicionesGlHTML(E){
+    const actual = E.consumoGl || 'regular', valores = E.costosGl || {banos:'15',combustible:'10'};
+    return `<section id="ce-condiciones" style="margin:10px 0 14px;padding:12px;border:1px solid var(--line);border-radius:10px;line-height:1.4">
+      <fieldset style="border:0;margin:0;padding:0;min-width:0">
+        <legend style="padding:0;font-weight:700">Consumo mínimo de piscina</legend>
+        <p class="ag-muted" style="margin:4px 0 8px">Por cada persona que paga, desde una hora. Solo para este enlace.</p>
+        ${consumoGrupoOpciones.map(([k,t,m])=>`<label style="display:flex;align-items:center;gap:9px;min-height:46px;border-top:1px solid var(--line);cursor:pointer"><input type="radio" name="ce-consumo" value="${k}" ${actual===k?'checked':''} style="width:19px;height:19px;flex:none;margin:0"><span style="min-width:0;flex:1">${t}</span><strong>${m}</strong></label>`).join('')}
+      </fieldset>
+      <p class="ag-muted" style="margin:6px 0 12px" id="ce-explica-min"></p>
+      <label style="display:flex;gap:9px;align-items:center;min-height:48px;border-top:1px solid var(--line);cursor:pointer"><input type="checkbox" id="ce-cobrar-gastos" aria-controls="ce-campos-gastos" ${E.sumaGl?'checked':''} style="width:20px;height:20px;flex:none;margin:0"><strong>Sumar gastos de la jornada</strong></label>
+      <div id="ce-campos-gastos" ${E.sumaGl?'':'hidden'}>
+        <p class="ag-muted" style="margin:0 0 7px">Importes en dólares por todo el grupo. Revisa las referencias y deja en blanco lo que no se cobre.</p>
+        ${gastosDeJornada.map(([k,t,h])=>`<label style="display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)"><span style="flex:1;min-width:0">${t}${h?`<span class="ag-muted" style="display:block">${h}</span>`:''}</span><input data-gasto-gl="${k}" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${esc(String(valores[k]||''))}" style="width:5.6em;max-width:45%;padding:8px;min-height:44px;text-align:right"></label>`).join('')}
+        <p class="ag-muted">El cliente verá un solo cargo por operación de las instalaciones. Se suma aparte del consumo mínimo. No se registra un egreso.</p>
+      </div>
+      <strong id="ce-total-gastos" role="status" style="display:block;color:var(--ink);padding-top:6px"></strong>
+    </section>`;
+  }
+  function resumenCondicionesGl(c){
+    if(!c) return '';
+    const op = consumoGrupoOpciones.find(x=>x[0]===c.consumo) || consumoGrupoOpciones[0];
+    const texto = op[0]==='sin' ? op[1] : 'Consumo '+op[1].toLowerCase()+' de '+op[2]+' por persona';
+    const detalle = gastosDeJornada.filter(([k])=>c.gastos && c.gastos[k]>0).map(([k,t])=>esc(t)+' · '+dinero(Number(c.gastos[k]))).join('<br>');
+    return `<div class="ag-muted" style="margin:6px 0">${texto}${detalle?`<details><summary style="cursor:pointer;padding:8px 0"><strong>Operación por grupo · ${dinero(c.operacion)}</strong></summary>${detalle}</details>`:' · Sin cargo de operación'}</div>`;
+  }
   function renderCatalogoEnlace(body){
     const P = state.pr;
     const base = P.catPresu ? state.presupuestos.find(x=>x.id===P.catPresu) : null;
@@ -15092,6 +15129,7 @@ function protegerPegadoTelefono(selector){
         : '🌿✨ ¡Hola ' + String(E.nombre||'').split(' ')[0] + '! Te compartimos nuestro catálogo de *Aguamiel · Centro de Bienestar* 💆‍♀️🍽️\n' +
         'Elige con calma los servicios de bienestar y lo que te provoque del Rincón de Rosita; con eso te preparamos tu presupuesto. Si es un regalo, también puedes indicarlo ahí 🎁\n\n👉 ' + r.url + '\n\n¡Te esperamos con mucho cariño! 💙', E.nombre, r.url);
       body.innerHTML = `${mnVolver('id="ce-volver"', 'Presupuestos')}${mnHero('✅ Catálogo listo', 'Revisa el mensaje y envíalo por WhatsApp')}
+        ${E.grupal ? resumenCondicionesGl(E.condicionesGl) : ''}
         <div class="ag-card" style="margin-top:10px">
           ${E.regaloPag ? `<p style="font-size:13.5px">Envíaselo a <strong>${esc(E.nombre)}</strong>. Verá su regalo (lo que incluye, sin precios; solo «regalo 100% pagado») y elegirá el día y la hora entre los que le diste. Al tocar «Reservar mi lugar» le aparece que su lugar quedó reservado, con día, hora y duración. A ti te llega el aviso y la fecha queda anotada en el presupuesto <strong>${esc(base ? base.numero : '')}</strong>: conviértelo en reserva y asigna a los profesionales para bloquear ese horario.</p>` : `<p style="font-size:13.5px">Envíaselo a <strong>${esc(E.nombre)}</strong>. Cuando elija y lo envíe, te llega el aviso y ${base ? 'lo que elija se suma al presupuesto <strong>' + esc(base.numero) + '</strong>' : 'queda un <strong>presupuesto nuevo</strong> en 🧾 Presupuestos'} para que lo revises, se lo mandes y lo conviertas en reserva cuando abone.</p>`}
           <div id="ce-wa"></div>
@@ -15144,7 +15182,8 @@ function protegerPegadoTelefono(selector){
         <label style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;background:#eef8fb;border:1px solid #bfe6ee;border-radius:10px;padding:9px 10px;font-size:13.5px"><input type="checkbox" id="ce-grupo" style="width:auto;margin-top:3px" ${E.grupo?'checked':''}/> <span>👥 <strong>Enlace para un grupo o evento:</strong> quien lo reciba puede compartirlo y cada persona escribe su nombre y elige lo suyo. Todo cae en un solo presupuesto, a nombre de cada una.</span></label>
         <label style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;background:#eef8fb;border:1px solid #bfe6ee;border-radius:10px;padding:9px 10px;font-size:13.5px"><input type="checkbox" id="ce-grupal" style="width:auto;margin-top:3px" ${E.grupal?'checked':''}/> <span>🏊 <strong>Catálogo para grupos:</strong> una persona arma todo el grupo. La hidroterapia, el disfrute de piscina y las instalaciones llevan <strong>un solo precio para todo el grupo</strong>, según el número de personas (tramos); los masajes (SPA Adulto y SPA Niños) y los platos se eligen por persona.</span></label>
         <div id="ce-grupal-box" style="display:${E.grupal?'':'none'};border-left:3px solid #bfe6ee;padding-left:10px;margin-top:6px">
-          <p class="ag-muted" style="font-size:12px;margin:0 0 6px">Precio del grupo = <strong>precio base × factor del tramo × factor del tiempo</strong>. Escribes un precio base (primer tiempo, primer tramo) y el sistema calcula el resto. En los tiempos, si dejas el factor vacío se calcula solo por los minutos (si 15 min cuestan $8, 30 min cuestan $16).</p>
+          ${condicionesGlHTML(E)}
+          <p class="ag-muted" style="font-size:12px;margin:0 0 6px">La piscina se cobra según la tarifa vigente por persona. Para hidromasajes e instalaciones se aplica <strong>precio base × factor del tramo × factor del tiempo</strong>. Escribes un precio base (primer tiempo, primer tramo) y el sistema calcula el resto. En los tiempos, si dejas el factor vacío se calcula solo por los minutos (si 15 min cuestan $8, 30 min cuestan $16).</p>
           <div style="font-weight:700;font-size:13.5px">👥 Tramos por número de personas</div>
           ${(E.gTramos || [{ desde:3, hasta:10, factor:1 }, { desde:11, hasta:15, factor:1 }, { desde:16, hasta:'', factor:1 }]).map((t,i)=>`<div style="display:flex;gap:6px;align-items:center;margin-top:4px;font-size:12.5px;flex-wrap:wrap"><span>Desde</span><input data-gt="desde" data-i="${i}" inputmode="numeric" value="${esc(t.desde)}" style="width:56px"/><span>hasta</span><input data-gt="hasta" data-i="${i}" inputmode="numeric" placeholder="∞" value="${esc(t.hasta||'')}" style="width:56px"/><span>personas · factor ×</span><input data-gt="factor" data-i="${i}" inputmode="decimal" value="${esc(t.factor)}" style="width:64px"/></div>`).join('')}
           <button type="button" class="ag-btn sm" id="ce-guardar-tg" style="margin-top:8px">💾 Guardar estas tarifas para los próximos enlaces</button>
@@ -15187,6 +15226,7 @@ function protegerPegadoTelefono(selector){
         (L.length > 3 ? '<input data-env-buscar placeholder="🔎 Buscar por nombre del cliente…" style="width:100%;margin-bottom:6px"/>' : '') +
         (L.length ? L.map(x=>`<div class="ag-list-item" data-env-n="${esc(String(x.clienteNombre || '').toLowerCase() + ' ' + String(x.evento || '').toLowerCase())}" style="flex-direction:column;align-items:stretch;gap:4px"><div><strong>${esc(x.clienteNombre)}</strong>${x.evento ? ' · ' + esc(x.evento) : ''} <span class="ag-badge" style="background:#eef5f6;color:#35616b">${x.tipo === 'grupal' ? 'Catálogo para grupos' : (x.tipo === 'compartido' ? 'Enlace compartido' : (x.tipo === 'menu' ? 'Menú de Rosita' : (x.tipo === 'solicitud' ? 'Solicitud de reserva' : 'Individual')))}</span>${x.regalo ? ' <span class="ag-badge" style="background:#fdf3f7;color:#a23a69">🎁 Regalo ya pagado</span>' : ''}</div>
           <div class="ag-muted" style="font-size:12px">${x.caducado ? '<span class="ag-badge" style="background:#eee;color:#777">⛔ Caducado</span> ' : ''}${esc(x.estado)} · ${x.caducado ? 'venció' : 'vence'} ${esc(isoToDMY(String(x.vence).slice(0, 10)))} · código …${esc(String(x.token).slice(-5))}</div>
+          ${resumenCondicionesGl(x.condiciones)}
           ${x.caducado ? '' : dispResumen(x)}
           ${x.caducado ? '' : `<div style="display:flex;flex-wrap:wrap;gap:6px">${x.cats.map(c=>(c.gratis ? `<span class="ag-badge" style="background:#e2f4e6;color:#1d6b35">✓ ${esc(c.nombre)}: sin costo</span>` : `<button type="button" class="ag-btn sm ghost" data-qc="${esc(x.token)}|${esc(c.k)}" data-qn="${esc(c.nombre)}" data-qp="${esc(x.clienteNombre)}">Quitar costo: ${esc(c.nombre)} (desde ${dinero(c.desde)})</button>`) + `<button type="button" class="ag-btn sm ghost" data-qk="${esc(x.token)}|${esc(c.k)}" data-qn="${esc(c.nombre)}" style="color:var(--danger)">🗑️ Quitar «${esc(c.nombre)}» del enlace</button>`).join('')}</div>`}
           ${x.caducado ? `<div class="ag-muted" style="font-size:12px">Se quita de esta lista 15 días después de caducar.</div><div style="display:flex;gap:6px;align-items:center">${x.tipo === 'menu' ? '' : `<select data-extsel="${esc(x.token)}" style="width:auto">${plazosOpciones(30)}</select>`}<button type="button" class="ag-btn sm" data-ext="${esc(x.token)}" data-extn="${esc(x.clienteNombre)}">♻️ Reactivar</button></div>` : `<div style="display:flex;flex-wrap:wrap;gap:6px"><a class="ag-btn sm ghost" href="${esc(x.url)}" target="_blank" rel="noopener" style="text-decoration:none">👁️ Ver como cliente (sin avisar)</a>${x.tipo === 'menu' ? '' : `<select data-extsel="${esc(x.token)}" style="width:auto">${plazosOpciones(30)}</select>`}<button type="button" class="ag-btn sm ghost" data-ext="${esc(x.token)}" data-extn="${esc(x.clienteNombre)}">⏳ Alargar</button><button type="button" class="ag-btn sm danger" data-cad="${esc(x.token)}" data-cadn="${esc(x.clienteNombre)}">⛔ Caducar enlace ahora</button></div>`}
@@ -15349,8 +15389,31 @@ function protegerPegadoTelefono(selector){
       gs('getEnlacesGrupales', auth()).then(l=>{ state.ceEnv = l || []; if(envDet.isConnected) pintarEnv(); }).catch(e=>{ if(envDet.isConnected) envCont.innerHTML = '<p class="ag-err">' + esc(e && e.message ? e.message : e) + '</p>'; });
     });
     // Modos de grupo: "compartido" (cada quien elige lo suyo) y "para grupos" (una persona arma todo). No van juntos.
-    q('#ce-grupal').onchange = ()=>{ q('#ce-grupal-box').style.display = q('#ce-grupal').checked ? '' : 'none'; if(q('#ce-grupal').checked) q('#ce-grupo').checked = false; };
-    q('#ce-grupo').onchange = ()=>{ if(q('#ce-grupo').checked){ q('#ce-grupal').checked = false; q('#ce-grupal-box').style.display = 'none'; } };
+    const leerCondicionesGl = ()=>{
+      E.consumoGl = q('input[name="ce-consumo"]:checked').value;
+      E.sumaGl = q('#ce-cobrar-gastos').checked;
+      E.costosGl = {};
+      const gastos = {}; let centavos = 0, invalido = null;
+      body.querySelectorAll('[data-gasto-gl]').forEach(el=>{
+        const v = el.value.trim(), k=el.dataset.gastoGl;
+        E.costosGl[k] = v;
+        const mal = E.sumaGl && v!=='' && !/^\d{1,8}([.,]\d{1,2})?$/.test(v);
+        el.setAttribute('aria-invalid',String(mal));
+        if(mal){ invalido = invalido || el; return; }
+        if(!E.sumaGl || !v) return;
+        const n = Math.round(Number(v.replace(',','.'))*100);
+        if(n){ gastos[k] = n/100; centavos += n; }
+      });
+      E.condicionesGl = {consumo:E.consumoGl,gastos,operacion:centavos/100};
+      q('#ce-campos-gastos').hidden = !E.sumaGl;
+      q('#ce-explica-min').textContent = E.consumoGl==='sin' ? 'Solo se suman las opciones elegidas y los gastos que actives.' : 'La parrillera, los servicios y la comida cubren el mínimo. La diferencia queda como saldo para consumir.';
+      q('#ce-total-gastos').textContent = invalido ? 'Revisa los importes. Usa hasta dos decimales y valores positivos o cero.' : 'Operación por grupo · '+dinero(centavos/100);
+      return invalido;
+    };
+    ['input','change'].forEach(ev=>q('#ce-condiciones').addEventListener(ev,leerCondicionesGl));
+    leerCondicionesGl();
+    q('#ce-grupal').onchange = ()=>{ E.grupal = q('#ce-grupal').checked; if(E.grupal) E.grupo = false; q('#ce-grupal-box').style.display = q('#ce-grupal').checked ? '' : 'none'; if(q('#ce-grupal').checked) q('#ce-grupo').checked = false; };
+    q('#ce-grupo').onchange = ()=>{ E.grupo = q('#ce-grupo').checked; if(E.grupo){ E.grupal = false; q('#ce-grupal').checked = false; q('#ce-grupal-box').style.display = 'none'; } };
     body.querySelectorAll('[data-gl-add]').forEach(b=>b.onclick = ()=>{ b.insertAdjacentHTML('beforebegin', `<div class="ag-row" style="gap:6px;margin-top:4px"><input data-gl="${b.dataset.glAdd}" placeholder="Ej: 45 minutos"/><input data-gl="${b.dataset.glAdd}" inputmode="decimal" placeholder="factor (vacío = automático)"/></div>`); });
     const filasGl = k=>{ const ins = Array.from(body.querySelectorAll('[data-gl="' + k + '"]')), out = []; for(let i = 0; i + 1 < ins.length; i += 2) out.push({ nombre:ins[i].value.trim(), factor:ins[i+1].value.trim() }); return out; };
     const tramosGl = ()=>Array.from(body.querySelectorAll('[data-gt="desde"]')).map(inp=>{ const i = inp.dataset.i; const g = c=>body.querySelector('[data-gt="' + c + '"][data-i="' + i + '"]').value.trim();
@@ -15363,6 +15426,7 @@ function protegerPegadoTelefono(selector){
       bloquesGl().forEach(b=>{
         const el = body.querySelector('[data-gp="' + b.k + '"]'); if(!el) return;
         const base = fnum(b.base); if(!(base > 0)){ el.textContent = ''; return; }
+        if(b.k==='piscina'){ el.textContent = 'Los tiempos se muestran al grupo. La entrada se calcula por persona según Tarifas.'; return; }
         const fs = glFactores(b.filas);
         el.textContent = b.filas.map((r,i)=>r.nombre ? r.nombre + ':  ' + tr.map(t=>'$' + (Math.round(base * (fnum(t.factor) || 1) * fs[i] * 100) / 100)).join('  ·  ') : '').filter(Boolean).join('\n') + '\n(columnas: ' + tr.map(t=>t.desde + (t.hasta ? '–' + t.hasta : '+') + ' pers.').join(' · ') + ')';
       });
@@ -15381,7 +15445,7 @@ function protegerPegadoTelefono(selector){
     body.querySelectorAll('[data-ce-todos]').forEach(b=>b.onclick = ()=>{ hijosDe(b.dataset.ceTodos).forEach(x=>{ x.checked = true; }); actGrupo(b.dataset.ceTodos); });
     body.querySelectorAll('[data-ce-ninguno]').forEach(b=>b.onclick = ()=>{ hijosDe(b.dataset.ceNinguno).forEach(x=>{ x.checked = false; }); actGrupo(b.dataset.ceNinguno); });
     // Las tarifas de grupo quedan guardadas: la próxima vez que crees un enlace aparecen ya escritas (y las puedes cambiar cuando quieras).
-    const recogerGl = ()=>{ E.gTramos = tramosGl(); const bl = bloquesGl();
+    const recogerGl = ()=>{ leerCondicionesGl(); E.gTramos = tramosGl(); const bl = bloquesGl();
       E.gHidro = { nombre:bl[0].nombre, base:bl[0].base, filas:bl[0].filas }; E.gPisc = { nombre:bl[1].nombre, base:bl[1].base, filas:bl[1].filas };
       E.gInst = bl.slice(2).map(b=>({ nombre:b.nombre, descripcion:b.descripcion, base:b.base, filas:b.filas }));
       return { tramos:E.gTramos, hidro:E.gHidro, piscina:E.gPisc, inst:E.gInst }; };
@@ -15459,6 +15523,7 @@ function protegerPegadoTelefono(selector){
         Object.assign(E, { mensaje:cfg.mensaje || '', textoWa:cfg.textoWa || '', dias:+cfg.dias || 7, solicitudChk:!!cfg.solicitud, grupo:!!cfg.grupo, grupal:!!cfg.grupal, evento:cfg.evento || '', conPaq:cfg.conPaq !== false, conServ:cfg.conServ !== false, conMenu:cfg.conMenu !== false,
           sinPaq:cfg.sinPaq || {}, sinSrv:cfg.sinSrv || {}, sinPlato:cfg.sinPlato || {}, sinCat:cfg.sinCat || {}, sinMenu:cfg.sinMenu || {} });
         if(cfg.musica !== undefined) E.musica = cfg.musica; if(cfg.galeria !== undefined) E.galeria = cfg.galeria;
+        E.consumoGl = 'regular'; E.costosGl = null; E.sumaGl = false;
         if(cfg.gTramos){ E.gTramos = cfg.gTramos; E.gHidro = cfg.gHidro; E.gPisc = cfg.gPisc; E.gInst = cfg.gInst; }
         render();
       });
@@ -15467,6 +15532,10 @@ function protegerPegadoTelefono(selector){
       leerE();
       const esRegalo = !!(chkReg && chkReg.checked); E.regaloPag = esRegalo;
       if(esRegalo || E.publico){ E.grupo = false; E.grupal = false; }
+      if(E.grupal){
+        const invalido = leerCondicionesGl();
+        if(invalido){ invalido.focus(); alert('Revisa el importe de la jornada. Usa hasta dos decimales y valores positivos o cero.'); return; }
+      }
       if(!base && !E.publico){
         const cc = state.clientes.find(x=>x.id===(sel && sel.value));
         E.clienteId = cc ? cc.id : ''; E.nombre = cc ? cc.nombre : q('#ce-nombre').value.trim().replace(/\s+/g,' ');
@@ -15475,7 +15544,7 @@ function protegerPegadoTelefono(selector){
 
       } else if(base){ const cc = state.clientes.find(x=>x.id===base.clienteId); E.telefono = (cc ? pickTelefono(cc) : '') || base.clienteTelefono || ''; }
       if(!E.publico && E.telefono && !esTelefonoValido(E.telefono)){ alert(avisoTel(E.telefono)); return; }
-      const cfg = { clienteId:E.clienteId, clienteNombre:E.nombre, telefono:E.telefono, dias:E.dias, mensaje:E.mensaje, grupo:!!E.grupo && !E.grupal, evento:(E.grupo || E.grupal) ? E.evento : '', grupal: E.grupal ? { tramos:E.gTramos.map(t=>({ desde:t.desde, hasta:t.hasta, factor:fnum(t.factor) || 1 })),
+      const cfg = { clienteId:E.clienteId, clienteNombre:E.nombre, telefono:E.telefono, dias:E.dias, mensaje:E.mensaje, grupo:!!E.grupo && !E.grupal, evento:(E.grupo || E.grupal) ? E.evento : '', grupal: E.grupal ? { consumo:E.condicionesGl.consumo, gastos:E.condicionesGl.gastos, tramos:E.gTramos.map(t=>({ desde:t.desde, hasta:t.hasta, factor:fnum(t.factor) || 1 })),
           hidro:{ nombre:E.gHidro.nombre || 'Hidromasajes de piscina', base:fnum(E.gHidro.base), incluido:glIncl(E.gHidro), opciones:glFactores(E.gHidro.filas).map((f,i)=>({ nombre:E.gHidro.filas[i].nombre, factor:f })) },
           piscina:{ nombre:E.gPisc.nombre || 'Disfrute de piscina', base:fnum(E.gPisc.base), incluido:glIncl(E.gPisc), opciones:glFactores(E.gPisc.filas).map((f,i)=>({ nombre:E.gPisc.filas[i].nombre, factor:f })) },
           inst:E.gInst.map(x=>({ nombre:x.nombre, descripcion:glDescDe(x), base:fnum(x.base), incluido:glIncl(x), opciones:glFactores(x.filas).map((f,i)=>({ nombre:x.filas[i].nombre, factor:f })) })) } : null, presupuestoId: base ? base.id : '',

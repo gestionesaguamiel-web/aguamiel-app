@@ -1514,6 +1514,7 @@ function protegerPegadoTelefono(selector){
     G = src ? JSON.parse(JSON.stringify(src)) : { personas:[{ nombre:'', tipo:'adulto' }, { nombre:'', tipo:'adulto' }], serv:[[], []], hidro:'', piscina:'', inst:{}, platos:{} };
     if(!G.platos) G.platos = {};
     if(!G.inst) G.inst = {};
+    if(s && s.menores4 != null) G.menores4 = s.menores4;
     if(G.yoVoy === undefined) G.yoVoy = true;   // por defecto quien arma el grupo también va (es la persona 1)
     G.personas.forEach(function(p, i){ if(!G.serv[i]) G.serv[i] = []; });
     // Las tarifas de grupo empiezan en 3 personas: siempre se abre con ese mínimo (adultos), aunque el borrador guardado traiga menos.
@@ -1532,10 +1533,19 @@ function protegerPegadoTelefono(selector){
   function precioOp(c, o, N){
     if(c && datos.grupal && c === datos.grupal.piscina && o.tarifa != null) return Math.round(o.tarifa * (1 + PISC_FACTOR * (nPagaPisc() - 1)) * 100) / 100;
     if(o.precio != null) return o.precio; var t = tramoDe(N); return Math.round((Number(c.base)||0) * (t ? t.factor : 1) * (Number(o.factor)||1) * 100) / 100; }
+  // El servidor entrega la modalidad y el cargo total del enlace. El desglose es privado.
+  function cargoGrupo(){ return Math.max(0,Number(datos.grupal.operacion)||0); }
+  function montoFijoGrupo(){ return Number(datos.grupal.fijo)||0; }
+  function avisoPiscinaG(){
+    return PISC_MIN_BASE || PISC_MIN_PERS
+      ? 'Desde 1 hora se requieren ' + dinero(PISC_MIN_PERS) + ' de consumo por persona que paga. Las instalaciones elegidas, la comida y los servicios cuentan para cubrirlo.'
+      : 'Sin consumo obligatorio. Puedes elegir comida y servicios si lo deseas.';
+  }
   function consumoPiscinaG(){
+    if(!PISC_MIN_BASE && !PISC_MIN_PERS) return null;
     var c = datos.grupal && datos.grupal.piscina, o = c && (c.opciones||[]).filter(function(x){ return x.id===G.piscina; })[0];
     if(!o || !(Number(o.min) >= 60)) return null;
-    var N = G.personas.length, np = nPagaPisc(), lleva = 0;
+    var N = G.personas.length, np = nPagaPisc(), lleva = montoFijoGrupo();
     var ch = datos.grupal.hidro || {}, oh = (ch.opciones||[]).filter(function(x){ return x.id===G.hidro; })[0]; if(oh) lleva += precioOp(ch, oh, N);
     (datos.grupal.inst||[]).forEach(function(f){ var oi = (f.opciones||[]).filter(function(x){ return x.id===(G.inst||{})[f.id]; })[0]; if(oi) lleva += precioOp(f, oi, N); });
     itemsG().forEach(function(x){ var cc = x.para==='todas' ? x.cantidad * N : x.cantidad; lleva += precioLinea(x) * cc; });
@@ -1762,9 +1772,10 @@ function protegerPegadoTelefono(selector){
     h += '<div class="ag-card" role="note" style="background:#fff7e6;border-color:#f0d9a8;font-size:14px">ℹ️ <strong>Tarifas grupales según el número de personas</strong> (' + esc(textoTramos()) + ').' +
       (tr ? '<br>Para <strong>' + N + ' persona' + (N===1 ? '' : 's') + '</strong> aplican los precios de abajo.' : '') +
       (t0 && N < t0.desde ? '<br><span style="color:var(--am-alerta,#8a5a00)">Las tarifas grupales empiezan desde ' + t0.desde + ' personas: puedes armar tu selección igual y te confirmamos el precio por WhatsApp.</span>' : '') + '</div>';
+    if(cargoGrupo()) h += '<div class="ag-card" data-op-grupo><strong>Operación de las instalaciones · ' + dinero(cargoGrupo()) + '</strong><div class="ag-desc">Se suma una sola vez para todo el grupo al elegir la primera opción.' + (PISC_MIN_PERS ? ' Es independiente del consumo de piscina.' : '') + '</div></div>';
     h += PC + (ag ? P('agua') + preguntaG('agua', '¿Desean incluir en su experiencia el disfrute de la piscina, hidromasajes o terapias en el agua?', '💧') : '');
     h += radiosG('ag-hid', opcionesG(datos.grupal.hidro), G.hidro, esc(nombreCatG('hidro')), '💧', 'Un solo precio para todo el grupo. Elige el tiempo:');
-    h += radiosG('ag-pis', opcionesG(datos.grupal.piscina), G.piscina, esc(nombreCatG('piscina')), '🏊', (PISC_FACTOR === 1 ? 'Piscina para todo el grupo (precio por cada persona que paga; menores de 4 años gratis). Desde 1 hora incluye ' + dinero(PISC_MIN_PERS) + ' de consumo por persona en el Rincón de Rosita o en servicios. Elige el tiempo:' : 'Tiempo en piscina para todo el grupo (precio según cuántas personas pagan: la 1.ª la tarifa y cada adicional +' + Math.round(PISC_FACTOR * 100) + ' %). Elige el tiempo:'));
+    h += radiosG('ag-pis', opcionesG(datos.grupal.piscina), G.piscina, esc(nombreCatG('piscina')), '🏊', 'El precio indicado corresponde al grupo. Los menores de 4 años no pagan piscina. ' + avisoPiscinaG());
     if(((datos.grupal.piscina||{}).opciones||[]).length && nDe('nino')) h += '<div class="ag-desc" style="margin:-4px 2px 10px">👶 Niños <strong>menores de 4 años</strong> (no pagan piscina): ' + stepperG('m4|x', Math.min(G.menores4 || 0, nDe('nino'))) + '</div>';
     if(G.piscina && nPagaPisc() > 15) h += '<div class="ag-desc" style="color:var(--am-fallo,#a32b2b);margin:-4px 2px 10px">⚠️ La piscina tiene capacidad para 15 personas: escríbenos para organizarlo.</div>';
     if(ag) h += '</div>' + PC;
@@ -1815,6 +1826,7 @@ function protegerPegadoTelefono(selector){
     });
     (datos.grupal.inst||[]).forEach(function(f){ var o = (f.opciones||[]).filter(function(x){ return x.id===(G.inst||{})[f.id]; })[0]; if(o){ t += precioOp(f, o, N); n++; } });
     itemsG().forEach(function(x){ var c = x.para==='todas' ? x.cantidad * N : x.cantidad; t += precioLinea(x) * c; n += c; });
+    if(n) t += cargoGrupo() + montoFijoGrupo();
     var cpg = consumoPiscinaG(); if(cpg && cpg.falta) t += cpg.falta;
     return { t:Math.round(t * 100) / 100, n:n };
   }
@@ -2942,8 +2954,11 @@ function protegerPegadoTelefono(selector){
           var quien2 = x.para==='todas' ? '👥 Para todas las personas' : (ix > -1 ? '👤 ' + esc((G.personas[ix] && G.personas[ix].nombre) || ('Persona ' + (ix + 1))) : '👥 Para compartir entre el grupo');
           h += AG.lineaResumen(nom(it), c, precioLinea(x) * c, [quien2, AG.opcionesResumen(x.opciones).join('<br/>')]); });
       }
+      if(r.n && montoFijoGrupo()) h += AG.lineaResumen('Conceptos previos del presupuesto', 1, montoFijoGrupo(), []);
+      if(r.n && cargoGrupo()) h += AG.lineaResumen('Operación de las instalaciones', 1, cargoGrupo(), ['Cargo único para todo el grupo']);
+      if(G.piscina && !PISC_MIN_BASE && !PISC_MIN_PERS) h += '<div class="ag-rs-l"><strong>Sin consumo obligatorio</strong></div>';
       var cpG = consumoPiscinaG();
-      if(cpG){ h += '<div class="ag-rs-l" style="background:#eef8fb;border-radius:10px;padding:8px 10px;margin-top:6px">🏊 <strong>Consumo mínimo con piscina: ' + dinero(cpG.minimo) + '</strong> (' + cpG.personas + ' personas pagan) en servicios y/o comida. Llevan ' + dinero(cpG.lleva) + '.' +
+      if(cpG){ h += '<div class="ag-rs-l" style="background:#eef8fb;border-radius:10px;padding:8px 10px;margin-top:6px">🏊 <strong>Consumo mínimo con piscina: ' + dinero(cpG.minimo) + '</strong> (' + cpG.personas + ' personas pagan). Ya cubrieron con instalaciones elegidas, comida y servicios ' + dinero(cpG.lleva) + '.' +
         (cpG.falta ? '<br/>Faltan <strong>' + dinero(cpG.falta) + '</strong>: se agrega como <strong>saldo de consumo</strong> para usar el día de la visita en el Rincón de Rosita o en servicios.' : ' ✅ Ya lo cumplen.') + '</div>';
         if(cpG.falta) h += AG.lineaResumen('Saldo de consumo (mínimo con piscina)', 1, cpG.falta, ['Se usa el día de la visita en comida o servicios']); }
     } else {
