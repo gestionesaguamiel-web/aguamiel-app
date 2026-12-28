@@ -2019,7 +2019,7 @@ function protegerPegadoTelefono(selector){
   // ---------- Registro silencioso de fallos ----------
   // Cuando algo falla, se congela la pantalla o el servidor tarda mucho, se anota (sin molestar) en la hoja
   // "ErroresApp" con el teléfono y la pantalla donde ocurrió. Sirve para encontrar y corregir el origen.
-  const FALLAS = { enviadas:0, ultimas:{}, version: 'v472' };
+  const FALLAS = { enviadas:0, ultimas:{}, version: 'v473' };
   function reportarFalla(tipo, err, extra){
     try{
       if(!state || !state.user || state.prueba || FALLAS.enviadas >= 12) return;
@@ -10016,6 +10016,10 @@ function protegerPegadoTelefono(selector){
     if(!((r && r.personas)||[]).length) return [];
     return esIndividual(r) ? r.personas.filter(p=>(p.servicios||[]).length || (p.terapias||[]).length) : r.personas;
   }
+  function avisoFichasPendientes(r){
+    const nombres=(r.personas||[]).length?personasConFichaCli(r).filter(p=>!p.fichaId).map(p=>p.nombre):r.fichaId?[]:[r.clienteNombre];
+    return nombres.length?'\n\nSin ficha vinculada del '+isoToDMY(r.fecha)+' para '+nombres.join(', ')+'. Revisa la persona y la fecha. Si hay varias fichas, comprueba cuál corresponde antes de cerrar.':'';
+  }
   // Qué atiende quien mira: en modo individual, sus personas; en conjunto, el grupo y con quién comparte.
   function detallePersonasHTML(r){
     if(esIndividual(r)){
@@ -10119,8 +10123,7 @@ function protegerPegadoTelefono(selector){
         // Antes de avisar que falta una ficha, se buscan las que ya se llenaron y no quedaron vinculadas.
         Object.assign(r, await gs('sincronizarFichasReserva', r.id, auth()));
         if(r.estado==='Completada'){ repintar(); toast('Todas las fichas estaban llenas: atención terminada.'); return; }
-        const faltan = personasConFichaCli(r).filter(p=>!p.fichaId).map(p=>p.nombre);
-        if(!confirm('¿Dar por terminada la atención de ' + r.clienteNombre + '?\n\nNo encontré la ficha de hoy de: ' + faltan.join(', ') + '.')){ b.disabled = false; repintar(); return; }
+        if(!confirm('¿Dar por terminada la atención de ' + r.clienteNombre + '?' + avisoFichasPendientes(r))){ b.disabled = false; repintar(); return; }
         Object.assign(r, await gs('completarReserva', r.id, auth())); repintar(); toast('Atención terminada.');
       }catch(e){ b.disabled = false; alert(e && e.message ? e.message : 'No se pudo. Intenta de nuevo.'); }
     });
@@ -10531,8 +10534,7 @@ function protegerPegadoTelefono(selector){
         // Primero se enlazan las fichas ya llenadas que no quedaron vinculadas; si están todas, se completa sola.
         Object.assign(r, await gs('sincronizarFichasReserva', r.id, auth()));
         if(r.estado==='Completada'){ render(); toast('Todas las fichas estaban llenas: reserva completada.'); return; }
-        const faltan = personasConFichaCli(r).filter(p=>!p.fichaId).map(p=>p.nombre);
-        if(!confirm('¿Dar por atendida la reserva de ' + r.clienteNombre + ' del ' + isoToDMY(r.fecha) + ' ' + r.hora + '?\n\nQuedará como Completada en la agenda.' + (faltan.length ? '\n\nNo encontré la ficha de hoy de: ' + faltan.join(', ') + '.' : ''))){ b.disabled = false; return; }
+        if(!confirm('¿Dar por atendida la reserva de ' + r.clienteNombre + ' del ' + isoToDMY(r.fecha) + ' ' + r.hora + '?\n\nQuedará como Completada en la agenda.' + avisoFichasPendientes(r))){ b.disabled = false; return; }
         Object.assign(r, await gs('completarReserva', r.id, auth())); render(); toast('Reserva completada.');
       }catch(e){ b.disabled = false; alert(e && e.message ? e.message : 'No se pudo. Intenta de nuevo.'); }
     });
@@ -11006,7 +11008,10 @@ function protegerPegadoTelefono(selector){
     };
     const actNombreCliente = ()=>{ if(PX.lista.length){ leerPersonas(); dibujarPersonas(); } };
     selC.onchange = actNombreCliente;
-    body.querySelector('#rf-buscar').oninput = (e)=>{ const q = e.target.value.trim().toLowerCase(); const o = Array.from(selC.options).find(o=>o.value && q && o.textContent.toLowerCase().includes(q)); if(o && selC.value!==o.value){ selC.value = o.value; actNombreCliente(); } };
+    body.querySelector('#rf-buscar').oninput = e=>{
+      const cs=coincidenciasPresupuesto(e.target.value,false), id=cs.length===1?cs[0].id:'';
+      if(selC.value!==id){ selC.value=id; selC.dispatchEvent(new Event('change')); }
+    };
     body.querySelector('#rf-volver').onclick = ()=>{ A.vista='lista'; A.prefill=null; render(); };
     body.querySelector('#rf-guardar').onclick = async ()=>{
       const cliente = state.clientes.find(c=>c.id===selC.value);
@@ -11794,6 +11799,7 @@ function protegerPegadoTelefono(selector){
       'Aguamiel avisa cuando un pago coincide con otro ya registrado. Los abonos del paquete se registran en Pagos del programa.',
       'En Enlace público puedes ver las visitas y las solicitudes del día. Las visitas se cuentan sin pedir datos de contacto.' ] },
     { v:402, fecha:'26 nov', titulo:'Asistente de catálogo de prueba', puntos:['Ensaya desde Admin → Presupuestos → Enlace público.'] },
+    { v:473, fecha:'27 dic', titulo:'Fichas de la visita y consumo del grupo', puntos:['En Presupuestos, busca al cliente y a sus acompañantes por cédula. En «Fichas de la visita», elige la fecha de atención y revisa las fichas antes de guardar.','Las fichas vinculadas quedan fuera del presupuesto que compartes con el cliente.','El chat descuenta las comidas y bebidas del consumo disponible y suma solo el excedente. Muestra el total del grupo y el promedio por persona.'] },
     { v:472, fecha:'27 dic', titulo:'Presupuesto en el chat', puntos:['El cliente puede elegir las horas de piscina y parrillera en la conversación.','Ve el total, el precio por persona y el consumo disponible. Al revisar, conserva las horas que eligió.'] },
     { v:471, fecha:'27 dic', titulo:'El catálogo en tres pasos', puntos:['Elige para ti, en pareja o en grupo. También puedes regalar, armar paquetes y escoger del menú.','Busca y agrega en un toque. Revisa la selección y cambia cada plato o servicio antes de enviar.','En Grupos puedes estimar precios antes de dar tus datos. El asistente explica el consumo y prepara tus dudas para ventas.'] },
     { v:470, fecha:'27 dic', titulo:'Presupuestos más legibles', puntos:['En modo oscuro, los datos del grupo, conceptos, importes y condiciones aparecen con más contraste. El botón A+ también amplía el detalle.'] },
@@ -14880,7 +14886,7 @@ function protegerPegadoTelefono(selector){
     // Los clientes cambian sus presupuestos desde los enlaces (y reportan pagos) con la app abierta: se vuelve a pedir al servidor cada ~15 s.
     if(!P._cargando && (!P._ult || Date.now() - P._ult > 15000) && (P.vista==='lista' || P.vista==='ver')){
       P._cargando = true;
-      const firma = x=>JSON.stringify([x.estado, x.total, x.comprobante, x.pagoReportadoPct, x.pagoReportadoMonto, x.pagoVerificado, x.reservaId, (x.pagos||[]).length, (x.items||[]).length, x.notasCliente, x.fechaDeseada, x.horaDeseada, x.costosJornada]);
+      const firma = x=>JSON.stringify([x.estado, x.total, x.comprobante, x.pagoReportadoPct, x.pagoReportadoMonto, x.pagoVerificado, x.reservaId, (x.pagos||[]).length, (x.items||[]).length, x.notasCliente, x.fechaDeseada, x.horaDeseada, x.costosJornada, x.atenciones]);
       gs('getPresupuestos', auth()).then(d=>{
         P._ult = Date.now(); P._cargando = false;
         const antes = {}; (state.presupuestos||[]).forEach(x=>antes[x.id] = firma(x));
@@ -16232,6 +16238,87 @@ function protegerPegadoTelefono(selector){
     if(!c)return '';
     return `<style>@media print{#pv-costos{display:none!important}}</style><details class="ag-card" id="pv-costos" style="margin-top:10px"><summary style="cursor:pointer;padding:8px 0"><strong>Costos internos · Solo Administración</strong></summary><p>${c.planta?'Con planta':'Sin planta'} · ${c.personal===1?'1 trabajador':'2 trabajadores'} · ${c.personas} personas</p>${gastosDeJornada.filter(([k])=>c.gastos[k]).map(([k,t])=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)">${k==='banos'&&c.personal===1?'Baños y operación':t} · ${dinero(c.gastos[k])}</div>`).join('')}<div style="margin-top:10px">${resumenJornada(c,p.total)}</div></details>`;
   }
+  function coincidenciasPresupuesto(valor,soloCedula){
+    const q=String(valor||'').trim();
+    if(!q) return [];
+    if(soloCedula || /\d/.test(q)){
+      if(!/^[vejp]?[\s.\d-]+$/i.test(q)||!cedulaValida(q)) return [];
+      const ci=q.replace(/\D/g,'');
+      return state.clientes.filter(c=>String(c.cedula||'').replace(/\D/g,'')===ci);
+    }
+    const buscado=cliNorm(q);
+    const opciones=state.clientes.filter(c=>cliNorm(c.nombre).includes(buscado));
+    const exactas=opciones.filter(c=>cliNorm(c.nombre).trim()===buscado);
+    return exactas.length?exactas:opciones;
+  }
+  // El presupuesto puede emitirse después de la visita. La consulta nunca guarda
+  // ni transmite detalles clínicos. La fecha solo se persiste al elegir una ficha.
+  function atencionesDeVisita(body,prev,asistentes){
+    const panel=body.querySelector('#pf-atenciones');
+    if(!panel || !state.user.admin || (prev && prev.reservaId)) return {consultar(){},aplicar(){return true;}};
+    const fecha=panel.querySelector('#pf-at-fecha'), lista=panel.querySelector('#pf-at-lista');
+    const anterior=prev && prev.atenciones;
+    const elegidas=new Map((anterior && anterior.fichas||[]).map(x=>[x.key,x]));
+    let turno=0, temporizador, ultimaFecha=fecha.value, pendiente=false, fallo=false;
+    function consultar(){
+      const n=++turno, dia=fecha.value, personas=asistentes().filter(x=>x.clienteId);
+      clearTimeout(temporizador);
+      if(dia!==ultimaFecha) elegidas.clear();
+      ultimaFecha=dia;
+      elegidas.forEach((x,k)=>{if(!personas.some(p=>p.key===k && p.clienteId===x.clienteId)) elegidas.delete(k);});
+      const ids=personas.map(p=>p.clienteId);
+      pendiente=fallo=false;
+      panel.hidden=!ids.length && !anterior;
+      if(!ids.length){lista.textContent='Elige a quien recibió la atención.';return;}
+      if(!dia || dia>hoyISO()){lista.textContent='Elige hoy o una fecha anterior.';return;}
+      if(new Set(ids).size!==ids.length){lista.textContent='Una persona aparece dos veces. Revisa los acompañantes.';fallo=true;return;}
+      pendiente=true;
+      lista.textContent='Buscando fichas del '+isoToDMY(dia)+'…';
+      temporizador=setTimeout(async ()=>{
+        if(!panel.isConnected || turno!==n) return;
+        try{
+          const disponibles=await gs('getFichasParaPresupuesto',{fecha:dia,clienteIds:ids,presupuestoId:prev?prev.id:''},auth());
+          if(!panel.isConnected || turno!==n) return;
+          if(!Array.isArray(disponibles)) throw new Error('Lectura incompleta');
+          lista.innerHTML=personas.map(p=>{
+            const dePersona=disponibles.filter(f=>f.clienteId===p.clienteId);
+            const actual=elegidas.get(p.key);
+            const titulo='<div style="margin-top:10px"><strong>'+esc(p.nombre)+'</strong></div>';
+            if(actual&&!dePersona.some(f=>f.id===actual.fichaId)){
+              fallo=true;return titulo+'La ficha elegida ya no está disponible. Actualiza antes de guardarla.';
+            }
+            if(!dePersona.length) return titulo+'<span class="ag-muted">Sin fichas libres el '+esc(isoToDMY(dia))+'.</span>';
+            return titulo+dePersona.map(f=>{
+              const marcada=actual&&actual.fichaId===f.id;
+              const detalle=(f.hora || 'Hora sin registrar')+(dePersona.length>1?' · Ref. '+String(f.id).slice(-6):'');
+              return '<label style="display:flex;align-items:center;gap:10px;min-height:46px;cursor:pointer"><input type="checkbox" style="flex:0 0 21px;width:21px;height:21px;margin:0" data-pf-ficha="'+esc(p.key)+'" value="'+esc(f.id)+'"'+(marcada?' checked':'')+'><span>Vincular ficha · '+esc(detalle)+'</span></label>';
+            }).join('');
+          }).join('');
+          lista.querySelectorAll('input[data-pf-ficha]').forEach(box=>box.onchange=()=>{
+            const key=box.dataset.pfFicha, persona=personas.find(x=>x.key===key);
+            if(!box.checked){elegidas.delete(key);return;}
+            lista.querySelectorAll('input[data-pf-ficha]').forEach(ot=>{if(ot!==box&&ot.dataset.pfFicha===key)ot.checked=false;});
+            elegidas.set(key,{key,clienteId:persona.clienteId,fichaId:box.value});
+          });
+        }catch(e){
+          if(turno!==n) return;
+          fallo=true;lista.textContent='No se pudieron consultar las fichas. Pulsa Actualizar para volver a intentarlo.';
+        }finally{if(turno===n) pendiente=false;}
+      },260);
+    }
+    fecha.onchange=consultar;
+    panel.querySelector('#pf-at-reintentar').onclick=consultar;
+    function aplicar(pres){
+      if(!anterior&&!elegidas.size) return true;
+      if(pendiente||fallo||!fecha.value||fecha.value>hoyISO()||fecha.value!==ultimaFecha){alert('Revisa la fecha y la disponibilidad de las fichas antes de guardar.');return false;}
+      const fichas=asistentes().map(p=>elegidas.get(p.key)).filter(Boolean);
+      if(anterior && anterior.fichas.some(a=>!fichas.some(x=>x.fichaId===a.fichaId)) &&
+        !confirm('Vas a quitar una ficha vinculada al presupuesto. El registro original se conservará. ¿Continuar?')) return false;
+      pres.atenciones=fichas.length?{fecha:fecha.value,fichas}:null;
+      return true;
+    }
+    return {consultar,aplicar};
+  }
   function renderPresupuestoForm(body){
     const P = state.pr;
     const prev = P.editId ? state.presupuestos.find(p=>p.id===P.editId) : null;
@@ -16260,13 +16347,21 @@ function protegerPegadoTelefono(selector){
             <p class="ag-muted" style="font-size:11.5px">Al convertir el presupuesto en reserva queda registrado(a) solo(a); sus demás datos se completan el día de su visita.</p></div>
           <p class="ag-muted" style="font-size:11.5px;margin-top:4px">La reserva, la ficha y la orden de Rosita serán de quien lo disfruta; los abonos y el saldo, de quien compra.</p>
         </div>
-        <div class="ag-row"><div><label class="f">Fecha</label><input id="pf-fecha" type="date" value="${esc(prev?prev.fecha:hoyISO())}"/></div><div><label class="f">Válido por (días)</label><input id="pf-validez" inputmode="numeric" value="${esc(prev?prev.validezDias:7)}"/></div></div>
+        <div class="ag-row"><div><label class="f">Fecha de emisión</label><input id="pf-fecha" type="date" value="${esc(prev?prev.fecha:hoyISO())}"/></div><div><label class="f">Válido por (días)</label><input id="pf-validez" inputmode="numeric" value="${esc(prev?prev.validezDias:7)}"/></div></div>
       </div>
       <div class="ag-card" style="margin-top:10px">
         <h3 style="font-size:15px">👥 Acompañantes <span class="ag-muted" style="font-weight:400;font-size:12px">(opcional)</span></h3>
         <p class="ag-muted" style="font-size:12px">Si el cliente compra también para otras personas, agrégalas (con nombre o sin él). Luego elige en cada concepto para quién es.</p>
         <div id="pf-personas"></div>
         <button type="button" class="ag-btn sm ghost" id="pf-add-acomp" style="width:100%;margin-top:6px">＋ Agregar acompañante</button>
+      </div>
+      <div id="pf-atenciones" class="ag-card" hidden style="margin-top:10px;overflow-wrap:anywhere">
+        <h3 style="font-size:16px">Fichas de la visita</h3>
+        <p class="ag-muted" style="font-size:13px">Marca una ficha por persona. El vínculo es privado y no genera cargos ni reservas.</p>
+        <label class="f" for="pf-at-fecha">Fecha de atención</label>
+        <input type="date" id="pf-at-fecha" style="width:100%;min-width:0;box-sizing:border-box" max="${hoyISO()}" value="${esc(prev&&prev.atenciones?prev.atenciones.fecha:hoyISO())}"/>
+        <div id="pf-at-lista" role="status" aria-live="polite" style="margin-top:6px;font-size:14px"></div>
+        <button id="pf-at-reintentar" type="button" class="ag-btn sm ghost" style="margin-top:8px;min-height:44px">Actualizar fichas</button>
       </div>
       <div class="ag-card" style="margin-top:10px">
         <h3 style="font-size:15px">Conceptos</h3>
@@ -16294,10 +16389,30 @@ function protegerPegadoTelefono(selector){
         <button class="ag-btn" id="pf-guardar" style="width:100%;margin-top:10px">Guardar presupuesto</button>
       </div>`;
     const selC = body.querySelector('#pf-cliente'), otro = body.querySelector('#pf-otro');
-    const actOtro = ()=>{ otro.style.display = selC.value ? 'none' : ''; }; selC.onchange = actOtro; actOtro();
+    const actOtro = ()=>{ otro.style.display = selC.value && document.activeElement!==body.querySelector('#pf-cedula') ? 'none' : ''; }; selC.onchange = actOtro; actOtro();
     avisoRegistro(selC, { quien:'Cliente', siNo:'escribe solo su nombre (se registrará al aceptar, abonar o convertir en reserva)' });
     { const bc = body.querySelector('#pf-ben-cli'); if(bc) avisoRegistro(bc, { quien:'Quien lo disfruta', siNo:'escribe su nombre y WhatsApp abajo' }); }
-    body.querySelector('#pf-buscar').oninput = (e)=>{ const q = e.target.value.trim().toLowerCase(); const o = Array.from(selC.options).find(o=>o.value && q && o.textContent.toLowerCase().includes(q)); if(o){ selC.value = o.value; actOtro(); } };
+    const buscarP=body.querySelector('#pf-buscar'), cedP=body.querySelector('#pf-cedula');
+    function identificarP(campo,sel,cedula){
+      const opciones=coincidenciasPresupuesto(campo.value,cedula);
+      const id=opciones.length===1 ? opciones[0].id : '';
+      campo.setCustomValidity(opciones.length>1 && /\d/.test(campo.value)?'Cédula repetida. Elige a la persona en la lista.':'');
+      if(sel.value!==id){
+        sel.value=id;
+        sel.dispatchEvent(new Event('change'));
+      }
+      return opciones;
+    }
+    buscarP.oninput=()=>{
+      cedP.setCustomValidity('');
+      if(selC.value) cedP.value='';
+      identificarP(buscarP,selC,false);
+    };
+    cedP.oninput=()=>{
+      buscarP.setCustomValidity('');
+      buscarP.value=identificarP(cedP,selC,true).length===1?cedP.value:'';
+    };
+    cedP.onblur=actOtro;
     const itemsEl = body.querySelector('#pf-items');
     // ----- Acompañantes y "¿para quién?" -----
     // Regalo: quién lo disfruta.
@@ -16309,21 +16424,57 @@ function protegerPegadoTelefono(selector){
     };
     const verBen = ()=>{ body.querySelector('#pf-ben').style.display = regaloEl.checked ? '' : 'none'; body.querySelector('#pf-ben-otro').style.display = benCli.value ? 'none' : ''; if(P.personas && P.personas.length){ dibujarPersonasP(); dibujarItems(); } };
     regaloEl.onchange = verBen; benCli.onchange = verBen;
-    body.querySelector('#pf-ben-buscar').oninput = (e)=>{
-      const sa = s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-      const q = sa(e.target.value.trim()); if(!q) return;
-      const o = Array.from(benCli.options).find(o=>o.value && sa(o.textContent).includes(q));
-      if(o){ benCli.value = o.value; verBen(); }
-    };
+    const buscarBen=body.querySelector('#pf-ben-buscar');
+    buscarBen.oninput=()=>identificarP(buscarBen,benCli,false);
+    const atencion=atencionesDeVisita(body,prev,()=>{
+      const id=regaloEl.checked?benCli.value:selC.value;
+      const c=state.clientes.find(x=>x.id===id);
+      return (c && !(prev&&prev.organizadorNoAsiste)?[{key:'c',nombre:c.nombre,clienteId:c.id}]:[]).concat(P.personas);
+    });
+    [selC,benCli,regaloEl].forEach(e=>e.addEventListener('change',atencion.consultar));
     const benNom = body.querySelector('#pf-ben-nombre'); benNom.onchange = ()=>{ if(P.personas && P.personas.length){ dibujarPersonasP(); dibujarItems(); } };
     const nombreClienteP = ()=>{ const b = leerBeneficiario(); if(b && b.nombre) return b.nombre + ' (lo disfruta)'; const c = state.clientes.find(x=>x.id===selC.value); return (c ? c.nombre : val('pf-nombre').trim()) || 'Cliente'; };
     const etiquetaP = (x, i)=> (x.nombre||'').trim() || ('Acompañante ' + (i+1));
     const opcionesPara = (sel)=> `<option value="" ${!sel?'selected':''}>👥 Para todos / general</option><option value="c" ${sel==='c'?'selected':''}>👤 ${esc(nombreClienteP())}</option>` + P.personas.map((x,i)=>`<option value="${esc(x.key)}" ${sel===x.key?'selected':''}>👤 ${esc(etiquetaP(x,i))}</option>`).join('');
     const dibujarPersonasP = ()=>{
       const el = body.querySelector('#pf-personas');
-      el.innerHTML = P.personas.map((x,i)=>`<div style="display:flex;gap:6px;align-items:center;margin-top:6px"><span>👤</span><input data-pfp-nombre="${i}" value="${esc(x.nombre||'')}" placeholder="Acompañante ${i+1} (nombre opcional)" style="flex:1;min-width:0"/><button type="button" class="ag-btn sm ghost" data-pfp-quitar="${i}" aria-label="Quitar acompañante ${i+1}">✕</button></div>`).join('');
-      el.querySelectorAll('[data-pfp-nombre]').forEach(inp=>{ inp.oninput = ()=>{ P.personas[+inp.dataset.pfpNombre].nombre = inp.value; }; inp.onchange = ()=>{ dibujarItems(); }; });
-      el.querySelectorAll('[data-pfp-quitar]').forEach(b=>b.onclick = ()=>{ const x = P.personas[+b.dataset.pfpQuitar]; P.items.forEach(it=>{ if(it.para===x.key) it.para = ''; }); if(P.addPara===x.key) P.addPara = ''; P.personas.splice(+b.dataset.pfpQuitar, 1); dibujarPersonasP(); dibujarItems(); });
+      el.innerHTML = P.personas.map((x,i)=>{
+        const cli=state.clientes.find(c=>c.id===x.clienteId);
+        return `<div style="margin-top:12px"><div style="display:flex;gap:6px;align-items:center">
+          <input data-pfp-cedula="${i}" aria-label="Cédula del acompañante ${i+1}" inputmode="numeric" value="${esc(x._cedula || (cli&&cli.cedula) || '')}" placeholder="Cédula (opcional)" style="flex:1;min-width:0"/>
+          <button type="button" class="ag-btn sm ghost" data-pfp-quitar="${i}" aria-label="Quitar acompañante ${i+1}">✕</button></div>
+          <input data-pfp-nombre="${i}" value="${esc(x.nombre||'')}" aria-label="Nombre del acompañante ${i+1}" placeholder="Nombre del acompañante ${i+1}" style="width:100%;min-width:0;margin-top:4px"/>
+          <div class="ag-muted" data-pfp-estado="${i}" role="status" style="font-size:12px">${cli?'Cliente registrado':''}</div></div>`;
+      }).join('');
+      el.querySelectorAll('[data-pfp-cedula]').forEach(inp=>inp.oninput=()=>{
+        const i=+inp.dataset.pfpCedula, x=P.personas[i], cs=coincidenciasPresupuesto(inp.value,true);
+        const nombre=el.querySelector('[data-pfp-nombre="'+i+'"]'), aviso=el.querySelector('[data-pfp-estado="'+i+'"]');
+        if(x.clienteId) x.nombre=nombre.value='';
+        x._cedula=inp.value;
+        x.clienteId=cs.length===1?cs[0].id:'';
+        if(x.clienteId) x.nombre=nombre.value=cs[0].nombre;
+        aviso.textContent=x.clienteId?'Cliente registrado':cs.length>1?'Cédula repetida. Revisa Clientes.':inp.value?'Sin coincidencia exacta. Revisa la cédula.':'';
+        atencion.consultar();
+      });
+      el.querySelectorAll('[data-pfp-cedula]').forEach(inp=>inp.onchange=()=>{
+        dibujarItems();
+        const ap=body.querySelector('#pf-addpara');
+        if(ap) ap.innerHTML=opcionesPara(P.addPara||'');
+      });
+      el.querySelectorAll('[data-pfp-nombre]').forEach(inp=>{
+        inp.oninput=()=>{
+          const i=+inp.dataset.pfpNombre, x=P.personas[i];
+          x.nombre=inp.value;
+          if(x.clienteId || x._cedula){
+            x.clienteId=x._cedula='';
+            el.querySelector('[data-pfp-cedula="'+i+'"]').value='';
+            el.querySelector('[data-pfp-estado="'+i+'"]').textContent='';
+            atencion.consultar();
+          }
+        };
+        inp.onchange=()=>dibujarItems();
+      });
+      el.querySelectorAll('[data-pfp-quitar]').forEach(b=>b.onclick = ()=>{ const x = P.personas[+b.dataset.pfpQuitar]; P.items.forEach(it=>{ if(it.para===x.key) it.para = ''; }); if(P.addPara===x.key) P.addPara = ''; P.personas.splice(+b.dataset.pfpQuitar, 1); dibujarPersonasP(); dibujarItems(); atencion.consultar(); });
       const w = body.querySelector('#pf-addpara-wrap');
       w.innerHTML = P.personas.length ? `<label class="f" style="margin-top:0">¿Para quién es lo que vas a agregar?</label><select id="pf-addpara">${opcionesPara(P.addPara||'')}</select>` : '';
       const ap = w.querySelector('#pf-addpara'); if(ap) ap.onchange = ()=>{ P.addPara = ap.value; };
@@ -16572,9 +16723,11 @@ function protegerPegadoTelefono(selector){
       const exp=P.items.find(it=>it.categoria==='Experiencia de grupo');
       if(exp){exp.cantidad=c.personas;dibujarItems();}
     };
-    dibujarPersonasP(); dibujarItems(); dibujarAgregar(); verBen();
+    dibujarPersonasP(); dibujarItems(); dibujarAgregar(); verBen(); atencion.consultar();
     body.querySelector('#pf-volver').onclick = ()=>{ P.vista = prev ? 'ver' : 'lista'; P.items = null; render(); };
     body.querySelector('#pf-guardar').onclick = async ()=>{
+      if(!selC.value && (!buscarP.reportValidity() || !cedP.reportValidity())) return;
+      if(regaloEl.checked && !benCli.value && !buscarBen.reportValidity()) return;
       if(!selC.value && !revisarTelCampo('pf-tel','WhatsApp del presupuesto')) return;
       const cliente = state.clientes.find(c=>c.id===selC.value);
       const pres = { id: prev?prev.id:undefined, clienteId: cliente?cliente.id:'', clienteNombre: cliente?cliente.nombre:val('pf-nombre').trim(),
@@ -16595,6 +16748,7 @@ function protegerPegadoTelefono(selector){
       if(pres.beneficiario && pres.beneficiario.telefono && !esTelefonoValido(pres.beneficiario.telefono)){ alert('El WhatsApp de quien lo disfruta ' + motivoTelefono(pres.beneficiario.telefono) + '.'); return; }
       if(P.items.some(it=>!String(it.descripcion||'').trim())){ alert('Hay un concepto sin nombre. Escríbelo o quítalo.'); return; }
       if(!pres.items.length){ alert('Agrega al menos un concepto.'); return; }
+      if(!atencion.aplicar(pres)) return;
       const btn = body.querySelector('#pf-guardar'); btn.disabled = true; btn.textContent = 'Guardando…';
       try{
         const saved = await gs('savePresupuesto', pres, auth());
@@ -16618,11 +16772,15 @@ function protegerPegadoTelefono(selector){
       ${mnVolver('id="pv-volver"', 'Presupuestos')}
       <div class="ag-card ag-pres-vista" style="margin-top:10px;padding:0;overflow:hidden">${presupuestoHTML(p)}</div>
       ${costosPrivados(p)}
+      ${state.user.admin && p.atenciones && p.atenciones.fichas.length ? `<div class="ag-card" style="margin-top:10px">
+        <strong>Fichas vinculadas · ${esc(isoToDMY(p.atenciones.fecha))}</strong>
+        <div class="ag-muted" style="font-size:12px;margin:4px 0">Solo Administración · No se incluyen al compartir.</div>
+        ${p.atenciones.fichas.map(a=>{const c=state.clientes.find(x=>x.id===a.clienteId);return `<button type="button" class="ag-btn ghost" style="width:100%;margin-top:6px" data-pv-at="${esc(a.key)}">Ver ficha de ${esc(c?c.nombre:'asistente')}</button>`;}).join('')}</div>`:''}
       <div class="presupuesto-acciones" style="margin-top:10px">${mnGrid([
         { at:'id="pv-wa"', e:'📱', t:'WhatsApp', sb:'Revisar y enviar', c:['#1d6b35','#e2f4e6'] },
         { at:'id="pv-imprimir"', e:'📤', t:'Imagen o PDF', sb:'Enviar como archivo', c:['#0a5a68','#e2f4f6'] },
         p.reservaId ? { at:'id="pv-ir-reserva"', e:'📅', t:'Ver reserva', sb:'Ya está agendada', c:['#5b3f8f','#efe9f8'] } : { at:'id="pv-reserva"', e:'📅', t:'Convertir en reserva', sb:'Agendar la cita', c:['#5b3f8f','#efe9f8'] },
-        { at:'id="pv-editar"', e:'✏️', t:'Editar', sb:'Cambiar lo incluido', c:['#8a5a00','#fff3d6'] },
+        { at:'id="pv-editar"', e:'✏️', t:'Editar', sb:p.reservaId?'Cambiar lo incluido':'Conceptos y fichas', c:['#8a5a00','#fff3d6'] },
         { at:'id="pv-paquete"', e:'📦', t: p.paquete ? 'Paquete' : 'Presentar como paquete', sb: p.paquete ? p.paquete.nombre : 'Resumido y precio por persona', c:['#0a5a68','#e2f4f6'] },
         { at:'id="pv-regalo"', e:'🎁', t:'Mensaje de regalo', sb:'Para quien lo recibe', c:['#a23a69','#fdf3f7'] },
         !(p.pagos||[]).length && !p.reservaId && p.estado!=='Aceptado' && p.estado!=='Rechazado' ? { at:'id="pv-catalogo"', e:'🛍️', t:'Que agregue más', sb:'Desde el catálogo', c:['#35616b','#eef5f6'] } : null ])}</div>
@@ -16777,6 +16935,12 @@ function protegerPegadoTelefono(selector){
     };
     const bir = body.querySelector('#pv-ir-reserva');
     if(bir) bir.onclick = ()=>{ if(!state.ag) state.ag = { vista:'lista', filtro:'proximas', editId:null }; state.ag.vista='pagos'; state.ag.editId=p.reservaId; state.tab='agenda'; render(); };
+    body.querySelectorAll('[data-pv-at]').forEach(b=>b.onclick=()=>{
+      const a=p.atenciones.fichas.find(x=>x.key===b.dataset.pvAt);
+      const f=a&&state.fichas.find(x=>x.id===a.fichaId&&x.clienteId===a.clienteId&&x.fecha===p.atenciones.fecha);
+      if(!f){toast('Actualiza los datos para consultar esta ficha.');return;}
+      abrirFichaCliente(a.clienteId,a.fichaId);
+    });
     const brs = body.querySelector('#pv-reserva');
     if(brs) brs.onclick = async ()=>{
       // 🛡️ v353: si el cliente reportó su pago por el enlace y aún no se verificó, primero se verifica: así el abono pasa a la reserva
@@ -16831,7 +16995,7 @@ function protegerPegadoTelefono(selector){
           return '\n💵 Abonó ' + dinero(p.pagado) + '. Resta ' + dinero(resta) + ' a pagar el día de la cita' + (p.restoModo==='divisas' ? ' en divisas' : (p.restoModo==='bs' ? ' en bolívares (tasa BCV del día)' : '')) + '.';
         })(),
         programa: prog ? { nombre: String(prog.descripcion||'Programa').replace(/^(Paquete|Programa):\s*/i,''), tipo: tipoFicha, dias: JSON.parse(JSON.stringify(prog.dias)) } : null,
-        personas, modoPersonas: porPersona ? 'individual' : 'conjunto', fecha: p.fechaDeseada || vgPre(p.id).fecha || '', hora: p.horaDeseada || vgPre(p.id).hora || '' };
+        personas, modoPersonas: porPersona ? 'individual' : 'conjunto', fecha: (p.atenciones && p.atenciones.fecha) || p.fechaDeseada || vgPre(p.id).fecha || '', hora: p.horaDeseada || vgPre(p.id).hora || '' };
       if(vgPre(p.id).nota) state.ag.prefill.notas = (state.ag.prefill.notas ? state.ag.prefill.notas + '\n' : '') + vgPre(p.id).nota;
       state.tab = 'agenda'; render();
     };
